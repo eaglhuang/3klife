@@ -1,0 +1,395 @@
+{
+  "id": "academy-tactic-replace-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyTacticReplaceRoot",
+    "widget": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "TacticReplaceBackdrop",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "skinSlot": "academy.tacticreplace.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "TacticReplacePanel",
+        "widget": {
+          "left": "22%",
+          "right": "22%",
+          "top": "8%",
+          "bottom": "8%"
+        },
+        "skinSlot": "academy.tacticreplace.panel.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "TacticReplaceTopBar",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": "88%"
+            },
+            "skinSlot": "academy.tacticreplace.bar.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "id": "tacticReplaceTitle",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.title"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "TacticReplaceHintBar",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "12%",
+              "bottom": "80%"
+            },
+            "skinSlot": "academy.tacticreplace.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceHint",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceHint",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.hint"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "TacticReplaceNewSection",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "20%",
+              "bottom": "66%"
+            },
+            "skinSlot": "academy.tacticreplace.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceNewLabel",
+                "widget": {
+                  "left": "3%",
+                  "right": "70%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceNewLabel",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.section"
+              },
+              {
+                "type": "label",
+                "name": "TacticReplaceNewName",
+                "widget": {
+                  "left": "30%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceNewName",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.newName"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "TacticReplaceCurrentLabel",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "33%",
+              "bottom": "62%"
+            },
+            "id": "tacticReplaceCurrentLabel",
+            "text": "",
+            "styleSlot": "academy.tacticreplace.label.section"
+          },
+          {
+            "type": "button",
+            "name": "TacticReplaceItem0",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "39%",
+              "bottom": "55.8%"
+            },
+            "id": "tacticReplaceItem0",
+            "skinSlot": "academy.tacticreplace.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceItemName0",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceItemName0",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.rowName"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "TacticReplaceItem1",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "45%",
+              "bottom": "49.8%"
+            },
+            "id": "tacticReplaceItem1",
+            "skinSlot": "academy.tacticreplace.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceItemName1",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceItemName1",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.rowName"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "TacticReplaceItem2",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "51%",
+              "bottom": "43.8%"
+            },
+            "id": "tacticReplaceItem2",
+            "skinSlot": "academy.tacticreplace.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceItemName2",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceItemName2",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.rowName"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "TacticReplaceItem3",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "57%",
+              "bottom": "37.8%"
+            },
+            "id": "tacticReplaceItem3",
+            "skinSlot": "academy.tacticreplace.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceItemName3",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceItemName3",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.rowName"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "TacticReplaceItem4",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "63%",
+              "bottom": "31.799999999999997%"
+            },
+            "id": "tacticReplaceItem4",
+            "skinSlot": "academy.tacticreplace.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceItemName4",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceItemName4",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.rowName"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "TacticReplaceItem5",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "69%",
+              "bottom": "25.799999999999997%"
+            },
+            "id": "tacticReplaceItem5",
+            "skinSlot": "academy.tacticreplace.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceItemName5",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceItemName5",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.rowName"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "TacticReplaceItem6",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "75%",
+              "bottom": "19.799999999999997%"
+            },
+            "id": "tacticReplaceItem6",
+            "skinSlot": "academy.tacticreplace.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceItemName6",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceItemName6",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.rowName"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "TacticReplaceItem7",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "81%",
+              "bottom": "13.799999999999997%"
+            },
+            "id": "tacticReplaceItem7",
+            "skinSlot": "academy.tacticreplace.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceItemName7",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "tacticReplaceItemName7",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.rowName"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "TacticReplaceGiveUp",
+            "widget": {
+              "left": "30%",
+              "right": "30%",
+              "top": "90%",
+              "bottom": "3%"
+            },
+            "id": "tacticReplaceGiveUp",
+            "skinSlot": "academy.tacticreplace.giveup.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "TacticReplaceGiveUpLabel",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "12%",
+                  "bottom": "12%"
+                },
+                "id": "tacticReplaceGiveUpLabel",
+                "text": "",
+                "styleSlot": "academy.tacticreplace.label.giveUp"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

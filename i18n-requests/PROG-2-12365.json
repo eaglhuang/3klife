@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-12365",
+  "requests": [
+    {
+      "key": "life.practice.casual.pick",
+      "zhTW": "純玩玩・{0}",
+      "screen": "life-skill-practice-panel",
+      "maxWidth": 14,
+      "note": "本季練習次數用完後，選單按鈕改成「純玩玩・技能名」；{0}=技能名稱。"
+    },
+    {
+      "key": "life.practice.casual.hint",
+      "zhTW": "本季練習次數已用完，可以純玩玩：不加熟練度、沒有材料。",
+      "screen": "life-skill-practice-panel",
+      "maxWidth": 30,
+      "note": "選單頁額度列：次數用完時顯示，說明仍可玩但沒有獎勵。"
+    },
+    {
+      "key": "life.practice.casual.result",
+      "zhTW": "純玩玩：沒有獲得熟練度與材料",
+      "screen": "life-skill-practice-panel",
+      "maxWidth": 20,
+      "note": "純玩玩結算頁取代「本次獲得熟練度」那一行。"
+    },
+    {
+      "key": "life.practice.casual.note",
+      "zhTW": "本季練習次數已用完，這局只是玩玩；下一季再來累積熟練度。",
+      "screen": "life-skill-practice-panel",
+      "maxWidth": 30,
+      "note": "純玩玩結算頁底部說明。"
+    }
+  ]
+}

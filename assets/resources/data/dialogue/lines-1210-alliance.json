@@ -1,0 +1,430 @@
+{
+  "version": 1,
+  "$note": "12/10 量產台詞（結盟（提出、答應、拒絕、毀約））。Sonnet 5.5 Batch 草稿，個性依專案 DIALOGUE_PERSONALITIES 四類（Loyal／Brave／Wise／Playful），每個 kind×個性 4 句，四語系 zh-TW／zh-CN／en／ja。佔位符四語原樣保留。待白話審稿。",
+  "languages": [
+    "zh-TW",
+    "zh-CN",
+    "en",
+    "ja"
+  ],
+  "personalities": [
+    "Loyal",
+    "Brave",
+    "Wise",
+    "Playful"
+  ],
+  "lines": {
+    "alliance.accept": {
+      "Brave": [
+        {
+          "zh-TW": "好！{lord}，這個盟我結了！咱們一起打{enemy}！",
+          "zh-CN": "好！{lord}，这个盟我结了！咱们一起打{enemy}！",
+          "en": "Great! {lord}, I'm in! Let's take on {enemy} together!",
+          "ja": "よし！{lord}殿、この同盟、受けた！共に{enemy}を討とうぞ！"
+        },
+        {
+          "zh-TW": "哈哈，痛快！{lord}，有你這句話就夠了，{enemy}等著瞧！",
+          "zh-CN": "哈哈，痛快！{lord}，有你这句话就够了，{enemy}等着瞧！",
+          "en": "Ha! Now that's what I like! {lord}, your word is enough. {enemy} had better watch out!",
+          "ja": "はっはっは、痛快だ！{lord}殿、その一言で十分。{enemy}め、覚悟しておけ！"
+        },
+        {
+          "zh-TW": "不用多說，{lord}，我答應！從今天起咱們就是自己人！",
+          "zh-CN": "不用多说，{lord}，我答应！从今天起咱们就是自己人！",
+          "en": "No need to say more, {lord}. I agree! From today we're on the same side!",
+          "ja": "多くは言わぬ、{lord}殿、承知した！今日からは我らは仲間だ！"
+        },
+        {
+          "zh-TW": "早就看{enemy}不順眼了！{lord}，一言為定，一起幹！",
+          "zh-CN": "早就看{enemy}不顺眼了！{lord}，一言为定，一起干！",
+          "en": "I've hated the sight of {enemy} for ages! {lord}, it's a deal. Let's go get 'em!",
+          "ja": "{enemy}は前から気に入らなかったんだ！{lord}殿、約束だ、一緒にやろう！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{lord}肯找我結盟，是看得起我，這事我答應了！",
+          "zh-CN": "{lord}肯找我结盟，是看得起我，这事我答应了！",
+          "en": "{lord} came to me for an alliance, and that's an honor. Count me in!",
+          "ja": "{lord}殿が同盟を持ちかけてくれたのは光栄だ。喜んで引き受けよう！"
+        },
+        {
+          "zh-TW": "好，結盟就結盟！有我在，{enemy}別想欺負咱們。",
+          "zh-CN": "好，结盟就结盟！有我在，{enemy}别想欺负咱们。",
+          "en": "All right, let's ally! With me around, {enemy} won't push us around.",
+          "ja": "よし、同盟を結ぼう！俺がいる限り、{enemy}の好きにはさせん。"
+        },
+        {
+          "zh-TW": "{lord}，一句話，這個盟我結了，說到做到。",
+          "zh-CN": "{lord}，一句话，这个盟我结了，说到做到。",
+          "en": "{lord}, plain and simple: I'm in. I'll keep my word.",
+          "ja": "{lord}殿、簡単な話だ。この同盟、受けよう。約束は必ず守る。"
+        },
+        {
+          "zh-TW": "對付{enemy}，咱們聯手最穩當。我沒二話，答應了！",
+          "zh-CN": "对付{enemy}，咱们联手最稳当。我没二话，答应了！",
+          "en": "Teaming up is the safest way to deal with {enemy}. No hesitation, I agree!",
+          "ja": "{enemy}に当たるなら、手を組むのが一番確実だ。迷いはない、承知した！"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "結盟？當然好啊！{lord}，你這個朋友我交定了！",
+          "zh-CN": "结盟？当然好啊！{lord}，你这个朋友我交定了！",
+          "en": "An alliance? Sure thing! {lord}, consider me your new best friend!",
+          "ja": "同盟？もちろん大歓迎！{lord}、あなたとは友達になるよ！"
+        },
+        {
+          "zh-TW": "哈哈，早就想找人一起整{enemy}了，簽字吧！",
+          "zh-CN": "哈哈，早就想找人一起整{enemy}了，签字吧！",
+          "en": "Ha! I've been dying to team up against {enemy}. Where do I sign?",
+          "ja": "あはは、{enemy}をこらしめる仲間を探してたんだ！どこに署名すればいい？"
+        },
+        {
+          "zh-TW": "{lord}肯找我結盟，我開心到想請你吃飯！",
+          "zh-CN": "{lord}肯找我结盟，我开心到想请你吃饭！",
+          "en": "{lord} wants to ally with me? I'm so happy I'd buy you dinner!",
+          "ja": "{lord}が同盟を持ちかけてくれるなんて、嬉しくてごちそうしたいくらいだよ！"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "好，這盟我結了。{lord}，咱們就一起對付{enemy}吧。",
+          "zh-CN": "好，这盟我结了。{lord}，咱们就一起对付{enemy}吧。",
+          "en": "All right, I'll take the alliance, {lord}. Let's deal with {enemy} together.",
+          "ja": "よし、この同盟、受けよう。{lord}殿、ともに{enemy}に当たろうじゃないか。"
+        },
+        {
+          "zh-TW": "爽快！我答應了。不過{lord}，彼此都留點餘地，這盟才走得長久。",
+          "zh-CN": "爽快！我答应了。不过{lord}，彼此都留点余地，这盟才走得长久。",
+          "en": "Fine, I agree. But let's both leave a little room, {lord}. That's how an alliance lasts.",
+          "ja": "よかろう、承知した。ただ{lord}殿、お互い少し余地を残しておこう。その方が長続きする。"
+        },
+        {
+          "zh-TW": "這提議不錯，{enemy}也該有人管管了。我跟你站一邊。",
+          "zh-CN": "这提议不错，{enemy}也该有人管管了。我跟你站一边。",
+          "en": "Good proposal. Someone needs to keep {enemy} in check. I'm with you.",
+          "ja": "いい話だ。{enemy}には誰かが釘を刺さねばな。私はそなたの側につこう。"
+        },
+        {
+          "zh-TW": "成交。{lord}肯主動開口，我自然不推辭，往後就看彼此的誠意了。",
+          "zh-CN": "成交。{lord}肯主动开口，我自然不推辞，往后就看彼此的诚意了。",
+          "en": "Deal. Since you reached out first, {lord}, I won't refuse. The rest depends on our good faith.",
+          "ja": "成立だ。{lord}殿が自ら声をかけてくれたのだ、断る理由はない。あとはお互いの誠意次第だな。"
+        }
+      ]
+    },
+    "alliance.breach": {
+      "Brave": [
+        {
+          "zh-TW": "{lord}，這盟約我不要了！往後各走各的，別再來找我！",
+          "zh-CN": "{lord}，这盟约我不要了！往后各走各的，别再来找我！",
+          "en": "{lord}, I'm done with this pact! From now on we go our separate ways, so don't come knocking!",
+          "ja": "{lord}、この同盟はもう終わりだ！これからは別々の道を行く、二度と訪ねてくるな！"
+        },
+        {
+          "zh-TW": "{lord}，話我就直說了，這個盟我退了！有種就別後悔！",
+          "zh-CN": "{lord}，话我就直说了，这个盟我退了！有种就别后悔！",
+          "en": "{lord}, I'll say it straight: I'm out of this alliance! Don't come crying about it later!",
+          "ja": "{lord}、はっきり言うぞ、この同盟から抜ける！後で泣きついてくるなよ！"
+        },
+        {
+          "zh-TW": "{lord}，你那些小動作我早就看不順眼了！盟約到此為止，翻臉就翻臉！",
+          "zh-CN": "{lord}，你那些小动作我早就看不顺眼了！盟约到此为止，翻脸就翻脸！",
+          "en": "{lord}, I've had enough of your sneaky tricks! The pact ends here, and if we fall out, so be it!",
+          "ja": "{lord}、お前のこそこそしたやり方にはもう我慢ならん！同盟はここまでだ、決裂上等だ！"
+        },
+        {
+          "zh-TW": "{lord}，咱們的交情就到這兒了！這盟約，我當面撕了它！",
+          "zh-CN": "{lord}，咱们的交情就到这儿了！这盟约，我当面撕了它！",
+          "en": "{lord}, our friendship ends right here! I'm tearing up this pact to your face!",
+          "ja": "{lord}、俺たちの縁はここまでだ！この盟約、目の前で破り捨ててやる！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{lord}說要退盟，唉，我一路都是真心相待的。",
+          "zh-CN": "{lord}说要退盟，唉，我一路都是真心相待的。",
+          "en": "{lord} says they're leaving the alliance. Sigh, I was sincere with them the whole way.",
+          "ja": "{lord}が同盟を抜けると言うのか。はあ、私はずっと誠意を尽くしてきたのだが。"
+        },
+        {
+          "zh-TW": "{lord}翻臉了也好，我這邊的約定，一個字都沒改過。",
+          "zh-CN": "{lord}翻脸了也好，我这边的约定，一个字都没改过。",
+          "en": "If {lord} wants to walk away, fine. I never changed a single word of our deal.",
+          "ja": "{lord}が背を向けるならそれも仕方ない。私は約束を一言も変えていないぞ。"
+        },
+        {
+          "zh-TW": "盟約散了，{lord}，我不怪你，只是覺得可惜。",
+          "zh-CN": "盟约散了，{lord}，我不怪你，只是觉得可惜。",
+          "en": "The pact is over, {lord}. I don't blame you, I just think it's a shame.",
+          "ja": "盟約は終わりだ、{lord}。責めはしないが、ただ残念でならんよ。"
+        },
+        {
+          "zh-TW": "{lord}不守約，我也不多說了，往後各走各的路吧。",
+          "zh-CN": "{lord}不守约，我也不多说了，往后各走各的路吧。",
+          "en": "{lord} broke the deal, and I won't say more. Let's each go our own way from here.",
+          "ja": "{lord}が約束を破った以上、多くは語るまい。これからはそれぞれの道を行こう。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "哎呀，{lord}說要退盟，這是鬧哪齣啦？",
+          "zh-CN": "哎呀，{lord}说要退盟，这是闹哪出啊？",
+          "en": "Whoa, {lord} wants out of the alliance? What's this little drama about?",
+          "ja": "あらま、{lord}が同盟を抜けるって？いったいどんな芝居なの？"
+        },
+        {
+          "zh-TW": "{lord}翻臉比翻書還快，盟約說散就散！",
+          "zh-CN": "{lord}翻脸比翻书还快，盟约说散就散！",
+          "en": "{lord} flips faster than a page in a book. The pact is just gone!",
+          "ja": "{lord}は本のページよりも早く手のひら返し。同盟があっさり解消だよ！"
+        },
+        {
+          "zh-TW": "好吧好吧，{lord}不想玩了，我們就各走各的路。",
+          "zh-CN": "好吧好吧，{lord}不想玩了，我们就各走各的路。",
+          "en": "Fine, fine, {lord} is done playing. Let's just go our separate ways.",
+          "ja": "はいはい、{lord}はもう降りるんだね。じゃあそれぞれの道を行こう。"
+        },
+        {
+          "zh-TW": "{lord}送來一句退盟，連壺茶都沒喝完呢！",
+          "zh-CN": "{lord}送来一句退盟，连壶茶都没喝完呢！",
+          "en": "{lord} drops a breakup note before we even finished the tea!",
+          "ja": "{lord}ったら、お茶も飲み終わらないうちに退盟の知らせだなんて！"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{lord}說要退盟，這步棋走得急了些。",
+          "zh-CN": "{lord}说要退盟，这步棋走得急了些。",
+          "en": "{lord} wants out of the alliance? That move was a bit hasty.",
+          "ja": "{lord}が同盟を抜けると言うか。少々、手を急ぎすぎたな。"
+        },
+        {
+          "zh-TW": "退盟也好，只是這扇門，日後不一定還開著。",
+          "zh-CN": "退盟也好，只是这扇门，日后不一定还开着。",
+          "en": "Fine, leave if you like. Just don't count on that door staying open.",
+          "ja": "抜けるなら結構。ただ、この扉が後でも開いているとは限らぬぞ。"
+        },
+        {
+          "zh-TW": "{lord}翻臉了？嘴上不說，心裡早有數。",
+          "zh-CN": "{lord}翻脸了？嘴上不说，心里早有数。",
+          "en": "{lord} has turned on us? I won't say much, but I saw it coming.",
+          "ja": "{lord}が手のひらを返したか。口には出さぬが、とうに察しはついていた。"
+        },
+        {
+          "zh-TW": "好聚好散吧，{lord}。話留三分，往後才好見面。",
+          "zh-CN": "好聚好散吧，{lord}。话留三分，往后才好见面。",
+          "en": "Let's part on decent terms, {lord}. Leave some words unsaid, so we can still meet later.",
+          "ja": "円満に別れようぞ、{lord}。言葉は三分残しておけば、また顔を合わせられる。"
+        }
+      ]
+    },
+    "alliance.propose": {
+      "Brave": [
+        {
+          "zh-TW": "{lord}，咱們直說吧！聯手幹掉{enemy}，你敢不敢？",
+          "zh-CN": "{lord}，咱们直说吧！联手干掉{enemy}，你敢不敢？",
+          "en": "{lord}, let's cut to the chase! Team up and take down {enemy}. You in?",
+          "ja": "{lord}、単刀直入に言おう！手を組んで{enemy}を倒す、乗るか？"
+        },
+        {
+          "zh-TW": "{enemy}礙眼很久了，{lord}，結盟吧！一起痛快打一場！",
+          "zh-CN": "{enemy}碍眼很久了，{lord}，结盟吧！一起痛快打一场！",
+          "en": "{enemy} has been a thorn in our side too long, {lord}. Ally with me and let's fight it out!",
+          "ja": "{enemy}はずっと目障りだ、{lord}。同盟を組んで思いきり暴れようぜ！"
+        },
+        {
+          "zh-TW": "{lord}，少囉嗦！你我聯手，{enemy}根本不是對手！",
+          "zh-CN": "{lord}，少啰嗦！你我联手，{enemy}根本不是对手！",
+          "en": "{lord}, no more dithering! With the two of us together, {enemy} doesn't stand a chance!",
+          "ja": "{lord}、ぐずぐずするな！俺たちが組めば、{enemy}など敵じゃない！"
+        },
+        {
+          "zh-TW": "我這人最愛交朋友！{lord}，跟我結盟，一起揍{enemy}！",
+          "zh-CN": "我这人最爱交朋友！{lord}，跟我结盟，一起揍{enemy}！",
+          "en": "I'm a man who values good friends! {lord}, join forces with me and let's give {enemy} a beating!",
+          "ja": "俺は仲間が大好きでな！{lord}、同盟を結んで一緒に{enemy}をぶちのめそう！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{lord}，{enemy}是咱們共同的麻煩，不如結盟，一起對付他吧。",
+          "zh-CN": "{lord}，{enemy}是咱们共同的麻烦，不如结盟，一起对付他吧。",
+          "en": "{lord}, {enemy} is trouble for us both. Let's ally and deal with him together.",
+          "ja": "{lord}殿、{enemy}は我らどちらにも厄介な相手。手を組んで、共に当たりましょう。"
+        },
+        {
+          "zh-TW": "我這人話不多，就一句實在話：{lord}，咱們聯手打{enemy}，如何？",
+          "zh-CN": "我这人话不多，就一句实在话：{lord}，咱们联手打{enemy}，如何？",
+          "en": "I'm a plain-spoken man, so here it is: {lord}, shall we join forces against {enemy}?",
+          "ja": "口数は少ない方ですが、正直に言います。{lord}殿、{enemy}を倒すため手を結びませんか。"
+        },
+        {
+          "zh-TW": "{enemy}不除，你我都睡不安穩。{lord}，願意跟我結盟嗎？",
+          "zh-CN": "{enemy}不除，你我都睡不安稳。{lord}，愿意跟我结盟吗？",
+          "en": "Neither of us sleeps easy while {enemy} is around. {lord}, will you ally with me?",
+          "ja": "{enemy}がいる限り、我らは枕を高くして眠れません。{lord}殿、同盟を結んでくれますか。"
+        },
+        {
+          "zh-TW": "{lord}，我會守信用，絕不亂來。咱們結盟，一起把{enemy}擋下來。",
+          "zh-CN": "{lord}，我会守信用，绝不乱来。咱们结盟，一起把{enemy}挡下来。",
+          "en": "{lord}, I keep my word and won't play tricks. Let's ally and hold {enemy} back together.",
+          "ja": "{lord}殿、約束は必ず守ります。同盟を組んで、共に{enemy}を食い止めましょう。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "{lord}，要不要組隊？{enemy}那傢伙看我們都不順眼呢！",
+          "zh-CN": "{lord}，要不要组队？{enemy}那家伙看我们都不顺眼呢！",
+          "en": "Hey {lord}, wanna team up? {enemy} doesn't like either of us anyway!",
+          "ja": "{lord}殿、手を組まない？{enemy}はどっちのことも気に入らないみたいだよ！"
+        },
+        {
+          "zh-TW": "{lord}，我們結盟吧！一起去給{enemy}一點小小的顏色瞧瞧～",
+          "zh-CN": "{lord}，我们结盟吧！一起去给{enemy}一点小小的颜色瞧瞧～",
+          "en": "Let's be allies, {lord}! We'll show {enemy} a little surprise together~",
+          "ja": "{lord}殿、同盟を結ぼうよ！一緒に{enemy}をちょっと驚かせてやろう～"
+        },
+        {
+          "zh-TW": "聽說{enemy}最近很囂張？{lord}，咱們聯手治治他，我請喝酒！",
+          "zh-CN": "听说{enemy}最近很嚣张？{lord}，咱们联手治治他，我请喝酒！",
+          "en": "I hear {enemy} has been strutting around lately. Join me, {lord}, and drinks are on me!",
+          "ja": "最近{enemy}が威張ってるらしいね？{lord}殿、手を組んで懲らしめよう、お酒はおごるよ！"
+        },
+        {
+          "zh-TW": "{lord}，跟我結盟準沒錯！有我們聯手，{enemy}肯定笑不出來啦！",
+          "zh-CN": "{lord}，跟我结盟准没错！有我们联手，{enemy}肯定笑不出来啦！",
+          "en": "Ally with me, {lord}, you won't regret it! With us together, {enemy} won't be laughing for long!",
+          "ja": "{lord}殿、私と同盟すれば間違いなし！二人が組めば{enemy}も笑っていられないさ！"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{lord}，{enemy}勢頭正盛，咱們各自硬扛，怕都不輕鬆。",
+          "zh-CN": "{lord}，{enemy}勢頭正盛，咱们各自硬扛，怕都不轻松。",
+          "en": "{lord}, {enemy} is riding high. If we each stand alone, neither of us will have an easy time.",
+          "ja": "{lord}殿、{enemy}は今や勢いづいております。別々に立ち向かえば、お互い楽ではありますまい。"
+        },
+        {
+          "zh-TW": "{lord}不妨想想，{enemy}下一個盯上的，會是誰呢？",
+          "zh-CN": "{lord}不妨想想，{enemy}下一个盯上的，会是谁呢？",
+          "en": "{lord}, have you wondered who {enemy} will set their sights on next?",
+          "ja": "{lord}殿、{enemy}が次に狙うのは誰か、ご一考いただけませんか。"
+        },
+        {
+          "zh-TW": "結盟對你我都有好處，至於好處怎麼分，咱們慢慢談。",
+          "zh-CN": "结盟对你我都有好处，至于好处怎么分，咱们慢慢谈。",
+          "en": "An alliance helps us both. As for how to split the gains, we can talk that over at our leisure.",
+          "ja": "同盟はお互いのためになります。取り分については、ゆっくり話し合いましょう。"
+        },
+        {
+          "zh-TW": "{lord}，聯手對付{enemy}，這筆買賣怎麼算都划算，您說是吧？",
+          "zh-CN": "{lord}，联手对付{enemy}，这笔买卖怎么算都划算，您说是吧？",
+          "en": "{lord}, teaming up against {enemy} is a bargain whichever way you count it. Wouldn't you agree?",
+          "ja": "{lord}殿、{enemy}に共に当たるのは、どう転んでも得な話。そう思われませんか。"
+        }
+      ]
+    },
+    "alliance.refuse": {
+      "Brave": [
+        {
+          "zh-TW": "{lord}，這盟我不結！有種就自己去打{enemy}！",
+          "zh-CN": "{lord}，这盟我不结！有种就自己去打{enemy}！",
+          "en": "{lord}, I'm not joining your pact! If you've got guts, go fight {enemy} yourself!",
+          "ja": "{lord}、その同盟は断る！度胸があるなら自分で{enemy}と戦え！"
+        },
+        {
+          "zh-TW": "拐彎抹角我不愛聽。{lord}，答案就是不行！",
+          "zh-CN": "拐弯抹角我不爱听。{lord}，答案就是不行！",
+          "en": "I don't like beating around the bush. {lord}, the answer is no!",
+          "ja": "回りくどい話は好まん。{lord}、答えは「否」だ！"
+        },
+        {
+          "zh-TW": "想拉我去對付{enemy}？哈哈，{lord}你找錯人啦！",
+          "zh-CN": "想拉我去对付{enemy}？哈哈，{lord}你找错人啦！",
+          "en": "Want me to take on {enemy} for you? Ha! {lord}, you've got the wrong man!",
+          "ja": "俺に{enemy}を相手にさせたいのか？はは、{lord}、相手を間違えたな！"
+        },
+        {
+          "zh-TW": "我的刀只聽我自己的。{lord}，這個盟我不接！",
+          "zh-CN": "我的刀只听我自己的。{lord}，这个盟我不接！",
+          "en": "My blade answers to me alone. {lord}, I won't take this alliance!",
+          "ja": "俺の刀は俺だけの言うことを聞く。{lord}、この同盟は受けん！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{lord}，這事我得婉拒。我家根基還沒穩，不敢亂許諾。",
+          "zh-CN": "{lord}，这事我得婉拒。我家根基还没稳，不敢乱许诺。",
+          "en": "{lord}, I have to decline. My house isn't steady yet, and I won't make promises I can't keep.",
+          "ja": "{lord}殿、この件はお断りいたします。我が家はまだ足元が固まっておらず、守れぬ約束はできません。"
+        },
+        {
+          "zh-TW": "{lord}，你的好意我心領了，可這盟我結不了，請見諒。",
+          "zh-CN": "{lord}，你的好意我心领了，可这盟我结不了，请见谅。",
+          "en": "{lord}, I appreciate the offer, but I can't join this alliance. Please forgive me.",
+          "ja": "{lord}殿、お気持ちはありがたいのですが、同盟は結べません。どうかご容赦ください。"
+        },
+        {
+          "zh-TW": "為了對付{enemy}就結盟？我做不到，我只想守好自己的地盤。",
+          "zh-CN": "为了对付{enemy}就结盟？我做不到，我只想守好自己的地盘。",
+          "en": "Allying just to take on {enemy}? I can't do that. I only want to look after my own land.",
+          "ja": "{enemy}に対抗するためだけに同盟を？それはできません。私は自分の領地を守りたいだけです。"
+        },
+        {
+          "zh-TW": "{lord}，我不擅長虛話，直說吧：這盟約我不能答應。",
+          "zh-CN": "{lord}，我不擅长虚话，直说吧：这盟约我不能答应。",
+          "en": "{lord}, I'm no good with fancy talk, so I'll be plain: I can't agree to this pact.",
+          "ja": "{lord}殿、私は飾った言葉が苦手ですので率直に申します。この盟約はお受けできません。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "{lord}，你這邀約好甜，可惜我最近在減糖，結盟就先免啦！",
+          "zh-CN": "{lord}，你这邀约好甜，可惜我最近在减糖，结盟就先免啦！",
+          "en": "{lord}, that offer is so sweet, but I'm cutting down on sugar. No alliance for me, thanks!",
+          "ja": "{lord}さん、そのお誘いは甘いけど、今は糖分控えめ中なので同盟はご遠慮します！"
+        },
+        {
+          "zh-TW": "{lord}，結盟這件事我再想想……好啦想完了，還是不要喔！",
+          "zh-CN": "{lord}，结盟这件事我再想想……好啦想完了，还是不要哦！",
+          "en": "{lord}, let me think about this alliance... Okay, done thinking. Still a no!",
+          "ja": "{lord}さん、同盟のことはちょっと考えるね……はい、考えた結果、やっぱりナシで！"
+        },
+        {
+          "zh-TW": "對付{enemy}我自己來就好，人多太熱鬧，我怕吵。謝啦，{lord}！",
+          "zh-CN": "对付{enemy}我自己来就好，人多太热闹，我怕吵。谢啦，{lord}！",
+          "en": "I'll handle {enemy} on my own. Too many cooks, you know? Thanks anyway, {lord}!",
+          "ja": "{enemy}のことは自分で何とかするよ。人が多いと賑やかすぎるからね。ありがとう、{lord}さん！"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{lord}好意我心領了，只是現在談結盟，時機還太早。",
+          "zh-CN": "{lord}的好意我心领了，只是现在谈结盟，时机还太早。",
+          "en": "I appreciate the offer, {lord}, but it's a bit too early to talk alliance.",
+          "ja": "{lord}殿のご厚意は受け取りますが、同盟の話はまだ時期尚早ですな。"
+        },
+        {
+          "zh-TW": "{enemy}是頭痛，可結盟這鍋，我們先不端上桌。",
+          "zh-CN": "{enemy}是头疼，可结盟这锅，我们先不端上桌。",
+          "en": "{enemy} is a headache, sure, but let's not put the alliance pot on the table yet.",
+          "ja": "{enemy}は頭の痛い相手ですが、同盟という鍋はまだ食卓に出さずにおきましょう。"
+        },
+        {
+          "zh-TW": "{lord}別急，話我先記著，這事咱們各自再看看風向。",
+          "zh-CN": "{lord}别急，话我先记着，这事咱们各自再看看风向。",
+          "en": "No rush, {lord}. I'll keep your words in mind, and we can both watch which way the wind blows.",
+          "ja": "{lord}殿、焦らずに。お言葉は胸にしまっておきます。互いに風向きを見守りましょう。"
+        },
+        {
+          "zh-TW": "結盟這事，我得婉拒。留點餘地，日後見面才好看，{lord}說是吧？",
+          "zh-CN": "结盟这事，我得婉拒。留点余地，日后见面才好看，{lord}说是吧？",
+          "en": "I must politely decline the alliance. Leave some room, and we can still smile when we meet again, right, {lord}?",
+          "ja": "同盟の件は丁重にお断りします。余地を残せば、後日顔を合わせても気まずくありません。ねえ、{lord}殿？"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "$doc": "新手開場規格書 doc_spec_0031 §19（12/09 裁決，12/10 已決項回寫）：茶館開場節拍資料",
+  "version": 1,
+  "status": "暫定",
+  "scene": "teahouse-room",
+  "i18nPrefix": "TEAHOUSE",
+  "startBeat": "tea_01_wake_letter",
+  "beats": [
+    {
+      "id": "tea_01_wake_letter",
+      "order": 1,
+      "title": "在茶館醒來，發現房間裡的開場信",
+      "trigger": { "type": "newGameStart" },
+      "next": "tea_02_ami_enter",
+      "hooks": ["TeahouseRoom.enter", "OpeningLetterHost.showInRoom"],
+      "textKeys": [
+        "copy.letter.opening.title",
+        "copy.letter.opening.body",
+        "copy.letter.opening.button"
+      ],
+      "todo": []
+    },
+    {
+      "id": "tea_02_ami_enter",
+      "order": 2,
+      "title": "阿米出場（引導官）",
+      "trigger": { "type": "afterBeat", "beat": "tea_01_wake_letter" },
+      "next": "tea_03_destiny_first_pull",
+      "hooks": ["AmiGuide.spawnInRoom"],
+      "textKeys": [],
+      "todo": [
+        "Q-NEW-5 阿米先出場、武將第二，目前為 PM 預設，待使用者確認",
+        "阿米台詞鍵 TEAHOUSE.ami.* 尚未建立"
+      ]
+    },
+    {
+      "id": "tea_03_destiny_first_pull",
+      "order": 3,
+      "title": "宿命池首抽，抽到的武將走進門",
+      "trigger": { "type": "afterBeat", "beat": "tea_02_ami_enter" },
+      "next": "tea_04_tea_lesson",
+      "hooks": ["DestinyGacha.unlimitedFirstPull", "TeahouseRoom.doorEnterGeneral"],
+      "textKeys": [],
+      "todo": [
+        "Q-NEW-4 已決：無限首抽就是宿命池，十連全收、每輪一位六大名將的規則沿用宿命池既有規格",
+        "首抽武將的台詞鍵 TEAHOUSE.firstGeneral.* 尚未建立"
+      ]
+    },
+    {
+      "id": "tea_04_tea_lesson",
+      "order": 4,
+      "title": "教泡茶（第一個生活技能小故事）",
+      "trigger": { "type": "afterBeat", "beat": "tea_03_destiny_first_pull" },
+      "next": "tea_05_pick_region_origin",
+      "hooks": ["NewbieTeaLesson.start"],
+      "textKeys": [],
+      "todo": [
+        "Q-NEW-7 第一個技能已決為泡茶；第二個生活技能小故事待決（PM 預設共 2 個，各約 1～2 分鐘）",
+        "泡茶教學台詞鍵 TEAHOUSE.tea.* 尚未建立"
+      ]
+    },
+    {
+      "id": "tea_05_pick_region_origin",
+      "order": 5,
+      "title": "選地區（同時就是根據地）並選出身",
+      "trigger": { "type": "afterBeat", "beat": "tea_04_tea_lesson" },
+      "next": "tea_06_reveal_market_season",
+      "hooks": ["RegionOriginPicker.open", "BaseCamp.bindByRegion"],
+      "textKeys": [],
+      "todo": [
+        "Q-NEW-2 已決：選地區就是選根據地，同一步完成；出身依地區內選擇",
+        "Q-NEW-9 地區選項名單沿用根據地清單，待確認",
+        "出身選了不能改（12/09 已裁定）；根據地依出身決定的對應表待接線確認"
+      ]
+    },
+    {
+      "id": "tea_06_reveal_market_season",
+      "order": 6,
+      "title": "出門看見市集與季節",
+      "trigger": { "type": "afterBeat", "beat": "tea_05_pick_region_origin" },
+      "next": null,
+      "hooks": ["OutdoorReveal.openDoor", "MarketView.show", "Season.showOpeningSeason"],
+      "textKeys": [],
+      "todo": [
+        "Q-NEW-8 季節是否固定開局季（PM 預設：固定，地區只影響市集貨品），待確認"
+      ]
+    }
+  ],
+  "npcs": {
+    "count": null,
+    "candidates": ["市集商人", "鄰居", "官差"],
+    "todo": ["Q-NEW-6 NPC 人數與各自教什麼，PM 預設 3 位，待使用者確認；目前不接入節拍"]
+  },
+  "todo": [
+    "Q-NEW-6 NPC 人數與分工待決",
+    "Q-NEW-7 第二個生活技能小故事待決",
+    "Q-NEW-10 現行 15 分鐘節奏是否重排（室內段算入前 5 分鐘）待決"
+  ]
+}

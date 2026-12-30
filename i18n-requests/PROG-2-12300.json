@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12300",
+  "requests": [
+    {
+      "key": "world.map.card.exiled",
+      "zhTW": "流亡君主駐此",
+      "screen": "world-map",
+      "maxWidth": 8,
+      "note": "大地圖資訊卡：州座仍在、勢力已失城的流亡君主所在州，後接勢力名。"
+    }
+  ]
+}

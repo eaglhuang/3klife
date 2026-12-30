@@ -1,0 +1,11 @@
+{
+ "schema": "greet.v1",
+ "generalId": "fei-yi",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你先忙，改天再聊，我也有公文要批。",
+   "嗯，打個招呼，晚點得空再說。"
+  ]
+ }
+}

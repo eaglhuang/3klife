@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "_note": "提案數值（12/06，非使用者原話，待 PM 確認）。學府培育『精力＋疲勞（焦慮）』P1：連續訓練（非休息）回合累積；達 warnAfterTrainingTurns 只提示、不加失敗率；達 exhaustedAfterTrainingTurns 進入疲勞，失敗率加 exhaustedFailBonusPct（百分點）。休息歸零。",
+  "warnAfterTrainingTurns": 3,
+  "exhaustedAfterTrainingTurns": 5,
+  "exhaustedFailBonusPct": 10
+}

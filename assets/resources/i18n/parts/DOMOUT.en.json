@@ -1,0 +1,15 @@
+{
+  "ui.domesticOutcome.glyph.farming": "F",
+  "ui.domesticOutcome.glyph.commerce": "C",
+  "ui.domesticOutcome.glyph.diplomacy": "D",
+  "ui.domesticOutcome.glyph.arms": "A",
+  "ui.domesticOutcome.glyph.scouting": "S",
+  "ui.domesticOutcome.kind.farming": "Farming",
+  "ui.domesticOutcome.kind.commerce": "Commerce",
+  "ui.domesticOutcome.kind.diplomacy": "Diplomacy",
+  "ui.domesticOutcome.kind.arms": "Arms",
+  "ui.domesticOutcome.kind.scouting": "Scouting",
+  "ui.domesticOutcome.task": "{0} · Result",
+  "ui.domesticOutcome.skip": "Tap to skip",
+  "ui.domesticOutcome.close": "Tap to close"
+}

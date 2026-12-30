@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "meng-da",
+ "lines": {
+  "greet_friend": [
+   "老朋友，好久不見！最近在哪邊高就呀？"
+  ],
+  "greet_friend_busy": [
+   "看你這麼忙，改天再聊，先打個招呼。",
+   "嗨，不打擾你了，晚點再說。"
+  ]
+ }
+}

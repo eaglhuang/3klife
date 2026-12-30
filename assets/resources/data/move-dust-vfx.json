@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "_note": "移動揚塵調校（PROG-2-11068）。lowEnd 只在手機／窄螢幕（sys.isMobile）套用：粒子池上限與每步粒子數倍率。桌機固定用程式預設（池 160、倍率 1）。",
+  "lowEnd": { "poolMax": 64, "countScale": 0.6 }
+}

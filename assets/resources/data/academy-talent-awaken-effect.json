@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "status": "provisional",
+  "target": "general",
+  "duration": "graduation",
+  "_note": "暫定數值（沿用 PROG-2-11053 提案與 12/07 PM 裁決），可翻案。天賦覺醒成功當下套用：主修屬性一次性 +primaryStatDelta、學識點一次性 +skillPointBonus；之後到結業為止訓練增益 × trainGainPctAfterAwaken/100（限 trainGainPctMin～Max）。主修 = 本季訓練回合數最多的五維，同數取 str、lea、int、pol、cha 順序較前者；本季沒有分科紀錄時取目前最高的五維（本項為接線時補的暫定規則）。覺醒判定在 academy-talent-awaken-config.json。",
+  "primaryStatDelta": 2,
+  "skillPointBonus": 5,
+  "trainGainPctAfterAwaken": 105,
+  "trainGainPctMin": 100,
+  "trainGainPctMax": 110
+}

@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "ju-shou",
+ "lines": {
+  "greet_friend": [
+   "哎，你來得正好，陪我聊兩句吧。",
+   "我又寫了一份提案，可惜主公還沒看。"
+  ],
+  "greet_friend_busy": [
+   "見你有事在身，改日再敘。",
+   "先去忙，我不打擾你了。"
+  ]
+ }
+}

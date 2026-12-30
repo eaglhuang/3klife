@@ -1,0 +1,129 @@
+[
+  {
+    "doc_id": "doc_task_0404",
+    "id": "ATM-0-0025",
+    "title": "交付後續 AI 可直接使用的精簡操作單",
+    "owner": "codex-gpt-5",
+    "priority": "P1",
+    "status": "done",
+    "type": "docs-review",
+    "phase": "ATM-0",
+    "created": "2026-09-15",
+    "created_by_agent": "codex-gpt-5",
+    "started_at": "2026-09-16T04:50:00+08:00",
+    "started_by_agent": "codex-gpt-5",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "交付後續 AI 可直接使用的精簡操作單；只做 3KLife 操作與審核試行，不授權 ATM source write。",
+    "related": [],
+    "depends": [
+      "ATM-0-0024"
+    ],
+    "acceptance": [
+      "只產出一頁操作單：目標、下一張既有卡、觸發、輸入、停止條件、證據入口；連結既有模板而非複製",
+      "將決策與未完成項對回母計畫，不把試行完成寫成 npm/CI/bundle 全部完成",
+      "讓未參與工作的 AI 或人工依操作單走讀一個正例與一個偏移例；記錄歧義並最小修正",
+      "保留 raw evidence 外部位置及摘要 digest；不把 runtime logs 加入 Git、不另建 registry 或永久監控",
+      "反例：新接手者必須能指出哪些工作尚未授權、哪份 review 已過期以及何時停止；答不出先修操作單，不擴寫整套治理。",
+      "逐項核對 P1–P6；最多兩輪修正；未執行不宣稱通過。"
+    ],
+    "deliverables": [
+      "docs/ai_atomic_framework/atm-product-proof/review-pilot/handoff.md"
+    ],
+    "notes": "2026-09-16 | 狀態: done | 驗證: Review001 最終走讀通過；artifact SHA-256 CD215D5553F5A033668B6A4D826B41F73EDB2A0560D536EA7927BF5B1D4F565A；digest validity rule、觸發、停止條件與未授權邊界可辨識 | 變更: 交付一頁 review-only handoff，保留停止 live pilot 與產品三項證明未完成 | 阻塞: ATM 產品 npm/CI/A-B 證明仍未完成",
+    "completed_at": "2026-09-16",
+    "completed_by_agent": "codex-gpt-5",
+    "brief": {
+      "style": "harn-rich",
+      "label": "",
+      "summary": "交付後續 AI 可直接使用的精簡操作單",
+      "position": "第三方案：獨立跨模型審核，既有 ATM-0 文件系列",
+      "prereq": ""
+    },
+    "contracts": {
+      "input": [
+        "docs/ai_atomic_framework/atm-product-proof/independent-review-pilot-plan.md",
+        "原卡的實際驗收與版本證據；不是自述摘要"
+      ],
+      "output": [
+        "只產出一頁操作單：目標、下一張既有卡、觸發、輸入、停止條件、證據入口；連結既有模板而非複製",
+        "將決策與未完成項對回母計畫，不把試行完成寫成 npm/CI/bundle 全部完成",
+        "讓未參與工作的 AI 或人工依操作單走讀一個正例與一個偏移例；記錄歧義並最小修正",
+        "保留 raw evidence 外部位置及摘要 digest；不把 runtime logs 加入 Git、不另建 registry 或永久監控",
+        "反例：新接手者必須能指出哪些工作尚未授權、哪份 review 已過期以及何時停止；答不出先修操作單，不擴寫整套治理。",
+        "逐項核對 P1–P6；最多兩輪修正；未執行不宣稱通過。"
+      ],
+      "validation_cmd": "人工逐項核對 ACC 與反例，記錄 PASS/FAIL/UNKNOWN 及證據路徑\\nnode tools_node/check-encoding-touched.js --files docs/ai_atomic_framework/atm-product-proof/review-pilot/handoff.md",
+      "rollback_hint": "最多兩輪修正仍有爭議交 Owner 裁決。只撤回本卡自己的變更，保留失敗紀錄；不回退他人 WIP、不降低驗收。",
+      "execution_steps": [
+        "確認輸入版本與執行權限",
+        "依母計畫 P1-P6 執行本卡唯一結果",
+        "跑正例與反例",
+        "核算耗時並提出最小修正或停止"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [
+        "docs/ai_atomic_framework/atm-product-proof/review-pilot/handoff.md"
+      ],
+      "validation_evidence": [
+        "Review001 最終走讀通過（SHA-256 CD215D5553F5A033668B6A4D826B41F73EDB2A0560D536EA7927BF5B1D4F565A）；一頁操作單可供未參與 AI 安全延續或停止工作"
+      ],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    },
+    "related_plan": "docs/ai_atomic_framework/atm-product-proof/independent-review-pilot-plan.md",
+    "allowed_files": [
+      "docs/ai_atomic_framework/atm-product-proof/review-pilot/handoff.md"
+    ],
+    "targetRepo": "3KLife",
+    "hostKind": "tracking-docs",
+    "executionMode": "manual-review-pilot"
+  },
+  {
+    "doc_id": "doc_task_0321",
+    "id": "ATM-2-0018",
+    "title": "BuildAgentPrompt bootstrap atom（000003）",
+    "owner": "GitHubCopilot",
+    "priority": "P0",
+    "status": "done",
+    "type": "bootstrap-atom",
+    "phase": "ATM-2",
+    "created": "2026-05-06",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-07T03:03:48Z",
+    "started_by_agent": "vs-code-gpt-5.4",
+    "completed_at": "2026-05-07T03:11:35Z",
+    "chain_id": "ATM-EVOLUTION-V2",
+    "chain_step": "5/11",
+    "sensor_triggered_by": "atm-evolution-plan-v2",
+    "description": "從 atomic spec 產出受控 AI prompt，內含 forbidden rules、allowed files、evidence contract；屬於 birth pipeline 的 000003 工序。",
+    "related": [],
+    "depends": [
+      "ATM-2-0001",
+      "ATM-2-0002",
+      "ATM-2-0005"
+    ],
+    "acceptance": [
+      "atom build-agent-prompt 可從 normalized spec 產出 prompt.md，含 frontmatter 列出 forbidden rules / allowed files / evidence contract",
+      "prompt 結構通過 schemas/agent-prompt.schema.json 驗證",
+      "birth fixture：minimal spec → prompt 對 snapshot；spec 變更時 prompt 必須跟著變化"
+    ],
+    "deliverables": [
+      "packages/core/src/agent-prompt/build-agent-prompt.ts",
+      "schemas/agent-prompt.schema.json",
+      "fixtures/agent-prompt/minimal.input.json",
+      "fixtures/agent-prompt/minimal.expected.md"
+    ],
+    "notes": "2026-05-06 | 狀態: open | 驗證: pending | 變更: 由 ATM 演進規劃書 v2 附錄 A 開立 | 阻塞: 等依賴卡完成\n2026-05-07 | 狀態: done | 驗證: validate:agent-prompt / validate:schemas / npm test / npm run typecheck / npm run lint 通過 | 變更: 上游 7791d51 新增 build-agent-prompt、agent-prompt schema、snapshot fixture 與 root validation wiring | 阻塞: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM 演進規劃 v2 開卡",
+      "summary": "補上 Roadmap §7.1 的 000003 缺口，使 birth pipeline 能正式委託 AI。",
+      "position": "ATM-2",
+      "prereq": "ATM-2-0001 / ATM-2-0002 / ATM-2-0005"
+    }
+  }
+]

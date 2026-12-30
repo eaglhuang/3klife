@@ -1,0 +1,648 @@
+{
+  "id": "initial-showcase-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "InitialShowcaseRoot",
+    "id": "initialShowcaseRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "PortraitBackdrop",
+        "id": "portraitBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "oi.card.bg",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "type": "panel",
+        "name": "ShowcaseCard",
+        "id": "showcaseCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 1040,
+        "height": 1720,
+        "skinSlot": "oi.card.bg",
+        "_doc": "PROG-2-10064：六名將一頁橫排；立繪 Mask 由 LobbyScene 掛上，立繪依臉部標記對齊；每位名將一個 Column 容器（避免卡片子節點超過 20 的版面守門）",
+        "children": [
+          {
+            "type": "label",
+            "name": "ShowcaseHeading",
+            "id": "showcaseHeading",
+            "widget": {
+              "top": 24,
+              "left": 20
+            },
+            "width": 1000,
+            "height": 56,
+            "text": "",
+            "styleSlot": "oi.label.title",
+            "fontSize": 40
+          },
+          {
+            "type": "container",
+            "name": "ShowcaseColumn0",
+            "id": "showcaseColumn0",
+            "widget": {
+              "top": 110,
+              "left": 20
+            },
+            "width": 500,
+            "height": 472,
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShowcasePortraitFrame0",
+                "id": "showcasePortraitFrame0",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 240,
+                "height": 320,
+                "skinSlot": "oi.portrait.frame",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "ShowcasePortraitMask0",
+                    "id": "showcasePortraitMask0",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 240,
+                    "height": 320,
+                    "children": [
+                      {
+                        "type": "image",
+                        "name": "ShowcasePortrait0",
+                        "id": "showcasePortrait0",
+                        "width": 240,
+                        "height": 320,
+                        "skinSlot": "oi.portrait"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseName0",
+                "id": "showcaseName0",
+                "widget": {
+                  "top": 0,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 44,
+                "text": "",
+                "styleSlot": "oi.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseTitle0",
+                "id": "showcaseTitle0",
+                "widget": {
+                  "top": 52,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.meta",
+                "fontSize": 28
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseLine0",
+                "id": "showcaseLine0",
+                "widget": {
+                  "top": 332,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.body",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "ShowcaseColumn1",
+            "id": "showcaseColumn1",
+            "widget": {
+              "top": 110,
+              "left": 520
+            },
+            "width": 500,
+            "height": 472,
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShowcasePortraitFrame1",
+                "id": "showcasePortraitFrame1",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 240,
+                "height": 320,
+                "skinSlot": "oi.portrait.frame",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "ShowcasePortraitMask1",
+                    "id": "showcasePortraitMask1",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 240,
+                    "height": 320,
+                    "children": [
+                      {
+                        "type": "image",
+                        "name": "ShowcasePortrait1",
+                        "id": "showcasePortrait1",
+                        "width": 240,
+                        "height": 320,
+                        "skinSlot": "oi.portrait"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseName1",
+                "id": "showcaseName1",
+                "widget": {
+                  "top": 0,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 44,
+                "text": "",
+                "styleSlot": "oi.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseTitle1",
+                "id": "showcaseTitle1",
+                "widget": {
+                  "top": 52,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.meta",
+                "fontSize": 28
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseLine1",
+                "id": "showcaseLine1",
+                "widget": {
+                  "top": 332,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.body",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "ShowcaseColumn2",
+            "id": "showcaseColumn2",
+            "widget": {
+              "top": 598,
+              "left": 20
+            },
+            "width": 500,
+            "height": 472,
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShowcasePortraitFrame2",
+                "id": "showcasePortraitFrame2",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 240,
+                "height": 320,
+                "skinSlot": "oi.portrait.frame",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "ShowcasePortraitMask2",
+                    "id": "showcasePortraitMask2",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 240,
+                    "height": 320,
+                    "children": [
+                      {
+                        "type": "image",
+                        "name": "ShowcasePortrait2",
+                        "id": "showcasePortrait2",
+                        "width": 240,
+                        "height": 320,
+                        "skinSlot": "oi.portrait"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseName2",
+                "id": "showcaseName2",
+                "widget": {
+                  "top": 0,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 44,
+                "text": "",
+                "styleSlot": "oi.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseTitle2",
+                "id": "showcaseTitle2",
+                "widget": {
+                  "top": 52,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.meta",
+                "fontSize": 28
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseLine2",
+                "id": "showcaseLine2",
+                "widget": {
+                  "top": 332,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.body",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "ShowcaseColumn3",
+            "id": "showcaseColumn3",
+            "widget": {
+              "top": 598,
+              "left": 520
+            },
+            "width": 500,
+            "height": 472,
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShowcasePortraitFrame3",
+                "id": "showcasePortraitFrame3",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 240,
+                "height": 320,
+                "skinSlot": "oi.portrait.frame",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "ShowcasePortraitMask3",
+                    "id": "showcasePortraitMask3",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 240,
+                    "height": 320,
+                    "children": [
+                      {
+                        "type": "image",
+                        "name": "ShowcasePortrait3",
+                        "id": "showcasePortrait3",
+                        "width": 240,
+                        "height": 320,
+                        "skinSlot": "oi.portrait"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseName3",
+                "id": "showcaseName3",
+                "widget": {
+                  "top": 0,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 44,
+                "text": "",
+                "styleSlot": "oi.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseTitle3",
+                "id": "showcaseTitle3",
+                "widget": {
+                  "top": 52,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.meta",
+                "fontSize": 28
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseLine3",
+                "id": "showcaseLine3",
+                "widget": {
+                  "top": 332,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.body",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "ShowcaseColumn4",
+            "id": "showcaseColumn4",
+            "widget": {
+              "top": 1086,
+              "left": 20
+            },
+            "width": 500,
+            "height": 472,
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShowcasePortraitFrame4",
+                "id": "showcasePortraitFrame4",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 240,
+                "height": 320,
+                "skinSlot": "oi.portrait.frame",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "ShowcasePortraitMask4",
+                    "id": "showcasePortraitMask4",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 240,
+                    "height": 320,
+                    "children": [
+                      {
+                        "type": "image",
+                        "name": "ShowcasePortrait4",
+                        "id": "showcasePortrait4",
+                        "width": 240,
+                        "height": 320,
+                        "skinSlot": "oi.portrait"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseName4",
+                "id": "showcaseName4",
+                "widget": {
+                  "top": 0,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 44,
+                "text": "",
+                "styleSlot": "oi.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseTitle4",
+                "id": "showcaseTitle4",
+                "widget": {
+                  "top": 52,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.meta",
+                "fontSize": 28
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseLine4",
+                "id": "showcaseLine4",
+                "widget": {
+                  "top": 332,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.body",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "ShowcaseColumn5",
+            "id": "showcaseColumn5",
+            "widget": {
+              "top": 1086,
+              "left": 520
+            },
+            "width": 500,
+            "height": 472,
+            "children": [
+              {
+                "type": "panel",
+                "name": "ShowcasePortraitFrame5",
+                "id": "showcasePortraitFrame5",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 240,
+                "height": 320,
+                "skinSlot": "oi.portrait.frame",
+                "children": [
+                  {
+                    "type": "container",
+                    "name": "ShowcasePortraitMask5",
+                    "id": "showcasePortraitMask5",
+                    "widget": {
+                      "top": 0,
+                      "bottom": 0,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "width": 240,
+                    "height": 320,
+                    "children": [
+                      {
+                        "type": "image",
+                        "name": "ShowcasePortrait5",
+                        "id": "showcasePortrait5",
+                        "width": 240,
+                        "height": 320,
+                        "skinSlot": "oi.portrait"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseName5",
+                "id": "showcaseName5",
+                "widget": {
+                  "top": 0,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 44,
+                "text": "",
+                "styleSlot": "oi.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseTitle5",
+                "id": "showcaseTitle5",
+                "widget": {
+                  "top": 52,
+                  "left": 252
+                },
+                "width": 248,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.meta",
+                "fontSize": 28
+              },
+              {
+                "type": "label",
+                "name": "ShowcaseLine5",
+                "id": "showcaseLine5",
+                "widget": {
+                  "top": 332,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "text": "",
+                "styleSlot": "oi.label.body",
+                "fontSize": 28
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnShowcaseNext",
+            "id": "btnShowcaseNext",
+            "widget": {
+              "bottom": 24,
+              "hCenter": true
+            },
+            "width": 560,
+            "height": 96,
+            "skinSlot": "oi.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnShowcaseNextLabel",
+                "id": "btnShowcaseNextLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 48,
+                "text": "前往宿命轉蛋",
+                "styleSlot": "oi.label.button",
+                "fontSize": 32
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

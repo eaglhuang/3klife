@@ -1,0 +1,38 @@
+{
+  "schema": "life-energy.v1",
+  "max": 100,
+  "startDefault": 80,
+  "tagDelta": {
+    "martial": -14, "scholar": -6, "drink": -5, "family": 5, "nature": 4, "faith": 5,
+    "trade": -7, "play": -3, "medical": 4, "adventure": -12, "official": -8
+  },
+  "sceneDelta": { "mkt_teahouse": 8, "mkt_bath": 14 },
+  "sleepScenes": ["home_general", "home_lord", "home_garden", "home_nursery", "mkt_inn"],
+  "restScenes": ["mkt_teahouse", "mkt_bath", "mkt_clinic"],
+  "sleepGain": { "deepNight": 45, "otherSlot": 10 },
+  "deepNightSlot": 7,
+  "noSleepPenalty": -10,
+  "drainMulBySlot": {
+    "day": { "1": 1.0, "2": 1.0, "3": 1.0, "4": 1.0, "5": 1.2, "6": 1.5, "7": 1.5 },
+    "night": { "1": 1.4, "2": 1.3, "3": 1.1, "4": 1.0, "5": 0.8, "6": 0.6, "7": 0.6 }
+  },
+  "levels": { "exhausted": 10, "tired": 25, "fresh": 70 },
+  "sceneWeight": {
+    "tired": { "rest": 1.8, "hardTag": 0.5, "other": 1.0 },
+    "exhausted": { "rest": 3.0, "hardTag": 0.2, "other": 0.6 }
+  },
+  "hardTags": ["martial", "adventure"],
+  "restTags": ["family", "medical"],
+  "events": {
+    "pickDrag": -2,
+    "pickLove": 4,
+    "pickRestLove": 10,
+    "pickHate": -3,
+    "duel": -15,
+    "duelSoft": -6,
+    "drinkContest": -10,
+    "talk": -1,
+    "pat": 3,
+    "giftLiked": 2, "idlePractice": -8, "idlePair": -5, "idleSocial": -2, "idleRest": 35
+  }
+}

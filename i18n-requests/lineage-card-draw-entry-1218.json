@@ -1,0 +1,6 @@
+{
+  "task": "lineage-card-draw-entry-1218",
+  "requests": [
+    { "key": "lineage.gacha.drawCard", "zhTW": "抽傳承卡", "screen": "lineage", "maxWidth": 8, "note": "傳承頁頁尾「抽傳承卡」小入口；按下開共用轉蛋並定位到傳承卡池（池未定時會顯示 gacha.lineage.undecided）。" }
+  ]
+}

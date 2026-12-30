@@ -1,0 +1,14 @@
+{
+ "han-dang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "Raw materials, good! I'll put them to use in the forge tomorrow.",
+    "Thanks, friend. Solid stock like this is always useful."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

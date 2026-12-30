@@ -1,0 +1,5 @@
+{
+  "ui.academy.finalalloc.warn_unspent": "{remaining} points left. Unspent points stay for buying tactics. Finish anyway?",
+  "ui.academy.finalalloc.warn_yes": "Finish",
+  "ui.academy.finalalloc.warn_no": "Keep Assigning"
+}

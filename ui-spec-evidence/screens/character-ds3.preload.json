@@ -1,0 +1,41 @@
+{
+  "screenId": "character-ds3",
+  "version": 1,
+  "firstScreen": {
+    "bundles": [
+      "resources",
+      "generals"
+    ],
+    "spriteFrames": [
+      "sprites/generals/zhang_fei_portrait"
+    ],
+    "fonts": [
+      "fonts/notosans_tc/notosans_tc"
+    ],
+    "fragments": []
+  },
+  "deferred": {
+    "lazySlots": [
+      {
+        "slotName": "CharacterDs3_div_8",
+        "warmupHint": "first-frame",
+        "fragments": [
+          "fragments/layouts/character-ds3-overview-content"
+        ]
+      },
+      {
+        "slotName": "slot.story-strip",
+        "warmupHint": "manual",
+        "fragments": [
+          "fragments/layouts/character-ds3-story-strip-collapsed",
+          "fragments/layouts/character-ds3-story-strip-open"
+        ]
+      }
+    ]
+  },
+  "counts": {
+    "firstScreenSpriteCount": 1,
+    "deferredSpriteCount": 0
+  },
+  "_warnings": []
+}

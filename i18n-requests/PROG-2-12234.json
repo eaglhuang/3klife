@@ -1,0 +1,110 @@
+{
+  "task": "PROG-2-12234",
+  "requests": [
+    {
+      "key": "world.nation.wei",
+      "zhTW": "曹操軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.shu",
+      "zhTW": "劉備軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.wu",
+      "zhTW": "孫權軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.lvbu",
+      "zhTW": "呂布軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.yuan",
+      "zhTW": "袁紹軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.liuzhang",
+      "zhTW": "劉璋軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.mateng",
+      "zhTW": "馬騰軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.nanman",
+      "zhTW": "孟獲軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.dongzhuo",
+      "zhTW": "董卓軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.sunjian",
+      "zhTW": "孫堅軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.liubiao",
+      "zhTW": "劉表軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.gongsunzan",
+      "zhTW": "公孫瓚軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.taoqian",
+      "zhTW": "陶謙軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.kongrong",
+      "zhTW": "孔融軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    },
+    {
+      "key": "world.nation.player",
+      "zhTW": "我軍",
+      "screen": "world_map",
+      "maxWidth": 5,
+      "note": "天下大地圖資訊卡：持有勢力名（君主名＋軍）。"
+    }
+  ]
+}

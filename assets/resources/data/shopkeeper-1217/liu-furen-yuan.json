@@ -1,0 +1,14 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "liu-furen-yuan",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "別理閒話，喝口熱茶，心裡的事就順了。"
+  ],
+  "smithy": [],
+  "pharmacy": [
+   "家務事最耗心神，來，先喝碗溫補的湯。"
+  ]
+ }
+}

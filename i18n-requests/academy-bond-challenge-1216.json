@@ -1,0 +1,19 @@
+{
+  "task": "academy-bond-challenge-1216",
+  "requests": [
+    {
+      "key": "ui.academy.flow.bond.toast",
+      "zhTW": "羈絆事件：{0}",
+      "screen": "academy",
+      "maxWidth": 16,
+      "note": "Toast when a support card bond event plays during academy training. {0} is the event title. Short, neutral."
+    },
+    {
+      "key": "ui.academy.flow.challenge.season_toast",
+      "zhTW": "本季挑戰：{0}",
+      "screen": "academy",
+      "maxWidth": 16,
+      "note": "Toast at season change from the second academy year on. {0} is the challenge affix name. Plain, no emphasis."
+    }
+  ]
+}

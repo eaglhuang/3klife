@@ -1,0 +1,770 @@
+{
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這詩寫得真美，謝謝你，我會好好珍藏。",
+    "好詩！念給身邊的人聽，都說句句動人呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這詩寫得真美，謝謝你，我會好好珍藏。",
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cai-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。",
+    "詩詞最能觸動心弦，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-hong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好詩！念給身邊的人聽，都說句句動人呢。",
+    "詩詞最能觸動心弦，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這詩寫得真美，謝謝你，我會好好珍藏。",
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-pi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這卷詩我收下，閒下來讀讀，比喝酒還耐品。",
+    "詩句寫得有氣勢，正合我的脾氣，多謝你。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好詩！念給身邊的人聽，都說句句動人呢。",
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩卷我不碰，不如送點實用的來，我更歡迎。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "難得的好詩，我收下了，改天抄一份留著。",
+    "這本詩集我很喜歡，有空咱們一起評評詞句。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "chen-dao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。",
+    "詩詞最能觸動心弦，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好詩！念給身邊的人聽，都說句句動人呢。",
+    "詩詞最能觸動心弦，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fu-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩詞最能見人心，多謝你費心挑來這一卷。",
+    "難得的好詩，我收下了，改天抄一份留著。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "hu-zun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩詞最能見人心，多謝你費心挑來這一卷。",
+    "好詩卷！字句講究，我正想找來細細品讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "huang-gai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。",
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。"
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。",
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。"
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "難得的好詩，我收下了，改天抄一份留著。",
+    "好詩卷！字句講究，我正想找來細細品讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "kong-rong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "難得的好詩，我收下了，改天抄一份留著。",
+    "好詩卷！字句講究，我正想找來細細品讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liao-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。"
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。",
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。"
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好詩卷！字句講究，我正想找來細細品讀。",
+    "難得的好詩，我收下了，改天抄一份留著。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liu-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好詩！念給兵士聽，連他們都會精神一振。",
+    "詩句寫得有氣勢，正合我的脾氣，多謝你。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lu-xun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩詞最能見人心，多謝你費心挑來這一卷。",
+    "難得的好詩，我收下了，改天抄一份留著。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lv-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩卷我不碰，不如送點實用的來，我更歡迎。",
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。"
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩卷我不碰，不如送點實用的來，我更歡迎。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這本詩集我很喜歡，有空咱們一起評評詞句。",
+    "詩詞最能見人心，多謝你費心挑來這一卷。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pang-de": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩卷我不碰，不如送點實用的來，我更歡迎。",
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。"
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩卷我不碰，不如送點實用的來，我更歡迎。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好詩！念給身邊的人聽，都說句句動人呢。",
+    "詩詞最能觸動心弦，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-quan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。",
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。"
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。"
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩詞最能觸動心弦，多謝你想著我。",
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。",
+    "這詩寫得真美，謝謝你，我會好好珍藏。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩詞最能見人心，多謝你費心挑來這一卷。",
+    "好詩卷！字句講究，我正想找來細細品讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yan-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩卷我不碰，不如送點實用的來，我更歡迎。",
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。"
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩卷我不碰，不如送點實用的來，我更歡迎。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩卷我不碰，不如送點實用的來，我更歡迎。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩卷我不碰，不如送點實用的來，我更歡迎。",
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。"
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好詩！念給身邊的人聽，都說句句動人呢。",
+    "詩詞最能觸動心弦，多謝你想著我。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhong-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好詩卷！字句講究，我正想找來細細品讀。",
+    "詩詞最能見人心，多謝你費心挑來這一卷。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhou-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩卷我不碰，不如送點實用的來，我更歡迎。"
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。"
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。",
+    "念詩太慢了，我聽著直打瞌睡，這份你收回去吧。"
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "我是舞刀弄槍的，風花雪月的東西擺著礙眼。",
+    "詩？那些彎彎繞繞的字句我看不懂，還是送文人吧。"
+   ]
+  }
+ },
+ "xiahou-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩詞最能觸動心弦，多謝你想著我。",
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-chang-pu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好詩！念給身邊的人聽，都說句句動人呢。",
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xun-cai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。",
+    "這詩寫得真美，謝謝你，我會好好珍藏。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhao-furen-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這詩寫得真美，謝謝你，我會好好珍藏。",
+    "好詩！念給身邊的人聽，都說句句動人呢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-yun-qi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這詩寫得真美，謝謝你，我會好好珍藏。",
+    "詩卷好雅緻，妾身夜裡正好拿來細讀。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

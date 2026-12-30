@@ -1,0 +1,10 @@
+{
+  "ui.academy.finalalloc.title": "Final Stat Allocation",
+  "ui.academy.finalalloc.remaining": "{remaining}/{total} pts left",
+  "ui.academy.finalalloc.ougi.innate_upgrade": "Innate skill upgraded: {skillId}",
+  "ui.academy.finalalloc.ougi.exclusive_skill": "Exclusive skill learned: {skillId}",
+  "ui.academy.finalalloc.ougi.locked_grade_too_low": "Graduate with grade A or higher to unlock an Ougi",
+  "ui.academy.finalalloc.ougi.locked_no_skill": "No Ougi available for this officer",
+  "ui.academy.finalalloc.confirm": "Confirm",
+  "ui.academy.finalalloc.reset": "Reset"
+}

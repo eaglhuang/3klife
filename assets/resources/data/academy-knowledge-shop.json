@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-proposal",
+  "_note": "學識點商店價格（A3）。提案數值，建議值待 PM 校準。買戰法學費仍在 academy-skill-points.json 與 academy-tactic-tiers.json；本檔只放升學堂等級的學識點價格，與 academy-knowledge-ledger.json 的 facilityUpgradeCost 數字相同。",
+  "tacticSlotFullBehavior": "pendingReplace",
+  "_tacticSlotFullNote": "戰法格滿時不自動寫入：回傳 pendingReplace（候選戰法＋目前已學戰法），由玩家決定替換或放棄；照 #3899 的做法。",
+  "facilityUpgradeCost": {
+    "_note": "鍵為升到的學堂等級（字串 \"1\"～\"5\"），值為學識點。建議值待 PM 校準。",
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20
+  }
+}

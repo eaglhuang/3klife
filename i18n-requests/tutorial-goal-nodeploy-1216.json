@@ -1,0 +1,19 @@
+{
+  "task": "tutorial-goal-nodeploy-1216",
+  "requests": [
+    {
+      "key": "sortie.predict.tutorial_goal",
+      "zhTW": "首戰教學戰：派兵頂住 10 回合就贏",
+      "screen": "sortie",
+      "maxWidth": 18,
+      "note": "出征編制頁首戰預測行，取代寫死的「佔盡優勢」；說明勝利條件（守滿 10 回合敵軍退兵即勝），口氣輕鬆直白。"
+    },
+    {
+      "key": "ui.battle.end_turn.not_deployed_red",
+      "zhTW": "還沒派兵上場！",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "戰場畫面中央紅字提示：玩家按結束回合（或自動代打）時場上沒有我方單位。短句、驚嘆號結尾。"
+    }
+  ]
+}

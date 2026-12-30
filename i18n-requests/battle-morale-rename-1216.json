@@ -1,0 +1,33 @@
+{
+  "task": "battle-morale-rename-1216",
+  "requests": [
+    {
+      "key": "battle.hud.morale_meter",
+      "zhTW": "鼓舞",
+      "screen": "battle",
+      "maxWidth": 2,
+      "note": "戰場右下軍師量表的名稱（原「智謀」，改名避免和「計謀點」混淆）；每回合自動累積，滿了自動鼓舞全軍士氣。標籤短詞，不加標點。"
+    },
+    {
+      "key": "battle.log.morale_gauge",
+      "zhTW": "，鼓舞 {0}",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "戰報回合更新行尾端的量表片段，接在「糧草 N」後面；{0} 是「目前/上限」，如 26/100。開頭的逗號要保留（各語言用自己的分隔）。"
+    },
+    {
+      "key": "battle.log.morale_surge",
+      "zhTW": "鼓舞滿格，全軍士氣 +{0}",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰報：鼓舞量表滿格、自動鼓舞我方全軍時的一行；{0} 是士氣增加量（目前 20）。語氣精神、簡短。"
+    },
+    {
+      "key": "battle.tactics.points_title",
+      "zhTW": "計謀點",
+      "screen": "battle",
+      "maxWidth": 3,
+      "note": "戰場右下「計謀」按鈕有點數時的標題，下一行單獨顯示點數數字；寫成「計謀點 20」。按鈕很窄，越短越好。"
+    }
+  ]
+}

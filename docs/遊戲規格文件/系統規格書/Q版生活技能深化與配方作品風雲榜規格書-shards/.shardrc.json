@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "../Q版生活技能深化與配方作品風雲榜規格書.md",
+  "indexTitle": "Q版生活技能深化與配方作品風雲榜規格書（分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/Q版生活技能深化與配方作品風雲榜規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-c",
+  "shards": [
+    {"name": "shard-a", "title": "0–2 一句話、技能資料架構、配方發現", "pattern": "^[0-2] "},
+    {"name": "shard-b", "title": "3–6 作品詞條、技能塑造個性、半成品接力、市井風雲榜", "pattern": "^[3-6] "},
+    {"name": "shard-c", "title": "7–14 共用框架、資料、存檔、接點、驗收、分批、待決", "pattern": "."}
+  ]
+}

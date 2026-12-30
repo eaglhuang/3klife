@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12394-tap-to-start",
+  "requests": [
+    {
+      "key": "life.play.tap_to_start",
+      "zhTW": "點一下開始",
+      "screen": "life_skill_practice",
+      "maxWidth": 8,
+      "note": "玩法開局覆蓋層，點畫面任何地方開始計時"
+    }
+  ]
+}

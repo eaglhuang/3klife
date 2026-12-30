@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "liu-zhang",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你忙，你忙，我就點個頭。",
+   "看你腳步匆匆，改天再聊。",
+   "不打擾了，晚點來我府上坐。"
+  ]
+ }
+}

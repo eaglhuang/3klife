@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "xu-sheng",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "徐將軍請坐，這壺茶慢慢喝，別急著蓋牆。"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

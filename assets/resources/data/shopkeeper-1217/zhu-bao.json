@@ -1,0 +1,15 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "zhu-bao",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "朱太守請坐，您挑的這桌，風向正好最順。",
+   "朱太守賞臉，喝茶聽風，您最在行了。"
+  ],
+  "smithy": [
+   "朱太守來了，我這鐵砧不看風向，只看火候。"
+  ],
+  "pharmacy": []
+ }
+}

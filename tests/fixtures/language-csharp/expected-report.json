@@ -1,0 +1,101 @@
+{
+  "requiredFiles": [
+    "src/Contracts/IService.cs",
+    "src/Core/Overloads.cs",
+    "src/Core/SyntaxPlayground.cs",
+    "src/Core/Service.cs",
+    "src/Generated/Designer.Designer.cs",
+    "src/Generated/FileBridge.g.cs",
+    "src/GlobalUsings.cs",
+    "src/Models/ApiResult.cs",
+    "src/Models/WorkflowSnapshot.cs",
+    "src/Program.cs",
+    "src/Program.Partial.cs",
+    "src/TopLevelRunner.cs"
+  ],
+  "requiredSymbolKinds": [
+    "namespace",
+    "class",
+    "interface",
+    "record",
+    "struct",
+    "enum",
+    "method",
+    "property",
+    "field"
+  ],
+  "requiredDependencyEdges": [
+    {
+      "from": "src/Program.cs",
+      "to": "module:MyApp.Core",
+      "relation": "imports"
+    },
+    {
+      "from": "src/Program.cs",
+      "to": "module:MyApp.Generated",
+      "relation": "imports"
+    },
+    {
+      "from": "src/Core/Service.cs",
+      "to": "module:System.IO",
+      "relation": "imports"
+    },
+    {
+      "from": "src/GlobalUsings.cs",
+      "to": "module:System.Collections.Generic",
+      "relation": "imports-global"
+    },
+    {
+      "from": "src/TopLevelRunner.cs",
+      "to": "module:MyApp.Models",
+      "relation": "imports"
+    }
+  ],
+  "requiredCallEdges": [
+    {
+      "from": "src/Program.cs#MyApp.App.Program.Main(string[]):method",
+      "to": "symbol:service.BuildMessage",
+      "relation": "calls"
+    },
+    {
+      "from": "src/Program.cs#MyApp.App.Program.Main(string[]):method",
+      "to": "symbol:FileBridge.WriteOutput",
+      "relation": "calls"
+    },
+    {
+      "from": "src/Core/SyntaxPlayground.cs#MyApp.Core.SyntaxPlayground.Compose:method",
+      "to": "symbol:CoreAlias.Tag",
+      "relation": "calls"
+    },
+    {
+      "from": "src/Core/SyntaxPlayground.cs#MyApp.Core.SyntaxPlayground.Compose:method",
+      "to": "symbol:JoinTokens",
+      "relation": "calls"
+    },
+    {
+      "from": "src/Core/SyntaxPlayground.cs#MyApp.Core.SyntaxPlayground.Compose:method",
+      "to": "symbol:numeric.Identity",
+      "relation": "calls"
+    },
+    {
+      "from": "src/TopLevelRunner.cs",
+      "to": "symbol:Console.WriteLine",
+      "relation": "calls"
+    }
+  ],
+  "requiredArtifactEdges": [
+    {
+      "from": "src/Core/Service.cs#MyApp.Core.Service.BuildMessage(string):method",
+      "to": "artifact:templates/message.txt",
+      "relation": "reads"
+    },
+    {
+      "from": "src/Generated/FileBridge.g.cs#MyApp.Generated.FileBridge.WriteOutput(string,string):method",
+      "to": "artifact:artifacts/generated-output.txt",
+      "relation": "writes"
+    }
+  ],
+  "requiredPartialTypeKeys": [
+    "class:myapp.app.program"
+  ]
+}

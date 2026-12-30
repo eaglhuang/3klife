@@ -1,0 +1,161 @@
+{
+  "schema": "life-street-events.v1",
+  "note": "市井大街每日小事件（肉鴿式三選一）。每天第一次進生活圈抽 1 件，玩家選 1 個選項；效果可能是銀兩、好感（對 pool 內抽到的武將）、技能經驗。台詞與選項走 i18n 鍵（life.street_event.*）。白話、輕鬆不悲劇。數值 provisional，由 PM 調整。",
+  "limits": {
+    "maxSilver": 50,
+    "maxFriendship": 5,
+    "maxSkillExp": 6
+  },
+  "events": [
+    {
+      "id": "vendor_quarrel",
+      "pool": ["liu_bei", "zhuge_liang"],
+      "lineKey": "life.street_event.vendor_quarrel.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.vendor_quarrel.a.label", "replyKey": "life.street_event.vendor_quarrel.a.reply", "effect": { "friendship": 2, "skill": { "id": "social", "exp": 3 } } },
+        { "id": "b", "labelKey": "life.street_event.vendor_quarrel.b.label", "replyKey": "life.street_event.vendor_quarrel.b.reply", "effect": { "silver": 10 } },
+        { "id": "c", "labelKey": "life.street_event.vendor_quarrel.c.label", "replyKey": "life.street_event.vendor_quarrel.c.reply", "effect": { "silver": -5, "skill": { "id": "food", "exp": 3 } } }
+      ]
+    },
+    {
+      "id": "lost_child",
+      "pool": ["diao_chan", "sun_shangxiang"],
+      "lineKey": "life.street_event.lost_child.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.lost_child.a.label", "replyKey": "life.street_event.lost_child.a.reply", "effect": { "friendship": 3, "skill": { "id": "caring", "exp": 4 } } },
+        { "id": "b", "labelKey": "life.street_event.lost_child.b.label", "replyKey": "life.street_event.lost_child.b.reply", "effect": { "friendship": 1, "skill": { "id": "social", "exp": 3 } } },
+        { "id": "c", "labelKey": "life.street_event.lost_child.c.label", "replyKey": "life.street_event.lost_child.c.reply", "effect": { "skill": { "id": "patience", "exp": 3 } } }
+      ]
+    },
+    {
+      "id": "street_busker",
+      "pool": ["zhou_yu", "sun_shangxiang"],
+      "lineKey": "life.street_event.street_busker.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.street_busker.a.label", "replyKey": "life.street_event.street_busker.a.reply", "effect": { "silver": 15, "skill": { "id": "music", "exp": 4 } } },
+        { "id": "b", "labelKey": "life.street_event.street_busker.b.label", "replyKey": "life.street_event.street_busker.b.reply", "effect": { "silver": 8, "friendship": 1 } },
+        { "id": "c", "labelKey": "life.street_event.street_busker.c.label", "replyKey": "life.street_event.street_busker.c.reply", "effect": { "skill": { "id": "music", "exp": 2 } } }
+      ]
+    },
+    {
+      "id": "rain_shelter",
+      "pool": ["guan_yu", "liu_bei"],
+      "lineKey": "life.street_event.rain_shelter.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.rain_shelter.a.label", "replyKey": "life.street_event.rain_shelter.a.reply", "effect": { "friendship": 3 } },
+        { "id": "b", "labelKey": "life.street_event.rain_shelter.b.label", "replyKey": "life.street_event.rain_shelter.b.reply", "effect": { "silver": 12, "skill": { "id": "food", "exp": 3 } } },
+        { "id": "c", "labelKey": "life.street_event.rain_shelter.c.label", "replyKey": "life.street_event.rain_shelter.c.reply", "effect": { "friendship": 1, "skill": { "id": "social", "exp": 3 } } }
+      ]
+    },
+    {
+      "id": "stolen_pear",
+      "pool": ["zhuge_liang", "zhou_yu"],
+      "lineKey": "life.street_event.stolen_pear.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.stolen_pear.a.label", "replyKey": "life.street_event.stolen_pear.a.reply", "effect": { "silver": -5, "friendship": 2 } },
+        { "id": "b", "labelKey": "life.street_event.stolen_pear.b.label", "replyKey": "life.street_event.stolen_pear.b.reply", "effect": { "skill": { "id": "martial", "exp": 2 } } },
+        { "id": "c", "labelKey": "life.street_event.stolen_pear.c.label", "replyKey": "life.street_event.stolen_pear.c.reply", "effect": { "silver": -8 } }
+      ]
+    },
+    {
+      "id": "old_chess",
+      "pool": ["cao_cao", "zhuge_liang"],
+      "lineKey": "life.street_event.old_chess.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.old_chess.a.label", "replyKey": "life.street_event.old_chess.a.reply", "effect": { "skill": { "id": "focus", "exp": 4 } } },
+        { "id": "b", "labelKey": "life.street_event.old_chess.b.label", "replyKey": "life.street_event.old_chess.b.reply", "effect": { "silver": 6 } },
+        { "id": "c", "labelKey": "life.street_event.old_chess.c.label", "replyKey": "life.street_event.old_chess.c.reply", "effect": { "friendship": 1, "skill": { "id": "wit", "exp": 3 } } }
+      ]
+    },
+    {
+      "id": "stray_cat",
+      "pool": ["diao_chan", "sun_shangxiang"],
+      "lineKey": "life.street_event.stray_cat.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.stray_cat.a.label", "replyKey": "life.street_event.stray_cat.a.reply", "effect": { "friendship": 2, "skill": { "id": "caring", "exp": 2 } } },
+        { "id": "b", "labelKey": "life.street_event.stray_cat.b.label", "replyKey": "life.street_event.stray_cat.b.reply", "effect": { "silver": -3, "friendship": 1 } },
+        { "id": "c", "labelKey": "life.street_event.stray_cat.c.label", "replyKey": "life.street_event.stray_cat.c.reply", "effect": { "skill": { "id": "patience", "exp": 2 } } }
+      ]
+    },
+    {
+      "id": "signboard",
+      "pool": ["zhang_fei", "guan_yu"],
+      "lineKey": "life.street_event.signboard.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.signboard.a.label", "replyKey": "life.street_event.signboard.a.reply", "effect": { "friendship": 1, "skill": { "id": "strength", "exp": 3 } } },
+        { "id": "b", "labelKey": "life.street_event.signboard.b.label", "replyKey": "life.street_event.signboard.b.reply", "effect": { "silver": -5, "skill": { "id": "craft", "exp": 3 } } },
+        { "id": "c", "labelKey": "life.street_event.signboard.c.label", "replyKey": "life.street_event.signboard.c.reply", "effect": { "silver": 10, "skill": { "id": "wit", "exp": 2 } } }
+      ]
+    },
+    {
+      "id": "dumpling_contest",
+      "pool": ["zhou_yu", "sun_shangxiang"],
+      "lineKey": "life.street_event.dumpling_contest.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.dumpling_contest.a.label", "replyKey": "life.street_event.dumpling_contest.a.reply", "effect": { "skill": { "id": "food", "exp": 4 } } },
+        { "id": "b", "labelKey": "life.street_event.dumpling_contest.b.label", "replyKey": "life.street_event.dumpling_contest.b.reply", "effect": { "silver": 8, "skill": { "id": "market", "exp": 2 } } },
+        { "id": "c", "labelKey": "life.street_event.dumpling_contest.c.label", "replyKey": "life.street_event.dumpling_contest.c.reply", "effect": { "skill": { "id": "food", "exp": 1 } } }
+      ]
+    },
+    {
+      "id": "ink_spill",
+      "pool": ["zhuge_liang", "cao_cao"],
+      "lineKey": "life.street_event.ink_spill.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.ink_spill.a.label", "replyKey": "life.street_event.ink_spill.a.reply", "effect": { "skill": { "id": "letters", "exp": 4 } } },
+        { "id": "b", "labelKey": "life.street_event.ink_spill.b.label", "replyKey": "life.street_event.ink_spill.b.reply", "effect": { "friendship": 2, "skill": { "id": "letters", "exp": 2 } } },
+        { "id": "c", "labelKey": "life.street_event.ink_spill.c.label", "replyKey": "life.street_event.ink_spill.c.reply", "effect": { "silver": 12 } }
+      ]
+    },
+    {
+      "id": "scale_dispute",
+      "pool": ["zhou_yu", "lu_bu"],
+      "lineKey": "life.street_event.scale_dispute.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.scale_dispute.a.label", "replyKey": "life.street_event.scale_dispute.a.reply", "effect": { "friendship": 1, "skill": { "id": "market", "exp": 3 } } },
+        { "id": "b", "labelKey": "life.street_event.scale_dispute.b.label", "replyKey": "life.street_event.scale_dispute.b.reply", "effect": { "silver": -6, "skill": { "id": "food", "exp": 2 } } },
+        { "id": "c", "labelKey": "life.street_event.scale_dispute.c.label", "replyKey": "life.street_event.scale_dispute.c.reply", "effect": { "skill": { "id": "market", "exp": 2 } } }
+      ]
+    },
+    {
+      "id": "storyteller",
+      "pool": ["zhao_yun", "cao_cao"],
+      "lineKey": "life.street_event.storyteller.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.storyteller.a.label", "replyKey": "life.street_event.storyteller.a.reply", "effect": { "friendship": 2, "skill": { "id": "letters", "exp": 3 } } },
+        { "id": "b", "labelKey": "life.street_event.storyteller.b.label", "replyKey": "life.street_event.storyteller.b.reply", "effect": { "friendship": 1, "skill": { "id": "calm", "exp": 3 } } },
+        { "id": "c", "labelKey": "life.street_event.storyteller.c.label", "replyKey": "life.street_event.storyteller.c.reply", "effect": { "skill": { "id": "bold", "exp": 2 } } }
+      ]
+    },
+    {
+      "id": "kite_tangle",
+      "pool": ["diao_chan", "zhao_yun"],
+      "lineKey": "life.street_event.kite_tangle.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.kite_tangle.a.label", "replyKey": "life.street_event.kite_tangle.a.reply", "effect": { "friendship": 1, "skill": { "id": "patience", "exp": 3 } } },
+        { "id": "b", "labelKey": "life.street_event.kite_tangle.b.label", "replyKey": "life.street_event.kite_tangle.b.reply", "effect": { "skill": { "id": "craft", "exp": 3 } } },
+        { "id": "c", "labelKey": "life.street_event.kite_tangle.c.label", "replyKey": "life.street_event.kite_tangle.c.reply", "effect": { "friendship": 2 } }
+      ]
+    },
+    {
+      "id": "tea_bill",
+      "pool": ["zhuge_liang", "sun_shangxiang"],
+      "lineKey": "life.street_event.tea_bill.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.tea_bill.a.label", "replyKey": "life.street_event.tea_bill.a.reply", "effect": { "silver": 10 } },
+        { "id": "b", "labelKey": "life.street_event.tea_bill.b.label", "replyKey": "life.street_event.tea_bill.b.reply", "effect": { "friendship": 3 } },
+        { "id": "c", "labelKey": "life.street_event.tea_bill.c.label", "replyKey": "life.street_event.tea_bill.c.reply", "effect": { "silver": -15, "friendship": 2 } }
+      ]
+    },
+    {
+      "id": "lantern_night",
+      "pool": ["diao_chan", "zhou_yu"],
+      "lineKey": "life.street_event.lantern_night.line",
+      "choices": [
+        { "id": "a", "labelKey": "life.street_event.lantern_night.a.label", "replyKey": "life.street_event.lantern_night.a.reply", "effect": { "silver": 5, "skill": { "id": "craft", "exp": 3 } } },
+        { "id": "b", "labelKey": "life.street_event.lantern_night.b.label", "replyKey": "life.street_event.lantern_night.b.reply", "effect": { "silver": 12 } },
+        { "id": "c", "labelKey": "life.street_event.lantern_night.c.label", "replyKey": "life.street_event.lantern_night.c.reply", "effect": { "friendship": 2, "skill": { "id": "music", "exp": 2 } } }
+      ]
+    }
+  ]
+}

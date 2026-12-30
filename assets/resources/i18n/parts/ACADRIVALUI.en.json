@@ -1,0 +1,8 @@
+{
+  "ui.academy.flow.settle.rival.midterm.win": "Midterm: you beat {0} ({0} {1}, you {2})",
+  "ui.academy.flow.settle.rival.midterm.lose": "Midterm: {0} edged you out ({0} {1}, you {2})",
+  "ui.academy.flow.settle.rival.midterm.draw": "Midterm: neck and neck with {0} ({0} {1}, you {2})",
+  "ui.academy.flow.settle.rival.final.win": "Final: you beat {0} ({0} {1}, you {2})",
+  "ui.academy.flow.settle.rival.final.lose": "Final: {0} edged you out ({0} {1}, you {2})",
+  "ui.academy.flow.settle.rival.final.draw": "Final: neck and neck with {0} ({0} {1}, you {2})"
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "payroll-gift.v1",
+  "provisional": true,
+  "_comment": "欠薪送禮安撫（PROG-2-10998）。禮物＝府庫庫房裡的生活成品；忠誠回復 = round(成品單價 ÷ divisor)，夾在 min～max；每位欠薪武將每季最多收一次。數值 PM 暫定。",
+  "giftLoyaltyDivisor": 50,
+  "giftLoyaltyMin": 1,
+  "giftLoyaltyMax": 5
+}

@@ -1,0 +1,46 @@
+{
+ "$note": "節慶與換季日（公曆 MM-DD）。節慶為農曆日期換算後的公曆日，每年需補；換季採立春／立夏／立秋／立冬的約略日。",
+ "seasonStarts": {
+  "spring": "02-04",
+  "summer": "05-05",
+  "autumn": "08-07",
+  "winter": "11-07"
+ },
+ "festivals": {
+  "2026": {
+   "new_year": "02-17",
+   "lantern": "03-03",
+   "dragon_boat": "06-19",
+   "mid_autumn": "09-25",
+   "double_ninth": "10-18"
+  },
+  "2027": {
+   "new_year": "02-06",
+   "lantern": "02-20",
+   "dragon_boat": "06-09",
+   "mid_autumn": "09-15",
+   "double_ninth": "10-08"
+  },
+  "2028": {
+   "new_year": "01-26",
+   "lantern": "02-09",
+   "dragon_boat": "05-28",
+   "mid_autumn": "10-03",
+   "double_ninth": "10-26"
+  },
+  "2029": {
+   "new_year": "02-13",
+   "lantern": "03-01",
+   "dragon_boat": "06-16",
+   "mid_autumn": "09-22",
+   "double_ninth": "10-15"
+  },
+  "2030": {
+   "new_year": "02-03",
+   "lantern": "02-17",
+   "dragon_boat": "06-05",
+   "mid_autumn": "09-12",
+   "double_ninth": "10-05"
+  }
+ }
+}

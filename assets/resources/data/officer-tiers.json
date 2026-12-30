@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "_expGainMultiplier": "官職經驗倍率（PROG-2-9151 暫定）：量測一年實玩每季約 30~60 經驗，3.2 倍讓階位2約第1年末、階位3約第3季、階位4約第4季末、階位5留到第二年；只調這個數字即可改節奏",
+  "expGainMultiplier": 3.2,
+  "commerce": { "monthlyCardExpMultiplier": 1.15, "trialHours": 24 },
+  "tiers": [
+    {
+      "tier": 1,
+      "code": "OFFICER_TIER_1",
+      "title": "鄉里義士",
+      "expToReach": 0,
+      "questCap": "basic",
+      "promotionRewardGold": 0,
+      "unlockedFeatures": ["HALL_BASIC_ENTRY", "DOMESTIC_WALL_LOW"]
+    },
+    {
+      "tier": 2,
+      "code": "OFFICER_TIER_2",
+      "title": "縣府佐官",
+      "expToReach": 100,
+      "questCap": "normal",
+      "promotionRewardGold": 200,
+      "unlockedFeatures": ["BOARD_DOMESTIC_FULL", "BOARD_MILITARY_FULL"]
+    },
+    {
+      "tier": 3,
+      "code": "OFFICER_TIER_3",
+      "title": "郡守",
+      "expToReach": 260,
+      "questCap": "elite",
+      "promotionRewardGold": 400,
+      "unlockedFeatures": ["WORLD_SANDTABLE_S1"]
+    },
+    {
+      "tier": 4,
+      "code": "OFFICER_TIER_4",
+      "title": "州牧",
+      "expToReach": 520,
+      "questCap": "advanced",
+      "promotionRewardGold": 800,
+      "unlockedFeatures": ["WORLD_SANDTABLE_S2", "ALLIANCE_DOCS"]
+    },
+    {
+      "tier": 5,
+      "code": "OFFICER_TIER_5",
+      "title": "霸府重臣",
+      "expToReach": 920,
+      "questCap": "hell",
+      "promotionRewardGold": 1500,
+      "unlockedFeatures": ["WORLD_SANDTABLE_S3", "ANTI_HEGEMONY_SUMMIT"]
+    }
+  ]
+}

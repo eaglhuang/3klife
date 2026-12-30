@@ -1,0 +1,9 @@
+{
+  "sources": [
+    { "id": "R1-G", "enabled": true, "origins": ["gacha", "ticket"], "gain": 20, "oncePerIncarnation": true },
+    { "id": "R1-C", "enabled": true, "origins": ["capture"], "gain": 10, "oncePerIncarnation": true },
+    { "id": "R2", "enabled": true, "gain": 2, "capPerIncarnation": 4, "note": "學生終極覺醒時傳承師加" }
+  ],
+  "rateCap": 100,
+  "milestones": [20, 40, 60, 80, 100]
+}

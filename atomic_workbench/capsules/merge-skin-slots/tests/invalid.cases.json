@@ -1,0 +1,26 @@
+[
+  {
+    "id": "H2U-CAPSULE-MERGE-SKIN-SLOTS:invalid:null",
+    "kind": "invalid",
+    "title": "mergeSkinSlots null 輸入",
+    "inputSample": null,
+    "expectation": {
+      "mode": "template-contract",
+      "semanticFingerprint": "sf:sha256:0a2973151ba494de8e0ef9090f273c9a30c23caf74a91c710d4cc7b7d3cf8e00",
+      "claim": "rejects or safely normalizes null-like input"
+    }
+  },
+  {
+    "id": "H2U-CAPSULE-MERGE-SKIN-SLOTS:invalid:type",
+    "kind": "invalid",
+    "title": "mergeSkinSlots 錯誤型別",
+    "inputSample": {
+      "unsupported": true
+    },
+    "expectation": {
+      "mode": "template-contract",
+      "semanticFingerprint": "sf:sha256:0a2973151ba494de8e0ef9090f273c9a30c23caf74a91c710d4cc7b7d3cf8e00",
+      "claim": "rejects unsupported input types predictably"
+    }
+  }
+]

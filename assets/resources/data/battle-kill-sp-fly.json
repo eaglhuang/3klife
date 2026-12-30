@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "minCount": 1,
+  "maxCount": 3,
+  "maxActive": 6,
+  "flightSec": 0.45,
+  "arcHeightPx": 90,
+  "spreadPx": 24,
+  "sizePx": 7,
+  "color": [255, 214, 120],
+  "pulse": { "scale": 1.12, "sec": 0.24 }
+}

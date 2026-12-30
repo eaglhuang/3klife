@@ -1,0 +1,21 @@
+{
+  "schemaId": "atm.taskTransition.v1",
+  "specVersion": "0.1.0",
+  "transitionId": "2026-12-08T17-15-03-264Z-scope-amendment-0f8766d18423",
+  "taskId": "PROG-2-11279",
+  "action": "scope-amendment",
+  "actorId": "claude-sonnet-5-5",
+  "sessionId": null,
+  "fromStatus": "running",
+  "toStatus": "running",
+  "taskPath": ".atm/history/tasks/PROG-2-11279.json",
+  "taskSha256": "sha256:791c70fa7e9430bd0a4c333d5927f41aace6507b40519eae81453d49f90acff0",
+  "createdAt": "2026-12-08T17:15:03.264Z",
+  "command": "node atm.mjs tasks scope add --task PROG-2-11279 --actor claude-sonnet-5-5 --add \"tools_node/check-untracked-meta.js,tools_node/generate-asset-meta.js\" --reason \"taskflow open kept only the last --scope-path; both files are the card deliverables\" --json",
+  "amendmentMetadata": {
+    "amendmentClass": "linked-surface",
+    "amendmentPhase": "during-implementation",
+    "amendmentMode": "normal",
+    "reason": "taskflow open kept only the last --scope-path; both files are the card deliverables"
+  }
+}

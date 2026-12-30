@@ -1,0 +1,961 @@
+{
+  "id": "red-face-showcase-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "RedFaceShowcaseRoot",
+    "id": "redFaceShowcaseRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "PortraitBackdrop",
+        "id": "portraitBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "rf.card.bg",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "type": "panel",
+        "name": "RedFaceScrim",
+        "id": "redFaceScrim",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "width": 1080,
+        "height": 1920,
+        "skinSlot": "rf.scrim"
+      },
+      {
+        "type": "panel",
+        "name": "RedFaceShowcaseCard",
+        "id": "redFaceShowcaseCard",
+        "widget": {
+          "hCenter": true,
+          "vCenter": true
+        },
+        "width": 1040,
+        "height": 1700,
+        "skinSlot": "rf.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "RedFaceTitle",
+            "id": "redFaceTitle",
+            "widget": {
+              "top": 24,
+              "left": 20
+            },
+            "height": 56,
+            "text": "紅顏池・展示",
+            "styleSlot": "rf.label.title",
+            "width": 700,
+            "fontSize": 40
+          },
+          {
+            "type": "button",
+            "name": "BtnClose",
+            "id": "btnClose",
+            "widget": {
+              "top": 16,
+              "right": 20
+            },
+            "width": 160,
+            "height": 88,
+            "skinSlot": "rf.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnCloseLabel",
+                "id": "btnCloseLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 48,
+                "text": "關閉",
+                "styleSlot": "rf.label.button",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "EmptyLabel",
+            "id": "emptyLabel",
+            "widget": {
+              "top": 560,
+              "left": 20,
+              "right": 20
+            },
+            "height": 44,
+            "text": "",
+            "styleSlot": "rf.label.meta",
+            "fontSize": 28
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame0",
+            "id": "btnFrame0",
+            "widget": {
+              "top": 130,
+              "left": 20
+            },
+            "width": 320,
+            "height": 500,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame0Mask",
+                "id": "frame0Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame0Portrait",
+                    "id": "frame0Portrait",
+                    "width": 320,
+                    "height": 500,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame0Plate",
+                "id": "frame0Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 150,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame0Name",
+                "id": "frame0Name",
+                "widget": {
+                  "bottom": 54,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pg.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "Frame0Sub",
+                "id": "frame0Sub",
+                "widget": {
+                  "bottom": 10,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 36,
+                "text": "",
+                "styleSlot": "pg.label.sub",
+                "fontSize": 28
+              },
+              {
+                "type": "panel",
+                "name": "Frame0Tag",
+                "id": "frame0Tag",
+                "widget": {
+                  "top": 12,
+                  "left": 12
+                },
+                "width": 110,
+                "height": 48,
+                "skinSlot": "pg.tag",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "Frame0TagLabel",
+                    "id": "frame0TagLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pg.label.tag",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame0Sel",
+                "id": "frame0Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame1",
+            "id": "btnFrame1",
+            "widget": {
+              "top": 130,
+              "left": 360
+            },
+            "width": 320,
+            "height": 500,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame1Mask",
+                "id": "frame1Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame1Portrait",
+                    "id": "frame1Portrait",
+                    "width": 320,
+                    "height": 500,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame1Plate",
+                "id": "frame1Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 150,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame1Name",
+                "id": "frame1Name",
+                "widget": {
+                  "bottom": 54,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pg.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "Frame1Sub",
+                "id": "frame1Sub",
+                "widget": {
+                  "bottom": 10,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 36,
+                "text": "",
+                "styleSlot": "pg.label.sub",
+                "fontSize": 28
+              },
+              {
+                "type": "panel",
+                "name": "Frame1Tag",
+                "id": "frame1Tag",
+                "widget": {
+                  "top": 12,
+                  "left": 12
+                },
+                "width": 110,
+                "height": 48,
+                "skinSlot": "pg.tag",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "Frame1TagLabel",
+                    "id": "frame1TagLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pg.label.tag",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame1Sel",
+                "id": "frame1Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame2",
+            "id": "btnFrame2",
+            "widget": {
+              "top": 130,
+              "left": 700
+            },
+            "width": 320,
+            "height": 500,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame2Mask",
+                "id": "frame2Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame2Portrait",
+                    "id": "frame2Portrait",
+                    "width": 320,
+                    "height": 500,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame2Plate",
+                "id": "frame2Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 150,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame2Name",
+                "id": "frame2Name",
+                "widget": {
+                  "bottom": 54,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pg.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "Frame2Sub",
+                "id": "frame2Sub",
+                "widget": {
+                  "bottom": 10,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 36,
+                "text": "",
+                "styleSlot": "pg.label.sub",
+                "fontSize": 28
+              },
+              {
+                "type": "panel",
+                "name": "Frame2Tag",
+                "id": "frame2Tag",
+                "widget": {
+                  "top": 12,
+                  "left": 12
+                },
+                "width": 110,
+                "height": 48,
+                "skinSlot": "pg.tag",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "Frame2TagLabel",
+                    "id": "frame2TagLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pg.label.tag",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame2Sel",
+                "id": "frame2Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame3",
+            "id": "btnFrame3",
+            "widget": {
+              "top": 650,
+              "left": 20
+            },
+            "width": 320,
+            "height": 500,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame3Mask",
+                "id": "frame3Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame3Portrait",
+                    "id": "frame3Portrait",
+                    "width": 320,
+                    "height": 500,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame3Plate",
+                "id": "frame3Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 150,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame3Name",
+                "id": "frame3Name",
+                "widget": {
+                  "bottom": 54,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pg.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "Frame3Sub",
+                "id": "frame3Sub",
+                "widget": {
+                  "bottom": 10,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 36,
+                "text": "",
+                "styleSlot": "pg.label.sub",
+                "fontSize": 28
+              },
+              {
+                "type": "panel",
+                "name": "Frame3Tag",
+                "id": "frame3Tag",
+                "widget": {
+                  "top": 12,
+                  "left": 12
+                },
+                "width": 110,
+                "height": 48,
+                "skinSlot": "pg.tag",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "Frame3TagLabel",
+                    "id": "frame3TagLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pg.label.tag",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame3Sel",
+                "id": "frame3Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame4",
+            "id": "btnFrame4",
+            "widget": {
+              "top": 650,
+              "left": 360
+            },
+            "width": 320,
+            "height": 500,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame4Mask",
+                "id": "frame4Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame4Portrait",
+                    "id": "frame4Portrait",
+                    "width": 320,
+                    "height": 500,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame4Plate",
+                "id": "frame4Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 150,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame4Name",
+                "id": "frame4Name",
+                "widget": {
+                  "bottom": 54,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pg.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "Frame4Sub",
+                "id": "frame4Sub",
+                "widget": {
+                  "bottom": 10,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 36,
+                "text": "",
+                "styleSlot": "pg.label.sub",
+                "fontSize": 28
+              },
+              {
+                "type": "panel",
+                "name": "Frame4Tag",
+                "id": "frame4Tag",
+                "widget": {
+                  "top": 12,
+                  "left": 12
+                },
+                "width": 110,
+                "height": 48,
+                "skinSlot": "pg.tag",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "Frame4TagLabel",
+                    "id": "frame4TagLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pg.label.tag",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame4Sel",
+                "id": "frame4Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnFrame5",
+            "id": "btnFrame5",
+            "widget": {
+              "top": 650,
+              "left": 700
+            },
+            "width": 320,
+            "height": 500,
+            "skinSlot": "pg.frame.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "Frame5Mask",
+                "id": "frame5Mask",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "children": [
+                  {
+                    "type": "image",
+                    "name": "Frame5Portrait",
+                    "id": "frame5Portrait",
+                    "width": 320,
+                    "height": 500,
+                    "skinSlot": "pg.portrait"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame5Plate",
+                "id": "frame5Plate",
+                "widget": {
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 150,
+                "skinSlot": "pg.plate"
+              },
+              {
+                "type": "label",
+                "name": "Frame5Name",
+                "id": "frame5Name",
+                "widget": {
+                  "bottom": 54,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pg.label.name",
+                "fontSize": 32
+              },
+              {
+                "type": "label",
+                "name": "Frame5Sub",
+                "id": "frame5Sub",
+                "widget": {
+                  "bottom": 10,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 36,
+                "text": "",
+                "styleSlot": "pg.label.sub",
+                "fontSize": 28
+              },
+              {
+                "type": "panel",
+                "name": "Frame5Tag",
+                "id": "frame5Tag",
+                "widget": {
+                  "top": 12,
+                  "left": 12
+                },
+                "width": 110,
+                "height": 48,
+                "skinSlot": "pg.tag",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "Frame5TagLabel",
+                    "id": "frame5TagLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 0,
+                      "right": 0
+                    },
+                    "height": 40,
+                    "text": "",
+                    "styleSlot": "pg.label.tag",
+                    "fontSize": 28
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "Frame5Sel",
+                "id": "frame5Sel",
+                "widget": {
+                  "top": 0,
+                  "bottom": 0,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 320,
+                "height": 500,
+                "skinSlot": "pg.sel"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnPrev",
+            "id": "btnPrev",
+            "widget": {
+              "top": 1170,
+              "left": 280
+            },
+            "width": 120,
+            "height": 88,
+            "skinSlot": "pg.page.btn",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnPrevLabel",
+                "id": "btnPrevLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 48,
+                "text": "◀",
+                "styleSlot": "pg.label.page",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "PageLabel",
+            "id": "pageLabel",
+            "widget": {
+              "top": 1192,
+              "left": 420
+            },
+            "height": 44,
+            "text": "",
+            "styleSlot": "pg.label.page",
+            "width": 200,
+            "fontSize": 32
+          },
+          {
+            "type": "button",
+            "name": "BtnNext",
+            "id": "btnNext",
+            "widget": {
+              "top": 1170,
+              "left": 640
+            },
+            "width": 120,
+            "height": 88,
+            "skinSlot": "pg.page.btn",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnNextLabel",
+                "id": "btnNextLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 48,
+                "text": "▶",
+                "styleSlot": "pg.label.page",
+                "fontSize": 32
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "DetailDivider",
+            "id": "detailDivider",
+            "widget": {
+              "top": 1290,
+              "left": 20,
+              "right": 20
+            },
+            "height": 1,
+            "skinSlot": "pg.divider"
+          },
+          {
+            "type": "label",
+            "name": "DetailName",
+            "id": "detailName",
+            "widget": {
+              "top": 1308,
+              "left": 20
+            },
+            "height": 52,
+            "text": "",
+            "styleSlot": "pg.label.detailName",
+            "width": 1000,
+            "fontSize": 40
+          },
+          {
+            "type": "label",
+            "name": "DetailMeta",
+            "id": "detailMeta",
+            "widget": {
+              "top": 1368,
+              "left": 20
+            },
+            "height": 40,
+            "text": "",
+            "styleSlot": "pg.label.meta",
+            "width": 1000,
+            "fontSize": 28
+          },
+          {
+            "type": "label",
+            "name": "DetailLine",
+            "id": "detailLine",
+            "widget": {
+              "top": 1420,
+              "left": 20
+            },
+            "height": 140,
+            "text": "",
+            "styleSlot": "pg.label.body",
+            "width": 1000,
+            "fontSize": 28
+          }
+        ]
+      }
+    ]
+  }
+}

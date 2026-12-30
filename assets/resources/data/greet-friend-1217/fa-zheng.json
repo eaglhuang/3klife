@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "fa-zheng",
+ "lines": {
+  "greet_friend": [
+   "喲，是你啊！最近有什麼好謀劃，說來聽聽。"
+  ],
+  "greet_friend_busy": [
+   "你忙，我不擾你，改天再敘。",
+   "瞧你忙成這樣，先走一步，回頭聊。"
+  ]
+ }
+}

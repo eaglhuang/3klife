@@ -1,0 +1,230 @@
+{
+  "schemaVersion": "1.0.0",
+  "screenId": "gacha-pull-result",
+  "generatedAt": "2026-11-14T16:40:59.526Z",
+  "_sourceAuthority": "html-to-ucuf",
+  "policy": {
+    "mode": "replace-all-per-run",
+    "source": "token-suggestions sidecars",
+    "note": "Always regenerate full screen-local tokens from current conversion to avoid stale residue."
+  },
+  "sourceSuggestionFiles": [
+    "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+  ],
+  "stats": {
+    "unresolvedColorCount": 13,
+    "tokenCount": 13
+  },
+  "colors": {
+    "gacha_pull_result_local_color_01": "#060504",
+    "gacha_pull_result_local_color_02": "#2E7C32",
+    "gacha_pull_result_local_color_03": "#B04FD0",
+    "gacha_pull_result_local_color_04": "#FFE08A",
+    "gacha_pull_result_local_color_05": "#1565C0",
+    "gacha_pull_result_local_color_06": "#64B5F6",
+    "gacha_pull_result_local_color_07": "#81C784",
+    "gacha_pull_result_local_color_08": "#CE93D8",
+    "gacha_pull_result_local_color_09": "#FFD54F",
+    "gacha_pull_result_local_color_10": "#0A0908",
+    "gacha_pull_result_local_color_11": "#2A1A00",
+    "gacha_pull_result_local_color_12": "#6A1B9A",
+    "gacha_pull_result_local_color_13": "#8A7A5A"
+  },
+  "unresolvedColors": [
+    {
+      "token": "gacha_pull_result_local_color_01",
+      "value": "rgba(6, 5, 4, 0.88)",
+      "normalized": "#060504",
+      "hex": "#060504",
+      "occurrences": 10,
+      "nearestExisting": {
+        "token": "gdv3BloodlineBgVoid",
+        "value": "#050607",
+        "distance": 3
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_02",
+      "value": "rgb(46, 124, 50)",
+      "normalized": "#2e7c32",
+      "hex": "#2E7C32",
+      "occurrences": 7,
+      "nearestExisting": {
+        "token": "textPositiveOnParchment",
+        "value": "#1B6B3A",
+        "distance": 27
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_03",
+      "value": "rgb(176, 79, 208)",
+      "normalized": "#b04fd0",
+      "hex": "#B04FD0",
+      "occurrences": 3,
+      "nearestExisting": {
+        "token": "rarityPurple",
+        "value": "#9C27B0",
+        "distance": 55
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_04",
+      "value": "rgb(255, 224, 138)",
+      "normalized": "#ffe08a",
+      "hex": "#FFE08A",
+      "occurrences": 3,
+      "nearestExisting": {
+        "token": "secondaryLight",
+        "value": "#FFE088",
+        "distance": 2
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_05",
+      "value": "rgb(21, 101, 192)",
+      "normalized": "#1565c0",
+      "hex": "#1565C0",
+      "occurrences": 2,
+      "nearestExisting": {
+        "token": "hpBarAlly",
+        "value": "#4488CC",
+        "distance": 60
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_06",
+      "value": "rgb(100, 181, 246)",
+      "normalized": "#64b5f6",
+      "hex": "#64B5F6",
+      "occurrences": 2,
+      "nearestExisting": {
+        "token": "gdv3StatStr",
+        "value": "#6fa8ff",
+        "distance": 19
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_07",
+      "value": "rgb(129, 199, 132)",
+      "normalized": "#81c784",
+      "hex": "#81C784",
+      "occurrences": 2,
+      "nearestExisting": {
+        "token": "textHpPositive",
+        "value": "#6BCB77",
+        "distance": 26
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_08",
+      "value": "rgb(206, 147, 216)",
+      "normalized": "#ce93d8",
+      "hex": "#CE93D8",
+      "occurrences": 2,
+      "nearestExisting": {
+        "token": "gdv3StatInt",
+        "value": "#c494ff",
+        "distance": 40
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_09",
+      "value": "rgb(255, 213, 79)",
+      "normalized": "#ffd54f",
+      "hex": "#FFD54F",
+      "occurrences": 2,
+      "nearestExisting": {
+        "token": "warning",
+        "value": "#E9C349",
+        "distance": 29
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_10",
+      "value": "rgb(10, 9, 8)",
+      "normalized": "#0a0908",
+      "hex": "#0A0908",
+      "occurrences": 1,
+      "nearestExisting": {
+        "token": "backgroundDeep",
+        "value": "#0A0A0A",
+        "distance": 2
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_11",
+      "value": "rgb(42, 26, 0)",
+      "normalized": "#2a1a00",
+      "hex": "#2A1A00",
+      "occurrences": 1,
+      "nearestExisting": {
+        "token": "gdv3InkDeep",
+        "value": "#2D1E00",
+        "distance": 5
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_12",
+      "value": "rgb(106, 27, 154)",
+      "normalized": "#6a1b9a",
+      "hex": "#6A1B9A",
+      "occurrences": 1,
+      "nearestExisting": {
+        "token": "rarityPurple",
+        "value": "#9C27B0",
+        "distance": 56
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    },
+    {
+      "token": "gacha_pull_result_local_color_13",
+      "value": "rgb(138, 122, 90)",
+      "normalized": "#8a7a5a",
+      "hex": "#8A7A5A",
+      "occurrences": 1,
+      "nearestExisting": {
+        "token": "dividerOnParchment",
+        "value": "#8C7A66",
+        "distance": 12
+      },
+      "sources": [
+        "../AppData/Local/Temp/claude/24b210bbfa013a93/aa64f30b-b332-4889-8e1f-6cc4a5ed215b/scratchpad/conv/gacha-pull-result.final.layout.token-suggestions.json"
+      ]
+    }
+  ]
+}

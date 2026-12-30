@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "kong-rong",
+ "lines": {
+  "greet_friend": [
+   "是你呀！我就說今天出門必有好事。"
+  ],
+  "greet_friend_busy": [
+   "你忙你的，我只是路過點個頭。",
+   "看你忙成這樣，我就不多嘴了，改日再聊。",
+   "點頭致意，不打擾你，你繼續。"
+  ]
+ }
+}

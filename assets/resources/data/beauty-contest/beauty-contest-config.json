@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "note": "美女大會數值（暫定）。規格見 docs/遊戲規格文件/系統規格書/美女大會比賽規則規格書.md",
+  "totalSlots": 64,
+  "npcRedCount": 12,
+  "playerMaxEntries": 3,
+  "prelimKeep": 32,
+  "semiKeep": 16,
+  "finalTopCount": 8,
+  "minCommonersInFinal16": 6,
+  "weights": {
+    "talent": 0.35,
+    "poetry": 0.25,
+    "poise": 0.25,
+    "popularity": 0.15
+  },
+  "stat": {
+    "mean": 55,
+    "sd": 12,
+    "min": 20,
+    "max": 90,
+    "cap": 100
+  },
+  "jade": {
+    "rate": 0.05,
+    "bonus": 20,
+    "cap": 95,
+    "potentialMin": 4
+  },
+  "potential": {
+    "min": 1,
+    "max": 5
+  },
+  "playerDojoShare": 0.3,
+  "relationPopularity": {
+    "friendly": 3,
+    "neutral": 0,
+    "hostile": -3
+  },
+  "sameFactionBonus": {
+    "minAdvance": 2,
+    "popularity": 3
+  },
+  "smallMove": {
+    "chance": 0.5,
+    "counterPenalty": 4,
+    "playerPenalty": 3
+  },
+  "revive": {
+    "maxPerContest": 2,
+    "minPopularity": 60
+  },
+  "finalNoise": 4,
+  "jadeFavorBonus": 2,
+  "rewards": {
+    "tiers": [
+      {
+        "rank": 1,
+        "label": "冠軍",
+        "fame": 30,
+        "favor": 10,
+        "title": "beautycontest.title.courtesan",
+        "titleStat": {
+          "popularity": 3
+        },
+        "lingyu": 300,
+        "beautyTicket": 2,
+        "treasure": "rare"
+      },
+      {
+        "rank": 2,
+        "label": "亞軍",
+        "fame": 20,
+        "favor": 7,
+        "title": "beautycontest.title.famous_singer",
+        "titleStat": {
+          "talent": 2
+        },
+        "lingyu": 180,
+        "beautyTicket": 1,
+        "treasure": "rare"
+      },
+      {
+        "rank": 3,
+        "label": "季軍",
+        "fame": 14,
+        "favor": 5,
+        "title": "beautycontest.title.talented_lady",
+        "titleStat": {
+          "poetry": 2
+        },
+        "lingyu": 120,
+        "beautyTicket": 1,
+        "treasure": "fine"
+      },
+      {
+        "rank": 4,
+        "label": "四強",
+        "fame": 8,
+        "favor": 3,
+        "title": "beautycontest.title.fine_beauty",
+        "titleStat": {
+          "poise": 1
+        },
+        "lingyu": 60,
+        "beautyTicket": 0,
+        "treasure": "fine"
+      }
+    ],
+    "rankFourToEight": {
+      "fame": 8,
+      "favor": 3,
+      "lingyu": 60,
+      "beautyTicket": 0,
+      "treasure": null
+    },
+    "treasurePool": [
+      "beautycontest.treasure.qin",
+      "beautycontest.treasure.fan",
+      "beautycontest.treasure.robe"
+    ]
+  },
+  "origins": [
+    {
+      "id": "noble",
+      "weight": 25,
+      "bonus": {
+        "poetry": 6,
+        "poise": 6
+      },
+      "jadeMultiplier": 1
+    },
+    {
+      "id": "dojo",
+      "weight": 25,
+      "bonus": {
+        "talent": 8
+      },
+      "jadeMultiplier": 1
+    },
+    {
+      "id": "street",
+      "weight": 30,
+      "bonus": {
+        "popularity": 8
+      },
+      "jadeMultiplier": 1
+    },
+    {
+      "id": "village",
+      "weight": 20,
+      "bonus": {},
+      "jadeMultiplier": 2
+    }
+  ],
+  "smallMoves": [
+    {
+      "id": "pre_book_musician",
+      "headlineKey": "beautycontest.smallmove.pre_book_musician.headline",
+      "counterKey": "beautycontest.smallmove.pre_book_musician.counter"
+    },
+    {
+      "id": "steal_stage_cloth",
+      "headlineKey": "beautycontest.smallmove.steal_stage_cloth.headline",
+      "counterKey": "beautycontest.smallmove.steal_stage_cloth.counter"
+    }
+  ]
+}

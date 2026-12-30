@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "note": "敵方主將戰後台詞（PROG-2-quote）。敵將沒死才說；defeat＝玩家勝（敵將被擊退／被擒），victory＝敵方勝或平手。generals 依 uid 具名台詞；generic 依性格分類、gender 為 any／male／female（女性專屬句只在敵將為女性時入選）。",
+  "generals": {
+    "lu-bu": {
+      "defeat": [
+        { "id": "lu-bu.defeat.1", "text": { "zh-TW": "好、好！這一戟算你狠……今天我呂布認栽。", "zh-CN": "好！这一戟算你狠……今天我吕布认栽。", "en": "Heh... that halberd strike was sharp. Today I concede.", "ja": "ちっ……その一撃は見事だ。今日は負けを認めよう。" } },
+        { "id": "lu-bu.defeat.2", "text": { "zh-TW": "赤兔馬還沒跑夠，下次定要再跟你打過！", "zh-CN": "赤兔马还没跑够，下次定要再跟你打过！", "en": "Red Hare hasn't run enough yet. We'll settle this next time!", "ja": "赤兎もまだ走り足りないと嘆いている。次こそ決着をつけるぞ！" } },
+        { "id": "lu-bu.defeat.3", "text": { "zh-TW": "很久沒遇到能讓我吃虧的人了，你很好。", "zh-CN": "很久没遇到能让我吃亏的人了，你很好。", "en": "It's been ages since anyone made me bleed like that. You're good.", "ja": "ここまで追い詰められたのは久しぶりだ。お前は大したものだ。" } }
+      ],
+      "victory": [
+        { "id": "lu-bu.victory.1", "text": { "zh-TW": "哈哈哈！就這點本事，也敢擋我呂布的路？", "zh-CN": "哈哈哈！就这点本事，也敢挡我吕布的路？", "en": "Ha! With that skill, you dared block my path?", "ja": "はは！その程度の腕で、この呂布の前に立ちはだかるか？" } },
+        { "id": "lu-bu.victory.2", "text": { "zh-TW": "雜魚一樣的人，回去多練幾年再來。", "zh-CN": "杂鱼一样的人，回去多练几年再来。", "en": "Weaklings like you should train for years before coming back.", "ja": "雑魚はもっと鍛えてから出直してこい。" } },
+        { "id": "lu-bu.victory.3", "text": { "zh-TW": "戰場上不需要廢話，你們的陣，我一戟就破了。", "zh-CN": "战场上不需要废话，你们的阵，我一戟就破了。", "en": "No need for talk on the battlefield. One halberd strike broke your line.", "ja": "戦場に無駄口はいらん。お前らの陣など、一戟で崩れた。" } }
+      ]
+    },
+    "zhang-fei": {
+      "defeat": [
+        { "id": "zhang-fei.defeat.1", "text": { "zh-TW": "好小子！俺張飛服了，這次算你贏！", "zh-CN": "好小子！俺张飞服了，这次算你赢！", "en": "Fine, kid! Zhang Fei admits defeat this time!", "ja": "よし小僧！俺の負けだ、今回はお前の勝ちだ！" } },
+        { "id": "zhang-fei.defeat.2", "text": { "zh-TW": "喝！丈八矛還沒使出全力，下回再來！", "zh-CN": "喝！丈八矛还没使出全力，下回再来！", "en": "Hah! My spear hasn't gone full power. Come back next time!", "ja": "はっ！丈八の矛はまだ全力じゃなかったぞ。次はこうはいかん！" } },
+        { "id": "zhang-fei.defeat.3", "text": { "zh-TW": "痛快！打得俺身上發燙，佩服佩服！", "zh-CN": "痛快！打得俺身上发烫，佩服佩服！", "en": "What a fight! I'm burning up, I respect you!", "ja": "痛快だ！体が熱くなるほど打ち合った、見事だ！" } }
+      ],
+      "victory": [
+        { "id": "zhang-fei.victory.1", "text": { "zh-TW": "哈哈哈！就這點能耐，也配跟俺張飛打？", "zh-CN": "哈哈哈！就这点能耐，也配跟俺张飞打？", "en": "Ha ha! With that little skill, you dare fight Zhang Fei?", "ja": "はっはっは！その程度の腕で、この張飛と戦う気か？" } },
+        { "id": "zhang-fei.victory.2", "text": { "zh-TW": "大哥要是在這，又要罵俺下手太重了吧！", "zh-CN": "大哥要是在这，又要骂俺下手太重了吧！", "en": "If big brother were here he'd scold me for hitting too hard!", "ja": "兄貴がいたら、また手加減しろと怒られるところだな！" } },
+        { "id": "zhang-fei.victory.3", "text": { "zh-TW": "俺一聲大喝，你們的膽子就先嚇破了！", "zh-CN": "俺一声大喝，你们的胆子就先吓破了！", "en": "One roar from me and your courage broke first!", "ja": "俺が一声吼えただけで、お前らの度胸は先に折れたな！" } }
+      ]
+    },
+    "guan-yu": {
+      "defeat": [
+        { "id": "guan-yu.defeat.1", "text": { "zh-TW": "此戰是關某技不如人，甘拜下風。", "zh-CN": "此战是关某技不如人，甘拜下风。", "en": "This battle was my shortfall in skill. I bow to you.", "ja": "この一戦は関某の技量不足。敬服いたす。" } },
+        { "id": "guan-yu.defeat.2", "text": { "zh-TW": "刀路有破綻，關某記下了，他日再會。", "zh-CN": "刀路有破绽，关某记下了，他日再会。", "en": "There was a gap in my blade. I'll remember it. Until we meet again.", "ja": "刀筋に隙があった。覚えておこう、いずれまた。" } },
+        { "id": "guan-yu.defeat.3", "text": { "zh-TW": "好身手！這樣的對手，關某甚是佩服。", "zh-CN": "好身手！这样的对手，关某甚是佩服。", "en": "Superb form! An opponent like you earns my respect.", "ja": "見事な身のこなしだ。このような好敵手には敬意を覚える。" } }
+      ],
+      "victory": [
+        { "id": "guan-yu.victory.1", "text": { "zh-TW": "區區小卒，不值得關某再出第二刀。", "zh-CN": "区区小卒，不值得关某再出第二刀。", "en": "Mere foot soldiers. Not worth a second swing from me.", "ja": "雑兵ごときに二の太刀は要らぬ。" } },
+        { "id": "guan-yu.victory.2", "text": { "zh-TW": "青龍偃月刀所指之處，敵人自當退避。", "zh-CN": "青龙偃月刀所指之处，敌人自当退避。", "en": "Wherever the Green Dragon Blade points, enemies should step aside.", "ja": "青龍偃月刀の指す先からは、敵は退くのが道理だ。" } },
+        { "id": "guan-yu.victory.3", "text": { "zh-TW": "讀些兵書再來吧，單靠蠻力可贏不了關某。", "zh-CN": "读些兵书再来吧，单靠蛮力可赢不了关某。", "en": "Read a few military classics before you return. Brute force won't beat me.", "ja": "兵法書でも読んでから来るがよい。力任せでは関某には勝てぬ。" } }
+      ]
+    },
+    "cao-cao": {
+      "defeat": [
+        { "id": "cao-cao.defeat.1", "text": { "zh-TW": "哈哈，好一員猛將！孤今日認輸，改日再論英雄。", "zh-CN": "哈哈，好一员猛将！孤今日认输，改日再论英雄。", "en": "Ha! A fierce general indeed. I concede today; we'll talk heroes another day.", "ja": "はは、見事な猛将だ！今日は孤の負けを認めよう。英雄論はまたいずれ。" } },
+        { "id": "cao-cao.defeat.2", "text": { "zh-TW": "今日輸一籌，天下還長，咱們走著瞧。", "zh-CN": "今日输一筹，天下还长，咱们走着瞧。", "en": "I lost a round today, but the world is long. We'll see.", "ja": "今日は一手負けたが、天下はまだ長い。見ておれ。" } },
+        { "id": "cao-cao.defeat.3", "text": { "zh-TW": "你打得好，孤把你的名字記下了。", "zh-CN": "你打得好，孤把你的名字记下了。", "en": "You fought well. I've noted your name.", "ja": "見事な戦いだった。お前の名は孤が覚えておこう。" } }
+      ],
+      "victory": [
+        { "id": "cao-cao.victory.1", "text": { "zh-TW": "孤的算計，豈是你們看得穿的？", "zh-CN": "孤的算计，岂是你们看得穿的？", "en": "Did you really think you could see through my plans?", "ja": "孤の計略が、お前らに見抜けるものか。" } },
+        { "id": "cao-cao.victory.2", "text": { "zh-TW": "成大事者不拘小節，今日就算你們運氣不好。", "zh-CN": "成大事者不拘小节，今日就算你们运气不好。", "en": "Those who achieve great things overlook small matters. Today you were simply unlucky.", "ja": "大事を成す者は小事にこだわらぬ。今日は運がなかったと思え。" } },
+        { "id": "cao-cao.victory.3", "text": { "zh-TW": "天下英雄，不過如此，回去好好想想吧。", "zh-CN": "天下英雄，不过如此，回去好好想想吧。", "en": "Heroes of the realm, and this is all you are. Go think it over.", "ja": "天下の英雄も、この程度か。よく考えて帰るがよい。" } }
+      ]
+    }
+  },
+  "generic": {
+    "Loyal": {
+      "defeat": [
+        { "id": "loyal.defeat.1", "gender": "any", "text": { "zh-TW": "天不助我，但我的忠心一點都沒變。", "zh-CN": "天不助我，但我的忠心一点都没变。", "en": "Fate was against me, but my loyalty hasn't changed a bit.", "ja": "天は味方しなかったが、忠義は少しも変わらぬ。" } },
+        { "id": "loyal.defeat.2", "gender": "any", "text": { "zh-TW": "這仗是我輸了，主公的大事，我會接著扛。", "zh-CN": "这仗是我输了，主公的大事，我会接着扛。", "en": "I lost this fight, but my lord's cause I'll carry on.", "ja": "この戦いは負けたが、主君の大事はこの身が引き継ぐ。" } },
+        { "id": "loyal.defeat.3", "gender": "any", "text": { "zh-TW": "你的名字我記下了，他日必當報還。", "zh-CN": "你的名字我记下了，他日必当报还。", "en": "I've memorized your name. I will repay this someday.", "ja": "お前の名は覚えた。いつか必ず返そう。" } }
+      ],
+      "victory": [
+        { "id": "loyal.victory.1", "gender": "any", "text": { "zh-TW": "既然守住了這座城，我就不會輕易退一步。", "zh-CN": "既然守住了这座城，我就不会轻易退一步。", "en": "I hold this ground, and I won't give up an inch.", "ja": "この城を守ると決めた以上、一歩も退かぬ。" } },
+        { "id": "loyal.victory.2", "gender": "any", "text": { "zh-TW": "不必多言，這是我該做的事。", "zh-CN": "不必多言，这是我该做的事。", "en": "No need for words. This is simply my duty.", "ja": "多くは語らぬ。当然のことをしたまでだ。" } },
+        { "id": "loyal.victory.3", "gender": "any", "text": { "zh-TW": "主公交代的事，我一定做到最後。", "zh-CN": "主公交代的事，我一定做到最后。", "en": "I will see through every task my lord entrusted to me.", "ja": "主君に託された務めは、最後まで果たす。" } }
+      ]
+    },
+    "Brave": {
+      "defeat": [
+        { "id": "brave.defeat.1", "gender": "male", "text": { "zh-TW": "好！打得痛快，老子服了！", "zh-CN": "好！打得痛快，老子服了！", "en": "Fine! That was a proper fight. I'm beaten.", "ja": "くそっ、いい勝負だった。認めてやる！" } },
+        { "id": "brave.defeat.2", "gender": "female", "text": { "zh-TW": "好利落的一擊……我心服口服，但下次不會再讓你這麼輕鬆。", "zh-CN": "好利落的一击……我心服口服，但下次不会再让你这么轻松。", "en": "That was a clean strike... I accept it, but you won't have it so easy next time.", "ja": "見事な一撃ね……認めるわ。でも次はこう簡単にはいかないから。" } },
+        { "id": "brave.defeat.3", "gender": "any", "text": { "zh-TW": "這一仗我輸得不甘心，下次我們再來一次！", "zh-CN": "这一仗我输得不甘心，下次我们再来一次！", "en": "I lost this one unwillingly. Let's go again next time!", "ja": "この戦いは悔しい。次はもう一度だ！" } }
+      ],
+      "victory": [
+        { "id": "brave.victory.1", "gender": "male", "text": { "zh-TW": "哈哈，這點本事還想擋我的刀？", "zh-CN": "哈哈，这点本事还想挡我的刀？", "en": "Ha! You thought that could stop my blade?", "ja": "はは、その程度で俺の刀を止める気か？" } },
+        { "id": "brave.victory.2", "gender": "female", "text": { "zh-TW": "不過如此呢，真要對決，還得再練練。", "zh-CN": "不过如此呢，真要对决，还得再练练。", "en": "Not much to it. If you want a real duel, train some more.", "ja": "この程度なのね。本気で挑むなら、もっと鍛えてきなさい。" } },
+        { "id": "brave.victory.3", "gender": "any", "text": { "zh-TW": "戰場上，弱者只配在一旁看著我們打。", "zh-CN": "战场上，弱者只配在一旁看着我们打。", "en": "On the battlefield, the weak can only watch us fight.", "ja": "戦場では弱い者は見ていることしかできぬ。" } }
+      ]
+    },
+    "Wise": {
+      "defeat": [
+        { "id": "wise.defeat.1", "gender": "any", "text": { "zh-TW": "這一步我算錯了，你的兵勢比我預料的快。", "zh-CN": "这一步我算错了，你的兵势比我预料的快。", "en": "I miscalculated this step. Your momentum came faster than I expected.", "ja": "この一手は読み違えた。お前の兵の勢いは予想より早かった。" } },
+        { "id": "wise.defeat.2", "gender": "any", "text": { "zh-TW": "佩服，你看穿了我的陣勢，這盤棋算你贏。", "zh-CN": "佩服，你看穿了我的阵势，这盘棋算你赢。", "en": "Impressive. You saw through my formation. This game is yours.", "ja": "見事だ。陣形を見抜かれたな、この勝負はお前の勝ちだ。" } },
+        { "id": "wise.defeat.3", "gender": "any", "text": { "zh-TW": "輸了就是輸了，這一局的破綻我會記下來。", "zh-CN": "输了就是输了，这一局的破绽我会记下来。", "en": "A loss is a loss. I'll note this round's weak point.", "ja": "負けは負けだ。今局の綻びは書き留めておこう。" } }
+      ],
+      "victory": [
+        { "id": "wise.victory.1", "gender": "any", "text": { "zh-TW": "一切如我所算，你們還沒看清局勢。", "zh-CN": "一切如我所算，你们还没看清局势。", "en": "Everything went as I calculated. You still haven't seen the situation.", "ja": "すべて孤の読みどおりだ。お前らはまだ戦況が見えておらぬ。" } },
+        { "id": "wise.victory.2", "gender": "any", "text": { "zh-TW": "兵法攻心為上，你們的陣腳已經亂了。", "zh-CN": "兵法攻心为上，你们的阵脚已经乱了。", "en": "The art of war favors striking the mind first. Your lines are already broken.", "ja": "兵法は心を攻めるを上とする。お前らの陣はもう乱れている。" } },
+        { "id": "wise.victory.3", "gender": "any", "text": { "zh-TW": "勝負已定，請回吧。", "zh-CN": "胜负已定，请回吧。", "en": "The outcome is decided. Please withdraw.", "ja": "勝負は決した。引き揚げるがよい。" } }
+      ]
+    },
+    "Playful": {
+      "defeat": [
+        { "id": "playful.defeat.1", "gender": "any", "text": { "zh-TW": "哎呀，這次算我輸，下次請你喝一杯！", "zh-CN": "哎呀，这次算我输，下次请你喝一杯！", "en": "Oops, I lost this one. Drinks on me next time!", "ja": "おっと、今回は負けか。次は一杯おごるよ！" } },
+        { "id": "playful.defeat.2", "gender": "female", "text": { "zh-TW": "嘖，被你打得亂七八糟，不過這場真過癮！", "zh-CN": "啧，被你打得乱七八糟，不过这场真过瘾！", "en": "Tsk, you knocked me all over the place, but that was a thrill!", "ja": "もう、めちゃくちゃにされたわ。でも今の勝負、すごく楽しかった！" } },
+        { "id": "playful.defeat.3", "gender": "any", "text": { "zh-TW": "好好好，我認栽，下次換我來出題！", "zh-CN": "好好好，我认栽，下次换我来出题！", "en": "Alright, alright, I give up. Next time I set the challenge!", "ja": "はいはい、降参だ。次は俺が出題する番だな！" } }
+      ],
+      "victory": [
+        { "id": "playful.victory.1", "gender": "any", "text": { "zh-TW": "哈，這麼快就想贏我？還差得遠呢！", "zh-CN": "哈，这么快就想赢我？还差得远呢！", "en": "Ha, you thought you could beat me so fast? Nowhere close!", "ja": "はは、もう勝つつもりか？まだまだ甘いね！" } },
+        { "id": "playful.victory.2", "gender": "female", "text": { "zh-TW": "呵呵，這點手段還差得遠呢，要不要再玩一局？", "zh-CN": "呵呵，这点手段还差得远呢，要不要再玩一局？", "en": "Hehe, that's nowhere near enough. Want another round?", "ja": "ふふ、その程度じゃまだまだね。もう一局やる？" } },
+        { "id": "playful.victory.3", "gender": "any", "text": { "zh-TW": "來來來，再陪你玩一局，看你能撐幾回合！", "zh-CN": "来来来，再陪你玩一局，看你能撑几回合！", "en": "Come on, one more round. Let's see how long you last!", "ja": "さあさあ、もう一局付き合ってやる。何ラウンド持つか見ものだな！" } }
+      ]
+    }
+  }
+}

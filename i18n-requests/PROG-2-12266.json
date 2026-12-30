@@ -1,0 +1,698 @@
+{
+  "task": "PROG-2-12266",
+  "requests": [
+    {
+      "key": "ui.academy.school_event.school_rnd_13.title",
+      "zhTW": "風箏卡樹",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_13.desc",
+      "zhTW": "春風一吹，你放的風箏纏在操場那棵老槐樹上，線拉不下來，大家都在看。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_13.opt.climb",
+      "zhTW": "自己爬上去解",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_13.opt.call_help",
+      "zhTW": "喊趙雲教官幫忙",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_13.opt.cut_line",
+      "zhTW": "剪線，風箏不要了",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_14.title",
+      "zhTW": "新生問路",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_14.desc",
+      "zhTW": "新生報到，抱著行李在校園裡轉圈，看到你就跑來問路。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_14.opt.lead_way",
+      "zhTW": "親自帶他走一趟",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_14.opt.draw_map",
+      "zhTW": "畫張簡單地圖給他",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_15.title",
+      "zhTW": "清明留校",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_15.desc",
+      "zhTW": "清明假期大家都回家了，只有你留在學府。祝融教官端來一盤青糰，說多做了一份。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_15.opt.eat_together",
+      "zhTW": "陪教官坐著吃完",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_15.opt.help_cook",
+      "zhTW": "幫忙洗鍋收拾",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_15.opt.read_alone",
+      "zhTW": "拿著糰子回房讀書",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_16.title",
+      "zhTW": "野炊少了米",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_16.desc",
+      "zhTW": "春遊野炊，才發現有人把米袋忘在學府，十幾張嘴等著吃飯。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_16.opt.forage",
+      "zhTW": "帶人去溪邊找野菜魚蝦",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_16.opt.run_back",
+      "zhTW": "自己跑回去拿米",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_16.opt.split_share",
+      "zhTW": "把乾糧平均分一分",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_17.title",
+      "zhTW": "老兵架式",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_17.desc",
+      "zhTW": "你隨手拿起木槍，姿勢居然像個老兵，趙雲教官看了兩眼，問你哪學的。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_17.opt.say_dream",
+      "zhTW": "老實說是夢裡學的",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_17.opt.say_lucky",
+      "zhTW": "笑著說是亂擺的",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_17.opt.ask_fix",
+      "zhTW": "請教官幫忙矯正",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_18.title",
+      "zhTW": "泥地大亂鬥",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_18.desc",
+      "zhTW": "午後大雨，操場變成泥塘。有人起鬨乾脆在泥巴裡比摔角。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_18.opt.join_fight",
+      "zhTW": "衝進去一起摔",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_18.opt.be_referee",
+      "zhTW": "站在旁邊當裁判",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_18.opt.dig_ditch",
+      "zhTW": "帶頭挖溝把水引走",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_19.title",
+      "zhTW": "蚊子夜讀",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_19.desc",
+      "zhTW": "夏夜蚊子多到嚇人，你點著油燈讀書，被叮得滿手包。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_19.opt.burn_herb",
+      "zhTW": "去點艾草熏蚊子",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_19.opt.endure",
+      "zhTW": "忍著繼續讀完",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_19.opt.go_sleep",
+      "zhTW": "不讀了，早點睡",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_20.title",
+      "zhTW": "偷溜去河邊",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_20.desc",
+      "zhTW": "太熱了，幾個同學約你翻牆去河邊泡水，結果被趙雲教官在牆頭逮個正著。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_20.opt.confess",
+      "zhTW": "老實認錯，主動罰跑",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_20.opt.talk_back",
+      "zhTW": "說這是練習水中作戰",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_20.opt.take_blame",
+      "zhTW": "一個人扛下責任",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_21.title",
+      "zhTW": "家裡寄臘肉",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_21.desc",
+      "zhTW": "家裡託人送來一包臘肉和一封信，信裡一直問你有沒有吃飽。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_21.opt.share_all",
+      "zhTW": "分給全寢室一起吃",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_21.opt.give_mentor",
+      "zhTW": "留一塊孝敬教官",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_21.opt.write_back",
+      "zhTW": "先坐下來認真回信",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_22.title",
+      "zhTW": "教官的難題",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_22.desc",
+      "zhTW": "吳起教官把你叫去，說有個糧道被劫的案子，想聽聽你的看法。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_22.opt.guard_road",
+      "zhTW": "加派人手守住糧道",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_22.opt.trace_thief",
+      "zhTW": "先查是誰在偷、為什麼偷",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_22.opt.change_route",
+      "zhTW": "乾脆換條路走",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_23.title",
+      "zhTW": "月餅分不均",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_23.desc",
+      "zhTW": "中秋分月餅，最後多出半塊，兩個同學為了這半塊差點吵起來。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_23.opt.cut_equal",
+      "zhTW": "拿尺量，切成一樣大",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_23.opt.eat_it",
+      "zhTW": "說我吃，你們別吵了",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_23.opt.draw_lots",
+      "zhTW": "抽籤決定，誰抽中誰吃",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_24.title",
+      "zhTW": "考前抱佛腳",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_24.desc",
+      "zhTW": "考試前一晚，隔壁寢室全在背書，只有你還沒翻開書本。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_24.opt.all_night",
+      "zhTW": "通宵猛背",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_24.opt.group_study",
+      "zhTW": "拉大家組隊互考",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_24.opt.trust_luck",
+      "zhTW": "早睡，相信平常的努力",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_25.title",
+      "zhTW": "落葉堆裡的舊兵符",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_25.desc",
+      "zhTW": "掃落葉時，你在掃把底下掃出一枚生鏽的小兵符，不知道是哪一屆學長留下的。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_25.opt.give_mentor",
+      "zhTW": "交給教官處理",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_25.opt.study_it",
+      "zhTW": "拿去研究上面的花紋",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_25.opt.keep_lucky",
+      "zhTW": "先收起來當護身符",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_26.title",
+      "zhTW": "教官吵架了",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_26.desc",
+      "zhTW": "三位教官為了誰的課最重要吵了起來，大家全都在看你，等你說句話。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_26.opt.praise_all",
+      "zhTW": "每位教官都誇一遍",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_26.opt.pick_one",
+      "zhTW": "老實說最喜歡兵法課",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_26.opt.make_laugh",
+      "zhTW": "講個笑話把場子打圓",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_27.title",
+      "zhTW": "重陽登高",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_27.desc",
+      "zhTW": "重陽節學府全員爬後山。山頂風大，大家都在聊家裡的事，你一時不知道說什麼。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_27.opt.lead_climb",
+      "zhTW": "乾脆走在最前面帶路",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_27.opt.tell_story",
+      "zhTW": "講一個學府裡的趣事",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_27.opt.watch_view",
+      "zhTW": "靠著石頭看風景",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_28.title",
+      "zhTW": "包餃子比賽",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_28.desc",
+      "zhTW": "年關前學府辦包餃子比賽，祝融教官宣布：包得最醜的人負責洗全部的鍋。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_28.opt.fancy_fold",
+      "zhTW": "用心捏出漂亮的花邊",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_28.opt.speed_run",
+      "zhTW": "拼速度，數量取勝",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_28.opt.plan_team",
+      "zhTW": "分工，擀皮的擀皮、包的包",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_29.title",
+      "zhTW": "水缸結冰了",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_29.desc",
+      "zhTW": "早上起床，水缸結了一層厚冰，打水的人全站在缸邊發呆。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_29.opt.smash_ice",
+      "zhTW": "用槍尾把冰敲碎",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_29.opt.boil_water",
+      "zhTW": "去燒熱水來化冰",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_29.opt.wait_noon",
+      "zhTW": "等中午太陽出來再說",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_30.title",
+      "zhTW": "圍爐說故事",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_30.desc",
+      "zhTW": "寒夜圍著火爐，教官們輪流講年輕時的糗事，輪到你被點名要講一個。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_30.opt.tell_funny",
+      "zhTW": "講自己最糗的一次",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_30.opt.tell_battle",
+      "zhTW": "講聽來的戰場故事",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_30.opt.ask_back",
+      "zhTW": "反過來問教官的初戀",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_31.title",
+      "zhTW": "學弟被雪困住",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_31.desc",
+      "zhTW": "大雪封了後山小路，兩個低年級學弟被困在半山腰的亭子裡，天快黑了。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_31.opt.rescue_run",
+      "zhTW": "拿著繩子直接衝上去接人",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_31.opt.plan_route",
+      "zhTW": "先畫路線，找出最安全的路",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_31.opt.bring_food",
+      "zhTW": "先帶熱湯和棉被送上去",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_32.title",
+      "zhTW": "畢業前的留言牆",
+      "screen": "academy-event",
+      "maxWidth": 8,
+      "note": "學府隨機事件標題，輕鬆口語。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_32.desc",
+      "zhTW": "畢業前，學府牆上貼了一大張紙，讓大家寫話給教官們。",
+      "screen": "academy-event",
+      "maxWidth": 40,
+      "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_32.opt.write_thanks",
+      "zhTW": "認真寫一長串感謝",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_32.opt.draw_comic",
+      "zhTW": "畫三位教官的搞笑漫畫",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    },
+    {
+      "key": "ui.academy.school_event.school_rnd_32.opt.write_promise",
+      "zhTW": "寫下自己的下一步計畫",
+      "screen": "academy-event",
+      "maxWidth": 14,
+      "note": "學府隨機事件選項按鈕文字。"
+    }
+  ]
+}

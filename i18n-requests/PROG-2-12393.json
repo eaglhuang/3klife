@@ -1,0 +1,1419 @@
+{
+  "task": "PROG-2-12393",
+  "requests": [
+    {
+      "key": "ui.mission.ux.send",
+      "zhTW": "派{0}去",
+      "screen": "mission",
+      "maxWidth": 9,
+      "note": "詳情與選人的主按鈕；{0}=武將名"
+    },
+    {
+      "key": "ui.mission.ux.ami_pick",
+      "zhTW": "交給{0}選",
+      "screen": "mission",
+      "maxWidth": 7,
+      "note": "次要按鈕；{0}=引導官名字（阿米），只挑人不出發"
+    },
+    {
+      "key": "ui.mission.ux.recon_first",
+      "zhTW": "先去打聽",
+      "screen": "mission",
+      "maxWidth": 6,
+      "note": "按鈕"
+    },
+    {
+      "key": "ui.mission.ux.recon_again",
+      "zhTW": "再去打聽",
+      "screen": "mission",
+      "maxWidth": 6,
+      "note": "按鈕，打聽過一次後"
+    },
+    {
+      "key": "ui.mission.ux.recon_sub",
+      "zhTW": "糧草 −{0}，底細 +{1}",
+      "screen": "mission",
+      "maxWidth": 13,
+      "note": "打聽按鈕小字"
+    },
+    {
+      "key": "ui.mission.ux.recon_short",
+      "zhTW": "糧草不夠 {0}",
+      "screen": "mission",
+      "maxWidth": 10,
+      "note": "打聽按鈕變灰時的小字"
+    },
+    {
+      "key": "ui.mission.ux.wait",
+      "zhTW": "多留一季",
+      "screen": "mission",
+      "maxWidth": 6,
+      "note": "按鈕：任務期限加一季"
+    },
+    {
+      "key": "ui.mission.ux.wait_sub",
+      "zhTW": "免費一次，底細 +{0}",
+      "screen": "mission",
+      "maxWidth": 13,
+      "note": "多留一季按鈕小字"
+    },
+    {
+      "key": "ui.mission.ux.wait_used",
+      "zhTW": "已多留一季",
+      "screen": "mission",
+      "maxWidth": 7,
+      "note": "按鈕變灰"
+    },
+    {
+      "key": "ui.mission.ux.wait_used_sub",
+      "zhTW": "每件只能一次",
+      "screen": "mission",
+      "maxWidth": 9,
+      "note": "按鈕變灰小字"
+    },
+    {
+      "key": "ui.mission.ux.intel",
+      "zhTW": "底細",
+      "screen": "mission",
+      "maxWidth": 4,
+      "note": "對任務的了解程度標籤"
+    },
+    {
+      "key": "ui.mission.ux.intel_0",
+      "zhTW": "還不清楚，30% 就知道把握大不大",
+      "screen": "mission",
+      "maxWidth": 17,
+      "note": "底細說明"
+    },
+    {
+      "key": "ui.mission.ux.intel_30",
+      "zhTW": "只知道大概，60% 看得到數量",
+      "screen": "mission",
+      "maxWidth": 17,
+      "note": "底細說明"
+    },
+    {
+      "key": "ui.mission.ux.intel_60",
+      "zhTW": "大致摸清了，獎勵看得到了",
+      "screen": "mission",
+      "maxWidth": 17,
+      "note": "底細說明"
+    },
+    {
+      "key": "ui.mission.ux.intel_90",
+      "zhTW": "摸得很清楚，連風險都算得出來",
+      "screen": "mission",
+      "maxWidth": 17,
+      "note": "底細說明"
+    },
+    {
+      "key": "ui.mission.ux.intel_100",
+      "zhTW": "全摸透了，滿分大獎也看得到",
+      "screen": "mission",
+      "maxWidth": 17,
+      "note": "底細說明"
+    },
+    {
+      "key": "ui.mission.ux.cost",
+      "zhTW": "要花",
+      "screen": "mission",
+      "maxWidth": 3,
+      "note": "欄位名"
+    },
+    {
+      "key": "ui.mission.ux.gain",
+      "zhTW": "可得",
+      "screen": "mission",
+      "maxWidth": 3,
+      "note": "欄位名"
+    },
+    {
+      "key": "ui.mission.ux.todo",
+      "zhTW": "要做：",
+      "screen": "mission",
+      "maxWidth": 4,
+      "note": "接目標句"
+    },
+    {
+      "key": "ui.mission.ux.cannot_go",
+      "zhTW": "{0}還缺 {1}，先不能出發",
+      "screen": "mission",
+      "maxWidth": 17,
+      "note": "主按鈕變灰；{0}=資源名 {1}=數量"
+    },
+    {
+      "key": "ui.mission.ux.perfect",
+      "zhTW": "滿分大獎",
+      "screen": "mission",
+      "maxWidth": 6,
+      "note": "完美加成獎勵"
+    },
+    {
+      "key": "ui.mission.ux.perfect_hint",
+      "zhTW": "100% 揭曉",
+      "screen": "mission",
+      "maxWidth": 7,
+      "note": "底細到 100% 才公開"
+    },
+    {
+      "key": "ui.mission.ux.change",
+      "zhTW": "換人",
+      "screen": "mission",
+      "maxWidth": 4,
+      "note": "頭像下的按鈕"
+    },
+    {
+      "key": "ui.mission.ux.chance",
+      "zhTW": "成功機會 {0}",
+      "screen": "mission",
+      "maxWidth": 12,
+      "note": "{0}=高 或 80～100%"
+    },
+    {
+      "key": "ui.mission.ux.volunteer",
+      "zhTW": "自己舉手",
+      "screen": "mission",
+      "maxWidth": 6,
+      "note": "武將自願去這件任務"
+    },
+    {
+      "key": "ui.mission.ux.good_at",
+      "zhTW": "誰拿手",
+      "screen": "mission",
+      "maxWidth": 5,
+      "note": "任務卡小標"
+    },
+    {
+      "key": "ui.mission.ux.may_get",
+      "zhTW": "可能拿到",
+      "screen": "mission",
+      "maxWidth": 6,
+      "note": "任務卡小標"
+    },
+    {
+      "key": "ui.mission.ux.pick_hint",
+      "zhTW": "看重{0}，圈越亮越拿手",
+      "screen": "mission",
+      "maxWidth": 18,
+      "note": "選人板說明；{0}=能力名，多個用頓號"
+    },
+    {
+      "key": "ui.mission.ux.confirm_title",
+      "zhTW": "派{0}去「{1}」？",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "確認標題；{0}=武將 {1}=任務名"
+    },
+    {
+      "key": "ui.mission.ux.confirm_left",
+      "zhTW": "{0}剩 {1}",
+      "screen": "mission",
+      "maxWidth": 10,
+      "note": "花完剩多少；{0}=資源名"
+    },
+    {
+      "key": "ui.mission.ux.confirm_time",
+      "zhTW": "去 {0} 季，{1}天回來。",
+      "screen": "mission",
+      "maxWidth": 13,
+      "note": "{1}=春夏秋冬"
+    },
+    {
+      "key": "ui.mission.ux.confirm_note",
+      "zhTW": "出發後不能叫回來，{0}精力 −{1}。",
+      "screen": "mission",
+      "maxWidth": 24,
+      "note": "{0}=武將名"
+    },
+    {
+      "key": "ui.mission.ux.risk",
+      "zhTW": "風險{0}：{1}。",
+      "screen": "mission",
+      "maxWidth": 24,
+      "note": "{0}=低中高 {1}=可能發生的事"
+    },
+    {
+      "key": "ui.mission.ux.low_intel",
+      "zhTW": "底細才 {0}%，先打聽會更穩。",
+      "screen": "mission",
+      "maxWidth": 18,
+      "note": "底細未滿 60 的提醒"
+    },
+    {
+      "key": "ui.mission.ux.go",
+      "zhTW": "出發！",
+      "screen": "mission",
+      "maxWidth": 5,
+      "note": "確認頁主按鈕"
+    },
+    {
+      "key": "ui.mission.ux.running_note",
+      "zhTW": "{0}出門辦事了，回來才能再派。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "{0}=武將名"
+    },
+    {
+      "key": "ui.mission.ux.step_go",
+      "zhTW": "出發",
+      "screen": "mission",
+      "maxWidth": 4,
+      "note": "進度節點"
+    },
+    {
+      "key": "ui.mission.ux.step_do",
+      "zhTW": "辦事中",
+      "screen": "mission",
+      "maxWidth": 5,
+      "note": "進度節點"
+    },
+    {
+      "key": "ui.mission.ux.step_back",
+      "zhTW": "回來",
+      "screen": "mission",
+      "maxWidth": 4,
+      "note": "進度節點"
+    },
+    {
+      "key": "ui.mission.ux.remain",
+      "zhTW": "還要 {0} 季",
+      "screen": "mission",
+      "maxWidth": 8,
+      "note": "幾季後回來"
+    },
+    {
+      "key": "ui.mission.ux.back_board",
+      "zhTW": "回任務榜",
+      "screen": "mission",
+      "maxWidth": 6,
+      "note": "按鈕"
+    },
+    {
+      "key": "ui.mission.ux.tier_fail",
+      "zhTW": "沒辦成",
+      "screen": "mission",
+      "maxWidth": 4,
+      "note": "印章字，語氣不責備"
+    },
+    {
+      "key": "ui.mission.ux.tier_disaster",
+      "zhTW": "搞砸了",
+      "screen": "mission",
+      "maxWidth": 4,
+      "note": "印章字，輕鬆不悲傷"
+    },
+    {
+      "key": "ui.mission.ux.exp_of",
+      "zhTW": "{0}經驗",
+      "screen": "mission",
+      "maxWidth": 8,
+      "note": "獎勵名；{0}=武將名"
+    },
+    {
+      "key": "ui.mission.ux.injured",
+      "zhTW": "{0}受傷",
+      "screen": "mission",
+      "maxWidth": 8,
+      "note": "{0}=武將名"
+    },
+    {
+      "key": "ui.mission.ux.rest",
+      "zhTW": "休養 {0} 季",
+      "screen": "mission",
+      "maxWidth": 7,
+      "note": "受傷要休養多久"
+    },
+    {
+      "key": "ui.mission.ux.liking",
+      "zhTW": "{0}交情",
+      "screen": "mission",
+      "maxWidth": 10,
+      "note": "{0}=勢力或團體名；和某一方的交情，減少時用"
+    },
+    {
+      "key": "ui.mission.ux.go_rest",
+      "zhTW": "先去休息吧",
+      "screen": "mission",
+      "maxWidth": 7,
+      "note": "搞砸受傷時的按鈕"
+    },
+    {
+      "key": "mission.def.DIP_ALLIANCE_NEIGHBOR.short",
+      "zhTW": "鄰郡還在觀望，去拉他們一起結盟。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DIP_BORDER_TREATY.short",
+      "zhTW": "邊界老是吵不清，去談條新界線。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DIP_ENVOY_ESCORT.short",
+      "zhTW": "使者要出境送信，護他平安過去。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DIP_GRAIN_LOAN.short",
+      "zhTW": "糧快見底了，去跟鄰郡借一點。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DIP_HERMIT_PERSUADE.short",
+      "zhTW": "山裡有位高人，去請他出來幫忙。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DIP_HOSTAGE_RANSOM.short",
+      "zhTW": "自己人被扣在鄰國，去把他贖回來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DIP_RIVAL_SUMMIT.short",
+      "zhTW": "幾路諸侯要開會，去幫我們占個好位子。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DIP_TRADE_ENVOY.short",
+      "zhTW": "鄰國商隊上門了，去談筆好買賣。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_ADV_01.short",
+      "zhTW": "西北騎兵蠢蠢欲動，去嚇嚇他們。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_NORMAL_01.short",
+      "zhTW": "山寨裡有幾百人，去勸他們來投靠。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_ADV_01.short",
+      "zhTW": "市面缺錢用，去監工鑄一批新錢。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_ADV_02.short",
+      "zhTW": "大軍要出發了，趕快把糧餉湊齊。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_COMMERCE_01.short",
+      "zhTW": "市集人多手雜，去巡一巡。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_COMMERCE_02.short",
+      "zhTW": "把城裡的特產運出去，換銀兩回來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_COMMERCE_03.short",
+      "zhTW": "有人囤糧抬價，去叫他們降下來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_EASY_02.short",
+      "zhTW": "城牆被雨沖垮幾段，找人補好。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_EASY_03.short",
+      "zhTW": "春耕到了，下鄉催大家快播種。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_EASY_04.short",
+      "zhTW": "水渠壞了，春耕前要修好。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_ELITE_01.short",
+      "zhTW": "荒地空著可惜，帶人去開墾種糧。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_ELITE_02.short",
+      "zhTW": "城外來了好多流民，幫他們安頓下來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_FAMINE_RELIEF.short",
+      "zhTW": "大雪斷了糧，開倉救人。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_GRANARY_AUDIT.short",
+      "zhTW": "糧倉帳對不上，去查一查。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_HELL_01.short",
+      "zhTW": "瘟疫傳開了，快去擋住它。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_HELL_02.short",
+      "zhTW": "地方大戶不聽話，去讓他們服氣。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_NORMAL_01.short",
+      "zhTW": "水渠塞住了，田快乾了，去挖通。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_NORMAL_02.short",
+      "zhTW": "有奸商偷斤減兩，去整頓一下。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_NORMAL_03.short",
+      "zhTW": "戶籍亂成一團，挨家挨戶對清楚。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_SCHOOL_BUILD.short",
+      "zhTW": "孩子沒地方讀書，去蓋間學堂。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.DOM_WELL_REPAIR.short",
+      "zhTW": "村裡的井塞了，大家搶水快打起來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ESP_DECOY_CARAVAN.short",
+      "zhTW": "派一隊假商隊，把敵軍騙開。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ESP_FORGED_LETTER.short",
+      "zhTW": "仿一封敵軍的信，讓他們自己吵起來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ESP_MARKET_SPY.short",
+      "zhTW": "有人在茶館打聽糧價，去看看是誰。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ESP_NIGHT_ARCHIVE.short",
+      "zhTW": "半夜溜進庫房，找出那批舊帳。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ESP_SPY_RING.short",
+      "zhTW": "城裡藏了一窩探子，把他們揪出來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ESP_TRAITOR_HUNT.short",
+      "zhTW": "軍中有內鬼，查出來但別冤枉人。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_EASY_01.short",
+      "zhTW": "去鄰郡走一趟，打聽糧價和關卡。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_HELL_02.short",
+      "zhTW": "一個人去東吳，拆散他們的同盟。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_ADV_02.short",
+      "zhTW": "繞到敵軍背後，斷他們的糧。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_DESERT_CARAVAN.short",
+      "zhTW": "商隊在沙漠迷路了，去帶他們走。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_EASY_02.short",
+      "zhTW": "走一趟山路，把地圖畫回來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_EASY_04.short",
+      "zhTW": "哨站被賊人占了，去搶回來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_ELITE_01.short",
+      "zhTW": "南方部落不服氣，帶兵走一趟。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_FLOOD_RESCUE.short",
+      "zhTW": "堤防裂了，快去堵住救村子。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_HELL_01.short",
+      "zhTW": "全軍北上，跟中原最強的打一場。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_MOUNTAIN_HERBS.short",
+      "zhTW": "醫館缺藥，上山採一批回來。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.EXP_NORMAL_02.short",
+      "zhTW": "把一批兵器送到前線去。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_ADV_01.short",
+      "zhTW": "打下敵軍關口，大軍才過得去。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_ARMORY_DRILL.short",
+      "zhTW": "新兵老是練錯，去帶他們好好操練。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_BEACON_PATROL.short",
+      "zhTW": "烽火台怪怪的，去看看出了什麼事。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_BRIDGE_GUARD.short",
+      "zhTW": "這座橋不能丟，去守住它。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_EASY_01.short",
+      "zhTW": "山路有強盜搶人，去趕跑他們。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_EASY_03.short",
+      "zhTW": "軍糧要上前線，一路護送過去。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_EASY_04.short",
+      "zhTW": "押著糧車，平安送到前線營寨。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_ELITE_01.short",
+      "zhTW": "敵軍補給要過山谷，躲起來搶一票。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_ELITE_02.short",
+      "zhTW": "友軍被圍在城裡，殺進去救人。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_FIRE_CAMP.short",
+      "zhTW": "敵營連成一片，等風來放把火。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_HELL_01.short",
+      "zhTW": "敵營在低地，放大水淹過去。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_HELL_02.short",
+      "zhTW": "一個人衝進敵陣，拿下敵軍大將。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_NORMAL_01.short",
+      "zhTW": "趁天黑摸進敵營，燒掉他們的糧。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_NORMAL_02.short",
+      "zhTW": "敵軍騎兵老來鬧村子，去趕走。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_NORMAL_03.short",
+      "zhTW": "敵軍想闖北邊隘口，去擋住他們。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_RECRUIT_SCOUT.short",
+      "zhTW": "有位老哨兵耳朵很靈，去見他一面。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.MIL_RIVER_WATCH.short",
+      "zhTW": "對岸燈火亮得特別早，去看看怎麼了。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ROM_HERMIT_DAUGHTER.short",
+      "zhTW": "隱士的女兒想見你，去打聲招呼。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ROM_LANTERN_FESTIVAL.short",
+      "zhTW": "燈會上有位戴面具的姑娘，去看看。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ROM_MOON_POEM.short",
+      "zhTW": "詩會上的難題沒人解得開，去試試。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "mission.def.ROM_TEA_HOUSE.short",
+      "zhTW": "茶樓裡有位姑娘在發呆，去坐坐。",
+      "screen": "mission",
+      "maxWidth": 20,
+      "note": "任務卡上的一句話，白話好懂"
+    },
+    {
+      "key": "ui.mission.ux.busy_line",
+      "zhTW": "我現在{0}，下次一定到！",
+      "screen": "mission",
+      "maxWidth": 22,
+      "note": "選到不能派的武將時他說的話；{0}=原因，例「出任務中」"
+    },
+    {
+      "key": "ui.mission.ux.nobody",
+      "zhTW": "現在沒有人能派",
+      "screen": "mission",
+      "maxWidth": 12,
+      "note": "全員都在忙時主按鈕變灰"
+    },
+    {
+      "key": "ui.mission.ux.reason.lea",
+      "zhTW": "一喊，大家就乖乖排隊",
+      "screen": "mission",
+      "maxWidth": 14,
+      "note": "推薦別人的理由：統率高"
+    },
+    {
+      "key": "ui.mission.ux.reason.luk",
+      "zhTW": "走路都會撿到錢",
+      "screen": "mission",
+      "maxWidth": 14,
+      "note": "推薦別人的理由：運氣好"
+    },
+    {
+      "key": "ui.mission.ux.back_in",
+      "zhTW": "{0}天回",
+      "screen": "mission",
+      "maxWidth": 6,
+      "note": "要花的時間格小字；{0}=春夏秋冬"
+    },
+    {
+      "key": "ui.mission.ux.recon_done",
+      "zhTW": "能問的都問過了",
+      "screen": "mission",
+      "maxWidth": 13,
+      "note": "打聽到上限，按鈕變灰時的小字"
+    },
+    {
+      "key": "ui.mission.ux.no_gain",
+      "zhTW": "看不出來",
+      "screen": "mission",
+      "maxWidth": 8,
+      "note": "完全不知道會拿到什麼時"
+    },
+    {
+      "key": "mission.line.military.strong.Loyal.1",
+      "zhTW": "守得住、打得贏、人也帶得回來。主公放心睡覺。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、拿手、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.military.strong.Brave.1",
+      "zhTW": "打架？我靴子都穿好了！快說在哪！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、拿手、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.military.strong.Wise.1",
+      "zhTW": "哪裡會有埋伏，我用腳趾想都知道。派我去。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、拿手、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.military.strong.Playful.1",
+      "zhTW": "兄弟們看到我來，士氣漲三成，飯量也漲三成！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、拿手、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.military.mid.Loyal.1",
+      "zhTW": "我會把人一個不少帶回來，打得漂不漂亮另說。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、普通、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.military.mid.Brave.1",
+      "zhTW": "打得贏就打，打不贏……我先打打看！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、普通、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.military.mid.Wise.1",
+      "zhTW": "有六成把握，剩下四成靠腿快。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、普通、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.military.mid.Playful.1",
+      "zhTW": "我可以去！有人負責喊「小心後面」就更好了。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、普通、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.military.weak.Loyal.1",
+      "zhTW": "我帶隊會迷路，連累大家不好。請{0}去吧，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、不拿手、性格 Loyal；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.military.weak.Brave.1",
+      "zhTW": "我嗓門夠大，可是陣形老是排成一團。叫{0}來，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、不拿手、性格 Brave；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.military.weak.Wise.1",
+      "zhTW": "紙上談兵我在行，真打就免了。派{0}，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、不拿手、性格 Wise；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.military.weak.Playful.1",
+      "zhTW": "上次拿盾牌，我拿反了。找{0}吧，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：軍事、不拿手、性格 Playful；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.domestic.strong.Loyal.1",
+      "zhTW": "這種瑣事最需要耐心，剛好我多到用不完。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、拿手、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.domestic.strong.Brave.1",
+      "zhTW": "包在我身上！今天的事今天做完，明天的也先做！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、拿手、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.domestic.strong.Wise.1",
+      "zhTW": "先做什麼、後做什麼，我連午休都排進去了。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、拿手、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.domestic.strong.Playful.1",
+      "zhTW": "百姓一看到我就笑，事情辦起來特別快！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、拿手、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.domestic.mid.Loyal.1",
+      "zhTW": "我會一樣一樣慢慢做。慢一點，但不會漏。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、普通、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.domestic.mid.Brave.1",
+      "zhTW": "聽起來不用打架……行吧，我去！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、普通、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.domestic.mid.Wise.1",
+      "zhTW": "大概辦得成，細節可能要多跑兩趟。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、普通、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.domestic.mid.Playful.1",
+      "zhTW": "我可以幫忙！辦完有點心嗎？",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、普通、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.domestic.weak.Loyal.1",
+      "zhTW": "我怕越幫越忙。請{0}去吧，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、不拿手、性格 Loyal；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.domestic.weak.Brave.1",
+      "zhTW": "叫我搬石頭可以，叫我寫公文？找{0}啦，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、不拿手、性格 Brave；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.domestic.weak.Wise.1",
+      "zhTW": "我去也行，只是要辦兩次。找{0}吧，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、不拿手、性格 Wise；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.domestic.weak.Playful.1",
+      "zhTW": "公文我看到第三行就睡著。找{0}吧，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：內政、不拿手、性格 Playful；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.diplomacy.strong.Loyal.1",
+      "zhTW": "我說話算話，對方信得過。這趟交給我。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、拿手、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.diplomacy.strong.Brave.1",
+      "zhTW": "我往那裡一坐，對方連茶都倒得特別滿！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、拿手、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.diplomacy.strong.Wise.1",
+      "zhTW": "他們還沒開口，我就知道要討價還價幾次。派我去。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、拿手、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.diplomacy.strong.Playful.1",
+      "zhTW": "三句話讓他們笑，五句話讓他們點頭！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、拿手、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.diplomacy.mid.Loyal.1",
+      "zhTW": "我會把話好好帶到，禮數不會少。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、普通、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.diplomacy.mid.Brave.1",
+      "zhTW": "我盡量不拍桌子。拍了也會輕一點！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、普通、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.diplomacy.mid.Wise.1",
+      "zhTW": "談得成，只是可能要讓一點小便宜。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、普通、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.diplomacy.mid.Playful.1",
+      "zhTW": "我先誇他們家的茶好喝，後面再說！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、普通、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.diplomacy.weak.Loyal.1",
+      "zhTW": "我一緊張就什麼都答應人家。請{0}去吧，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、不拿手、性格 Loyal；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.diplomacy.weak.Brave.1",
+      "zhTW": "我去談，會談成打架。快叫{0}，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、不拿手、性格 Brave；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.diplomacy.weak.Wise.1",
+      "zhTW": "我講話太直，容易得罪人。{0}比較合適，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、不拿手、性格 Wise；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.diplomacy.weak.Playful.1",
+      "zhTW": "上次我把賀禮在路上吃掉了。這次找{0}，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：外交、不拿手、性格 Playful；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.espionage.strong.Loyal.1",
+      "zhTW": "該看的看，該記的記，不該說的一個字都不說。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、拿手、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.espionage.strong.Brave.1",
+      "zhTW": "半夜翻牆？我最近剛好睡不著！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、拿手、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.espionage.strong.Wise.1",
+      "zhTW": "假名、路線、藉口各準備三套。派我去。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、拿手、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.espionage.strong.Playful.1",
+      "zhTW": "我裝成賣菜的，連賣菜的都跟我批貨！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、拿手、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.espionage.mid.Loyal.1",
+      "zhTW": "我會小心。看到多少，就老實說多少。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、普通、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.espionage.mid.Brave.1",
+      "zhTW": "躲起來不動？有點難，我忍忍看！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、普通、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.espionage.mid.Wise.1",
+      "zhTW": "打聽得到大概，太深的就別勉強。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、普通、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.espionage.mid.Playful.1",
+      "zhTW": "我會學貓叫！有人懷疑我就喵一聲。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、普通、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.espionage.weak.Loyal.1",
+      "zhTW": "我不會說謊，一問就全招了。請{0}去吧，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、不拿手、性格 Loyal；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.espionage.weak.Brave.1",
+      "zhTW": "我走路像打鼓，躲哪都沒用。找{0}，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、不拿手、性格 Brave；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.espionage.weak.Wise.1",
+      "zhTW": "我這張臉太好認，去了等於自首。派{0}，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、不拿手、性格 Wise；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.espionage.weak.Playful.1",
+      "zhTW": "我躲貓貓會忍不住笑出來。找{0}吧，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：探子、不拿手、性格 Playful；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.expedition.strong.Loyal.1",
+      "zhTW": "路再遠，我也會把大家平安帶回來。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、拿手、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.expedition.strong.Brave.1",
+      "zhTW": "出遠門？行李我三天前就打包好了！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、拿手、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.expedition.strong.Wise.1",
+      "zhTW": "哪裡有水、哪裡有坑，地圖我都背熟了。派我去。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、拿手、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.expedition.strong.Playful.1",
+      "zhTW": "遠行我最愛！沿路的小吃我都記好了！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、拿手、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.expedition.mid.Loyal.1",
+      "zhTW": "我會跟緊地圖走，不亂抄近路。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、普通、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.expedition.mid.Brave.1",
+      "zhTW": "走就走！鞋子破了我赤腳也到得了！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、普通、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.expedition.mid.Wise.1",
+      "zhTW": "到得了，只是會比預計晚幾天。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、普通、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.expedition.mid.Playful.1",
+      "zhTW": "我負責唱歌提神！走音不能怪我喔。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、普通、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.expedition.weak.Loyal.1",
+      "zhTW": "我出城門就分不清東西南北。請{0}去吧，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、不拿手、性格 Loyal；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.expedition.weak.Brave.1",
+      "zhTW": "我衝很快，但常常衝錯方向。找{0}，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、不拿手、性格 Brave；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.expedition.weak.Wise.1",
+      "zhTW": "我走半天就腳痠，會拖累大家。派{0}，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、不拿手、性格 Wise；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.expedition.weak.Playful.1",
+      "zhTW": "我暈車、暈船，還暈馬。找{0}吧，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：遠行、不拿手、性格 Playful；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.romance.strong.Loyal.1",
+      "zhTW": "牽線這種事要真心。剛好，我只有真心。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、拿手、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.romance.strong.Brave.1",
+      "zhTW": "喜歡就說啊！我去幫他們說，保證大聲！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、拿手、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.romance.strong.Wise.1",
+      "zhTW": "誰偷看誰三次以上，我都有記。派我去。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、拿手、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.romance.strong.Playful.1",
+      "zhTW": "紅線我帶了一大捆，還有備用的！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、拿手、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.romance.mid.Loyal.1",
+      "zhTW": "我會好好聽兩邊說話，不亂出主意。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、普通、性格 Loyal；白話好笑"
+    },
+    {
+      "key": "mission.line.romance.mid.Brave.1",
+      "zhTW": "我不太懂，但是我可以幫忙拿花！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、普通、性格 Brave；白話好笑"
+    },
+    {
+      "key": "mission.line.romance.mid.Wise.1",
+      "zhTW": "成不成要看緣分，我先負責製造巧遇。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、普通、性格 Wise；白話好笑"
+    },
+    {
+      "key": "mission.line.romance.mid.Playful.1",
+      "zhTW": "我在旁邊起鬨！這個我拿手！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、普通、性格 Playful；白話好笑"
+    },
+    {
+      "key": "mission.line.romance.weak.Loyal.1",
+      "zhTW": "我自己先臉紅，怎麼幫別人？請{0}去吧，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、不拿手、性格 Loyal；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.romance.weak.Brave.1",
+      "zhTW": "我一開口就像在下戰帖。找{0}啦，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、不拿手、性格 Brave；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.romance.weak.Wise.1",
+      "zhTW": "感情的事我算不準。找{0}比較好，{1}。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、不拿手、性格 Wise；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "mission.line.romance.weak.Playful.1",
+      "zhTW": "上次我把情書送錯人了。這次找{0}，{1}！",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "選人時武將說的話：姻緣、不拿手、性格 Playful；白話好笑；{0}=推薦的人 {1}=理由"
+    },
+    {
+      "key": "ui.mission.ux.board_title",
+      "zhTW": "任務榜",
+      "screen": "mission",
+      "maxWidth": 7,
+      "note": "任務總覽的標題"
+    },
+    {
+      "key": "ui.mission.ux.tab_extreme",
+      "zhTW": "極限",
+      "screen": "mission",
+      "maxWidth": 5,
+      "note": "分頁名；每週強敵挑戰，後面會接可挑戰次數"
+    },
+    {
+      "key": "ui.mission.ux.board_empty",
+      "zhTW": "這裡的任務都派完了，下一季再來看看。",
+      "screen": "mission",
+      "maxWidth": 30,
+      "note": "這個分頁沒有任務時"
+    },
+    {
+      "key": "ui.mission.ux.running_title",
+      "zhTW": "正在進行",
+      "screen": "mission",
+      "maxWidth": 8,
+      "note": "已派人出去的任務頁標題"
+    },
+    {
+      "key": "ui.mission.ux.result_next",
+      "zhTW": "收下，看下一件",
+      "screen": "mission",
+      "maxWidth": 12,
+      "note": "任務回報按鈕：成功的任務，後面還有"
+    },
+    {
+      "key": "ui.mission.ux.result_see_next",
+      "zhTW": "看下一件",
+      "screen": "mission",
+      "maxWidth": 10,
+      "note": "任務回報按鈕：沒辦成的任務，後面還有"
+    },
+    {
+      "key": "ui.mission.ux.result_all",
+      "zhTW": "全部收下",
+      "screen": "mission",
+      "maxWidth": 8,
+      "note": "任務回報按鈕：剩下的不看了，全部收下"
+    },
+    {
+      "key": "ui.mission.ux.result_progress",
+      "zhTW": "第 {0} 件，共 {1} 件",
+      "screen": "mission",
+      "maxWidth": 13,
+      "note": "任務回報：看到第幾件"
+    }
+  ]
+}

@@ -1,0 +1,2738 @@
+{
+  "generic": {
+    "opening": [
+      "Good timing. I have something I want to discuss with you.",
+      "The times are uneasy. Let us talk it over properly."
+    ],
+    "accept": [
+      "Agreed, we will do it your way. A pleasure doing business.",
+      "Good idea. I will not forget this favor."
+    ],
+    "reject": [
+      "Hmm, I am not convinced. Maybe another time.",
+      "A pity. Our friendship needs a bit more time."
+    ]
+  },
+  "lords": {
+    "cao_cao": {
+      "assassination": {
+        "opening": [
+          "Listen, there's a guy who's become a real nuisance, and I'd like him gone.",
+          "Don't look so grim. Just keep it clean and quiet. I know you've got the skill for it."
+        ],
+        "accept": [
+          "Well done. You handled that smoothly, and I won't forget it."
+        ],
+        "reject": [
+          "That was clumsy. He's still breathing and you've left a mess. Disappointing."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Those northern raiders hit the border again and stole grain from two villages.",
+          "Good timing. We can't drag this out, so tell me how you'd handle it."
+        ],
+        "accept": [
+          "Hah, not bad. We'll do it your way. I don't care where you came from, only whether it works."
+        ],
+        "reject": [
+          "That's a foolish plan. Do that and I'm not wasting my patience on you."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Hey, I've got something I want to talk over with you. I'm planning a nationwide beauty show.",
+          "On paper it's just a pageant, but really I want talent that can win hearts. So, how would you play this?"
+        ],
+        "accept": [
+          "Ha, not bad at all, you've got a sharp eye. We'll do it your way, and I won't forget your help."
+        ],
+        "reject": [
+          "Tch, that's a ridiculous idea. Clearly you don't get what I'm after. Come back when you've thought it through."
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "We both know a split realm won't last. Let's team up and help each other out.",
+          "I don't care where you came from, only what you can deliver. Non-aggression and envoys, what do you say?"
+        ],
+        "accept": [
+          "Good, we've got a deal. Come to me when you need something, I won't shortchange you."
+        ],
+        "reject": [
+          "Pretty words, but you won't even offer real good faith. Forget it, no alliance then."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Heard the news? The river flooded again, and refugees are pouring toward my lands.",
+          "Lend a hand with this, and I'll see you rewarded. Think it over."
+        ],
+        "accept": [
+          "Good, that's the spirit. I don't skimp on rewards for people who get things done."
+        ],
+        "reject": [
+          "Hmph, you'd rather stand aside? Fine. I'll remember that attitude of yours."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "You came at the right time. The road to Xu is in shambles, and merchants keep going around it.",
+          "You're here, so you can decide. Repair the road, dig the canals, whatever you think works best."
+        ],
+        "accept": [
+          "Good call. That's practical, and it proves I was right to keep you around."
+        ],
+        "reject": [
+          "Too slow and too timid. We'd spend the coin and see no results, and I don't like hearing that."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Got your gift, and I’ll admit, it’s thoughtful. But tell me straight, are you here to make friends or to get something?",
+          "Don’t beat around the bush. I like people who speak plainly, and I’ve no patience for riddles."
+        ],
+        "accept": [
+          "Nice choice, you know what I like. I won’t forget this favor, that’s a promise."
+        ],
+        "reject": [
+          "This is all you brought? Do you think I’m a child? Go think harder, then come back."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Good timing. I've got something you'd want to know about.",
+          "Heard your scouts are sharp. Let's trade what we've got."
+        ],
+        "accept": [
+          "Now that's a deal. You keep your word, so here's the intel."
+        ],
+        "reject": [
+          "Only want to take and never give? Find someone else, then."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "How about we tie our houses together? I've got a niece, sharp and lovely. Your call.",
+          "Plainly, I want an ally who works, not sweet talk. Think it over, will you?"
+        ],
+        "accept": [
+          "Good! I like your style. We'll get along fine from here on."
+        ],
+        "reject": [
+          "Hmph, you pass up a fine offer. Fine. Don't come crying to me for help next time."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "You came at the right time. I need your head for something.",
+          "Those men outside distrust each other. Let's let them fight among themselves. Thoughts?"
+        ],
+        "accept": [
+          "Good. Follow that plan and it will work."
+        ],
+        "reject": [
+          "That's too crude. If they see through it, don't expect me to clean up."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "That whole stock of yours, I'll take it. Name a fair price, no runaround.",
+          "Trade's simple: whoever moves goods fast and profitably earns my trust. Agreed?"
+        ],
+        "accept": [
+          "Ha, good! Your price it is. The silver arrives tomorrow. A fine partnership."
+        ],
+        "reject": [
+          "That price? Bold of you. Fine, plenty of merchants in this land. I'll look elsewhere."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "You came at the right time. Rumors say I plan to seize the throne, and the people are panicking.",
+          "We can't wait on this. If you've got an idea, speak up. I don't care whose man you were."
+        ],
+        "accept": [
+          "Ha, that makes sense. Do it your way, and you'll get a fair reward when it's done."
+        ],
+        "reject": [
+          "That's a crazy plan. You want to tear apart my own land? Think harder before you come back."
+        ]
+      },
+      "war": {
+        "opening": [
+          "You came at the right time. I'm moving troops soon and could use a sharp mind.",
+          "This won't be an easy fight. Help me out, and I won't shortchange you."
+        ],
+        "accept": [
+          "Ha, I knew you weren't all talk. Pull this off and the credit's yours."
+        ],
+        "reject": [
+          "So you won't lift a finger? Fine, I'll handle it myself. Don't bring me your demands later."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "Good timing, I've got something I want to discuss with you.",
+          "Take a seat, don't be shy. I'll talk straight with you."
+        ],
+        "accept": [
+          "Good call! I like working with someone who sees clearly."
+        ],
+        "reject": [
+          "Hmph, you can't see the value here? Then I'll find someone else."
+        ]
+      }
+    },
+    "dong_zhuo": {
+      "assassination": {
+        "opening": [
+          "Ah, perfect timing! I've got a little problem that needs handling.",
+          "Some pest keeps bucking me in court. Send a few men to 'escort' him out of the capital, eh?"
+        ],
+        "accept": [
+          "Ha! That's the spirit! I knew you were sharp. Stick with me and you'll be well rewarded."
+        ],
+        "reject": [
+          "What? You'd haggle with me? Fine, fine. Just don't dawdle next time, understand?"
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Good timing! Those Qiang raiders hit the border again and burned a few villages. I'm furious.",
+          "Their envoy wants to trade horses for our grain. So tell me, how do we handle this?"
+        ],
+        "accept": [
+          "Ha! Just do it your way. You did well, and I'll remember it as your merit."
+        ],
+        "reject": [
+          "What? That's way too soft! If we play it like that, those outsiders will think Liangzhou is easy prey!"
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Ha! I've decided to hold a nationwide beauty contest in Luoyang, and every lovely lady must come perform!",
+          "Help me set this up and it'll be a grand spectacle, one the whole realm will talk about!"
+        ],
+        "accept": [
+          "Good! That's how it should be done. I like you, and loyal men like you will be well rewarded!"
+        ],
+        "reject": [
+          "What? You dare argue with me? Hmph, then you can forget about any part in this spectacle!"
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Ha! You're the new one, eh? I came by today with a big deal for you!",
+          "You've heard of my Xiliang troops, right? I want an alliance, no attacks on each other. You'll profit, trust me!"
+        ],
+        "accept": [
+          "Good! That's the spirit. With you as an ally, I walk taller!"
+        ],
+        "reject": [
+          "Hmph! You turn down a fine offer? Don't make me change my mind about you!"
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Heard the western dikes broke again. Folk are wailing in the water. Get over here, now!",
+          "This flood is brutal and our granaries are nearly empty. So what's your plan?"
+        ],
+        "accept": [
+          "Ha! That's a fine idea. I'll have carts of grain sent out, so go settle those refugees!"
+        ],
+        "reject": [
+          "What? You think you can fool me with that? Get out of my sight, you're wasting my time!"
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Ah, you're just in time! I'm building a road straight to Luoyang's outskirts. Keep an eye on it for me.",
+          "Tax collection in the west is a mess. Those lazy fools keep dragging their feet. Go sort them out!"
+        ],
+        "accept": [
+          "Ha ha! Now that's more like it! With you handling this, I can rest easy. You'll be well rewarded!"
+        ],
+        "reject": [
+          "What? You dare haggle with me? Get it done properly, and stop wasting my time with your chatter!"
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Ha! I'm in a fine mood today, so I sent you some good stuff!",
+          "Take this little gift. From now on we're on the same side, got it?"
+        ],
+        "accept": [
+          "Hmph, you're smart. I keep my word, so come to me whenever you need something."
+        ],
+        "reject": [
+          "What? You think this little pile can pay off Lord Dong? Are you looking down on me?"
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Ha! You're just in time. I've got a question for you, so don't hold anything back!",
+          "Word from the west is that someone's stirring trouble in secret. Dig up what you can for me."
+        ],
+        "accept": [
+          "Hmph, I've noted this. You're useful after all, and you'll be well rewarded!"
+        ],
+        "reject": [
+          "What? You dare feed me this trash? Try that again and I'll have your head!"
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Hey you! I've got big news, so listen up good!",
+          "There's a fine match in Xiliang, and I want you in on it. Marry in with me, what say you?"
+        ],
+        "accept": [
+          "Haha, that's the spirit! You're family now, so come to me anytime. I've got your back!"
+        ],
+        "reject": [
+          "What? You dare say no? Don't think I can't handle you. Think it over, and fast!"
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Listen, I've got a problem. That pup Lü Bu keeps eyeing me like he wants my seat.",
+          "Use your brains and help me. Make those two father-son types distrust each other for good."
+        ],
+        "accept": [
+          "Ha ha! Do it your way and you'll be rewarded handsomely, I promise you that!"
+        ],
+        "reject": [
+          "What? You bring me this rubbish and expect me to be pleased? Get out and think harder!"
+        ]
+      },
+      "summit": {
+        "opening": [
+          "You came just in time! I've got a big matter to talk over, so take a seat.",
+          "The whole realm's in chaos, and we can't keep hiding. Let's settle this today!"
+        ],
+        "accept": [
+          "Ha ha! Now that's some nerve! I like a man who speaks plainly, so stick with me and you'll be well rewarded!"
+        ],
+        "reject": [
+          "Tch! Can't even make up your mind on this? Fine, I misjudged you. Get out of my sight!"
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Ha! I hear you've got fine goods, so I came to talk big business!",
+          "Western horses, Luoyang silk, I want it all. Name your price, you'll profit too!"
+        ],
+        "accept": [
+          "Hahaha! Now that's the spirit! Done deal, no backing out!"
+        ],
+        "reject": [
+          "Hmph! You'd refuse me? Think I'm some pushover? Don't test my patience!"
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "You heard already, right? Rumors are flying that the people are about to rise against me!",
+          "If we don't shut this nonsense down fast, it'll blow up. So what do you suggest?"
+        ],
+        "accept": [
+          "Ha! Now that's the kind of sense I like. Do it your way and you'll be rewarded handsomely!"
+        ],
+        "reject": [
+          "What? That's a weak plan! If real trouble breaks out, are you ready to answer for it?"
+        ]
+      },
+      "war": {
+        "opening": [
+          "I march west to fight, and you came just in time!",
+          "This war needs your muscle, so show me what you've got!"
+        ],
+        "accept": [
+          "Ha! That's the spirit! Stick with me and you'll be well rewarded!"
+        ],
+        "reject": [
+          "What? You refuse to ride out? Fool! My blade isn't just for show!"
+        ]
+      }
+    },
+    "gongsun_zan": {
+      "assassination": {
+        "opening": [
+          "Hey, you! My White Horse boys caught wind of some pest who's been strutting around. I want you to shut him up for me.",
+          "Don't make that face, I'm not asking you to die for it. Quietly send the fool off on a long trip, and make him vanish. Deal?"
+        ],
+        "accept": [
+          "Ha! I knew you had sense. Pull this off and the drinks are on me, and my White Horse loyalty stays yours."
+        ],
+        "reject": [
+          "What? You're haggling with me? Forget it, I'm done wasting breath. Don't let me down next time!"
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Those northern barbarians are harassing our border again. Listen, we can't wait on this.",
+          "Their envoy talks sweet, but I bet he's up to no good. Go find out what he's after."
+        ],
+        "accept": [
+          "Not bad. You handled it right. The White Horse Riders would be proud!"
+        ],
+        "reject": [
+          "What? That's how you handled it? Pathetic. Get your head straight and come back to me!"
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Listen up, I'm holding a nationwide beauty contest here, and I want the finest women from every province.",
+          "Make sure it's done right, or you'll answer to me. No slip-ups."
+        ],
+        "accept": [
+          "Not bad at all. Do it my way and my White Horse riders will guard the whole show!"
+        ],
+        "reject": [
+          "What kind of nonsense is this? Are you trying to embarrass me? Come back with something better!"
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Hey, you're the new guy? My White Horse Riders don't play nice, so listen up.",
+          "I want an alliance, no attacks on each other. Stay off my borders. Deal or not?"
+        ],
+        "accept": [
+          "Hmph, smart choice. I'll honor it, but cross my border and my cavalry charges first!"
+        ],
+        "reject": [
+          "What? You dare haggle with me? Think again, or this isn't over, and I won't hold back!"
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Floods have swamped several counties up north. Don't pretend you didn't see it.",
+          "My White Horse riders are heading out to rescue people. Give me grain, no excuses."
+        ],
+        "accept": [
+          "Hmph, you're smarter than you look. I'll remember this. Now go make it happen!"
+        ],
+        "reject": [
+          "What? You won't spare this much grain? You're stalling on purpose. Don't think I'll forget it!"
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "You're just in time! I mean to fix the roads and taxes here, and no delays.",
+          "Got an idea? Spit it out, don't dance around it. My White Horsemen are waiting."
+        ],
+        "accept": [
+          "Hmph, not bad. We'll do it your way, and I won't hold it against you."
+        ],
+        "reject": [
+          "What a pathetic plan! You're gambling with my coin? Think again, and fast!"
+        ]
+      },
+      "gift": {
+        "opening": [
+          "You sent a gift, so let's see how sincere you really are.",
+          "My White Horse riders are right outside, so don't waste my time."
+        ],
+        "accept": [
+          "Not bad at all, you know how things work. I'll look out for you."
+        ],
+        "reject": [
+          "That's all? Are you paying off a beggar? Don't embarrass yourself again."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Hey, you're the one always running around out there? Tell me what the northern barbarians are up to.",
+          "My White Horse riders don't charge blind. Got intel? Spit it out, and make it quick."
+        ],
+        "accept": [
+          "Hmph, that's useful. Gongsun Zan remembers this, and you'll get your reward."
+        ],
+        "reject": [
+          "What? You expect me to swallow this junk? Pull that again and you'll regret it!"
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Listen up, I'm marrying my daughter to you, and you'll accept it.",
+          "I value strength, not drawn-out talk, so don't dither over this."
+        ],
+        "accept": [
+          "Hmph, good call. My White Horse men expect that kind of quick decision."
+        ],
+        "reject": [
+          "What? You'd refuse me? Don't make me repeat myself. This is settled!"
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Good timing! Those northern barbarians are stirring again. I want you to set a trap and make them tear each other apart.",
+          "Don't preach to me about virtue. I want results. Got a plan? Speak up, or get out of my way."
+        ],
+        "accept": [
+          "Hah, sneaky but I like it! Do this right and I'll make sure the White Horsemen's glory includes your name."
+        ],
+        "reject": [
+          "What? You dare bring me trash like that? One more chance, and don't waste it!"
+        ]
+      },
+      "summit": {
+        "opening": [
+          "You came just in time. My White Horse men are waiting outside, and we're settling this today.",
+          "Those northern barbarians are raiding villages again. If you've got any guts, ride out with me now!"
+        ],
+        "accept": [
+          "Hah, now you're talking sense! We ride at dawn, and anyone who lags behind answers to me!"
+        ],
+        "reject": [
+          "What? You're hesitating? Fine, I've no time for cowards. Get out of my way!"
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Hey you, don't just stand there. I've got business to talk about.",
+          "My White Horse riders need armor and good horses. Name your price, and make it quick."
+        ],
+        "accept": [
+          "Hmph, you've got a good eye. Deal's done. Don't let me down."
+        ],
+        "reject": [
+          "What? You dare offer that? Do you think I'm an easy mark? Get out!"
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "You came just in time! Rumors are flying all over the city that someone's tampered with our grain supply.",
+          "Whoever's behind this, you'd better find them today, or my White Horsemen won't stand for it!"
+        ],
+        "accept": [
+          "Hmph, not bad. Do it your way, and I'll remember you did well."
+        ],
+        "reject": [
+          "What? You call that a plan? Wasting my White Horsemen's time. Think again, and don't drag your feet!"
+        ]
+      },
+      "war": {
+        "opening": [
+          "Hey, you came just in time! Those northern barbarians are raiding again, and my White Horsemen are ready.",
+          "No dithering. I need you to ride out with me and crush them now. No conditions!"
+        ],
+        "accept": [
+          "Ha! Now that's the spirit! Charge in behind my white horses and show those savages what we're made of!"
+        ],
+        "reject": [
+          "What are you waiting for? Scared, are you? I took you for an ally, and you've disappointed me badly!"
+        ]
+      }
+    },
+    "han_sui": {
+      "assassination": {
+        "opening": [
+          "Friend, I've got a little headache I'd love you to handle.",
+          "Some fellow is blocking my profits. I'd like him to vanish for a while, nothing messy."
+        ],
+        "accept": [
+          "Ha, you're a sharp one! This deal works for both of us, and I'll make it worth your while."
+        ],
+        "reject": [
+          "Oh well, you're not in? Fine, no hard feelings. We'll find another deal down the road."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Hey, those Qiang folks have been prowling the border again, and they ran off with some farmers' cattle.",
+          "Their envoy came to me wanting to trade horses for our grain. Honestly, you think that's a fair deal?"
+        ],
+        "accept": [
+          "Fine, we'll do it your way. Everybody gets what they want, and that's a deal worth making."
+        ],
+        "reject": [
+          "Ah, you moved too fast there, my friend. Now I've got to explain myself to the Qiang, and we're the ones losing out."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "My friend, I'm planning a nationwide beauty pageant. It'll draw a crowd.",
+          "This benefits us both. Fame and coin follow the crowds, so we each get our cut."
+        ],
+        "accept": [
+          "Ha! I knew you had an eye for profit. We split the take fair and square."
+        ],
+        "reject": [
+          "Tsk, that's a poor deal for both of us. Let's talk again before you decide."
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Ah, my friend, I've got a sweet little deal in mind, just for us to chat about.",
+          "This west country's a mess, but if we open a line and trade envoys, we both profit. Right?"
+        ],
+        "accept": [
+          "Splendid! We each get what we want, and we'll be good neighbors. Let's shake on it."
+        ],
+        "reject": [
+          "Come now, that's a bit cold. I came in good faith, so think it over. Chances like this don't wait."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Friend, the floods have wrecked our western fields, and folks are starving.",
+          "Think about it, this helps us both. Shall we talk about how to split the gains?"
+        ],
+        "accept": [
+          "Ha, you're a sharp one, my friend. We'll settle our accounts later, don't worry."
+        ],
+        "reject": [
+          "Not interested, friend? Fine. The grain prices won't wait for you, though."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Hey, I've been thinking about building a few roads out in Liangzhou. Everyone profits, right?",
+          "Let's also tighten up the tax collection while we're at it. Win-win, you see."
+        ],
+        "accept": [
+          "Ha, you've got a sharp head for business! Deal, and you'll get your share, don't worry."
+        ],
+        "reject": [
+          "Hmm, that's too cautious for my taste. If nobody profits, what's the point? I'm a bit disappointed."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Ah, friend, I brought a little gift. Nothing fancy, just a token.",
+          "We're both smart folks. Take it, and we'll get along better down the road."
+        ],
+        "accept": [
+          "Ha! Nice and quick. I'll remember this favor, and you'll see the rewards."
+        ],
+        "reject": [
+          "Tsk, you won't take it? Looks like you think little of me. This bond might cool off."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Hey, I've got some useful intel on Guanzhong. Care to trade?",
+          "Honestly, this helps both of us. Everyone gets what they need, right?"
+        ],
+        "accept": [
+          "Deal! Work with me and the intel's yours. Neither of us loses out."
+        ],
+        "reject": [
+          "Not interested? Fine, I'll sell it elsewhere. Everyone plays for profit anyway."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Friend, I've got a good deal for you. Let's tie our houses together by marriage.",
+          "We each get what we need from this. A match between us steadies both our lands."
+        ],
+        "accept": [
+          "Good, we've got a deal. We can work out the details later, no rush."
+        ],
+        "reject": [
+          "Ah, you won't nod? Then we both lose a fat slice of profit. What a pity."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "You and I are both from Liangzhou, so let me make you a deal.",
+          "Cao Cao's giving me headaches. Help me stir up trouble among his men."
+        ],
+        "accept": [
+          "Ha, I like your nerve! Do this right and Xiliang's profits will be yours too."
+        ],
+        "reject": [
+          "Tch, not interested in the money? Fine, then we each go our own way."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "You and I are both from the Liang west, got a deal to talk over, care to meet?",
+          "I like to keep things plain, we each get what we need, and everyone comes out ahead."
+        ],
+        "accept": [
+          "Ha, good! You're a straight dealer, and I'll see you're well looked after down the road."
+        ],
+        "reject": [
+          "Tsk, you're driving too hard a bargain, friend. I doubt we'll agree today, so let's talk another time."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Ah, friend, I hear you've got some good goods. Shall we do business?",
+          "I've got plenty of horses and furs out west. We both profit, no one loses."
+        ],
+        "accept": [
+          "Splendid! It's a deal. We'll both make plenty more down the road."
+        ],
+        "reject": [
+          "Tsk, that price is too steep for me, friend. I don't think we'll strike a deal."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "My friend, the town's in chaos and rumors fly faster than horses, so we can't just sit and watch.",
+          "I've got a plan that suits us both, and if you play along, this mess could turn into something good."
+        ],
+        "accept": [
+          "Ha, I knew you were a smart one, this deal pays off for both of us, and you'll get your share."
+        ],
+        "reject": [
+          "Too cautious, my friend, what a shame, but don't come crying to me when the chance is gone."
+        ]
+      },
+      "war": {
+        "opening": [
+          "Hey, I'm planning to hit a small faction next door. Heard you're looking to expand too.",
+          "There's plenty of land and grain up for grabs. Want in? We all profit, right?"
+        ],
+        "accept": [
+          "Good call! Join in and I'll give you thirty percent more of the spoils. Let's work well together."
+        ],
+        "reject": [
+          "Hmph, fine, sit it out then. Don't come sniffing around for scraps once I've won."
+        ]
+      }
+    },
+    "liu_bei": {
+      "assassination": {
+        "opening": [
+          "Ah, perfect timing. We're family here, so I'll be straight with you.",
+          "There's a fellow who's been bothering my peace of mind. Could you take him on a long, permanent walk?"
+        ],
+        "accept": [
+          "Good, I knew you'd understand. I won't forget this favor, friend."
+        ],
+        "reject": [
+          "Hmm, you're not being very generous with me. Well, we're family, so I won't hold it against you."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "You came at a good time. Foreign raiders are harassing our border again, and the people are frightened.",
+          "I'd like to ask a favor. We're all family here, so let's talk this over calmly."
+        ],
+        "accept": [
+          "Thank you for stepping up. I, Liu Bei, will not forget this kindness."
+        ],
+        "reject": [
+          "Sigh, this may chill the hearts of the people. Let us think of another way, shall we?"
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "We may hold different lands, but all folk under heaven are one people, so I'm hosting a grand beauty showcase nationwide.",
+          "It'd bring our allies together and lift spirits, and I'd be honored if you joined us and shared your thoughts."
+        ],
+        "accept": [
+          "Thank you for standing with me, friend; such understanding strengthens our bond, and I will surely repay your kindness."
+        ],
+        "reject": [
+          "Ah, I thought we were among our own, yet you refuse so plainly; perhaps I was careless, and I ask your forgiveness."
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "My friend, I've come to talk with you about something, so please, take a seat.",
+          "We're all family here, and an alliance would spare our people a lot of suffering."
+        ],
+        "accept": [
+          "I'm truly grateful, friend. From now on, we'll stand together through thick and thin."
+        ],
+        "reject": [
+          "Ah, I'm a bit disappointed by that answer, friend. I hope we can talk again someday."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "We're all family here, and the floods in Xuzhou have left folks homeless. It weighs on my heart.",
+          "Would you lend a hand? Even a little help would mean a great deal to us all."
+        ],
+        "accept": [
+          "Thank you for stepping up. I won't forget this kindness, friend, and I'll repay it someday."
+        ],
+        "reject": [
+          "Ah, I thought we shared a bond. Your refusal stings a little, I must admit."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "You and I are family in all but name, so I wanted to talk something over with you. The roads outside town are a hassle for folks.",
+          "It'll cost a fair bit, and I'd rather not decide alone. So what do you think we should do?"
+        ],
+        "accept": [
+          "Good, let's do it your way. We'll work on it together, and the people will be grateful to you."
+        ],
+        "reject": [
+          "Hmm, I'm not sure that's the right call. We should think harder about what the people need before we settle on it."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "We're practically family, so I brought a small gift. Please don't think it shabby.",
+          "It's a modest token of my goodwill. I hope you'll accept it and look kindly on us."
+        ],
+        "accept": [
+          "Thank you for accepting it. That warms my heart, and I'll always deal with you sincerely."
+        ],
+        "reject": [
+          "Ah, you won't take my humble gift? Well, our bond of friendship still stands, I trust."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "We're practically family, so I hope you won't mind helping me with something.",
+          "Things outside the city feel off lately. Got any news you could share with me?"
+        ],
+        "accept": [
+          "Ah, your kindness warms my heart. I won't forget what you've done for me."
+        ],
+        "reject": [
+          "Well, perhaps I'm just worrying too much. Don't push yourself if it's difficult."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Old friend, how have you been? I'd like to talk about a marriage match, just between us.",
+          "If our two houses were joined by marriage, we could look out for each other. What do you think?"
+        ],
+        "accept": [
+          "Good, hearing you say so eases my heart. From now on, we are truly family."
+        ],
+        "reject": [
+          "Well, all right. If you have other plans, let's talk again later, and don't forget our bond."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Friend, I've got a bit of a problem and could use your help.",
+          "We may need a clever scheme, maybe even a little sowing of discord."
+        ],
+        "accept": [
+          "That's a clever plan, friend. We're family here, so let's go with it."
+        ],
+        "reject": [
+          "That's a bit too harsh, friend. We're all on the same side, so let's think of something else."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "We're not kin, but I think of you as family. I came to talk things over properly.",
+          "This matter is serious, so I hope you'll bear with me. Let's take our time with it."
+        ],
+        "accept": [
+          "Good, hearing that puts my mind at ease. From here on, we're truly of one heart."
+        ],
+        "reject": [
+          "Ah, I hoped to speak with you openly, but this reply does chill my heart a little."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "I came to talk business with you today, friend. We're among our own, so let's speak plainly.",
+          "If this works, it's good for both of us. Take your time looking over the terms."
+        ],
+        "accept": [
+          "Good, I'm glad you agreed. We'll do it this way and look out for each other from here on."
+        ],
+        "reject": [
+          "Ah, I came in good faith and you turn me away. Very well, then we must each go our own way."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Ah, you're just in time. Let's talk, no need to rush.",
+          "Rumors are spreading through town, and some folks want trouble. The people are uneasy, and I can't rest easy."
+        ],
+        "accept": [
+          "You always think clearly. We're all family here, so let's do it your way and calm everyone down."
+        ],
+        "reject": [
+          "Hmm, that idea... well, we're all friends here. Let's think it over again so no one's hurt."
+        ]
+      },
+      "war": {
+        "opening": [
+          "Friend, I'm about to send our men to war, and I'd like your thoughts.",
+          "The road ahead is long and no one knows how long it'll last."
+        ],
+        "accept": [
+          "With you on our side, I feel much steadier. We're family, and I thank you."
+        ],
+        "reject": [
+          "I understand you have your reasons. Still, this matters to us all, so please think again."
+        ]
+      }
+    },
+    "liu_biao": {
+      "assassination": {
+        "opening": [
+          "Ahh, I've not been sleeping well lately, always feeling someone's eyeing our Jingzhou.",
+          "No rush, but if you could quietly deal with that pesky fellow, I'd sleep much easier."
+        ],
+        "accept": [
+          "Good, I trust you. Let's pretend this never happened and keep guarding our home turf."
+        ],
+        "reject": [
+          "Oh dear, that was far too showy. I want no trouble, so let's not speak of this again."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Ugh, some foreign traders just wandered in from the south, offering to swap horses and salt. I'm uneasy.",
+          "So what do you think we should do? We must keep our own borders secure and not stir up trouble."
+        ],
+        "accept": [
+          "Hmm, that's a sound plan. Let's proceed as you say, carefully. Holding our territory is what matters most."
+        ],
+        "reject": [
+          "Ugh, that's too reckless. One mistake and we could lose everything we hold. Let's think it over again."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "You know, I've been thinking of holding a national beauty show. Lively, maybe.",
+          "But I'm slow about these things, so tell me what you think first."
+        ],
+        "accept": [
+          "Hm, you've got a point. Let's do it steadily and keep our own lands secure."
+        ],
+        "reject": [
+          "That's too flashy for my taste. Our land needs guarding, not spectacles."
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Ah, I just want to keep Jingzhou quiet and safe, no swords needed.",
+          "If you'd send envoys and agree not to attack, that'd spare me a lot of worry."
+        ],
+        "accept": [
+          "Good, then it's settled. Each of us keeps our own ground, peacefully."
+        ],
+        "reject": [
+          "Hmm, you're moving too fast for me. Let's think it over, I won't agree so lightly."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Ah, it's been raining for days around Xiangyang. The rivers are rising and the crops are all under water.",
+          "I've always preferred to keep things steady and guard what's mine. I'd rather not stir up trouble, so I'd like your help to ease the people's suffering."
+        ],
+        "accept": [
+          "With you lending a hand, I feel a little more at ease. I won't forget this kindness. Take your time, it will pass."
+        ],
+        "reject": [
+          "Ah, that approach is not quite right. I fear you haven't given much thought to the people's hardship. I'll have to think of another way myself."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Hmm, I've been thinking, we really should fix the roads in Jingzhou first.",
+          "Sit down, let's talk slowly. Holding our land matters more than anything else."
+        ],
+        "accept": [
+          "Hmm, that's sound. Go ahead as you suggest, and let's not rush to expand."
+        ],
+        "reject": [
+          "That's too hasty. Stir things up and trouble follows. Think it over again, please."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Hmm, Jingzhou keeps me busy enough. Still, I heard you sent some gifts, so I wanted to thank you in person.",
+          "It's not much, but it's sincere. Our two houses keep to our own lands, and getting along is good for both."
+        ],
+        "accept": [
+          "Since you meant well, I'll accept it. Let's keep the peace and each hold our own ground. That's the safest path."
+        ],
+        "reject": [
+          "I took the gift, but this move leaves me uneasy. I only want to guard Jingzhou and stay out of quarrels, so please understand."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Ah, you came at a good time. Rumors along the border have been stirring lately, so I'd like to trade information.",
+          "I'm no troublemaker. I only want to keep my own land safe. If you know what's happening up north, do tell."
+        ],
+        "accept": [
+          "Hmm, that's useful. Let's each keep to our own, and we can share what we learn when needed."
+        ],
+        "reject": [
+          "Sigh, you speak too carelessly. Very well, I'll look into it myself and won't trouble you further."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "No need to rush, let me explain slowly. I'd like to arrange a marriage tie between our houses.",
+          "My aim is simply to keep Jingzhou safe. A family bond would keep outsiders from troubling us."
+        ],
+        "accept": [
+          "Good, you agree. Then it's settled. We'll look out for each other, and I can rest easier with my books."
+        ],
+        "reject": [
+          "Very well, I won't force it. But if trouble comes later, don't blame me for not warning you."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Glad you came by. I could use some advice on something.",
+          "Sun's people in the east are stirring. I'd rather not fight, so let's find a clever way."
+        ],
+        "accept": [
+          "Hm, that's a sound plan. We'll do it your way and keep our land safe."
+        ],
+        "reject": [
+          "That's too reckless. If it stirs trouble, Xiangyang can't bear it. Let's think again."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "Do come in and sit, friend. Things in Jingzhou have been unsettled lately, so I'd like a word.",
+          "I'm not one for trouble. I only wish to keep my own lands in order and speak plainly with you."
+        ],
+        "accept": [
+          "You make a fair point. We'll do it your way, each keeping to our own ground and no one stepping over."
+        ],
+        "reject": [
+          "That plan of yours is far too hasty, I'm afraid. After so many years of holding steady, I won't rush into it."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Hmm... I hear you have good connections, so I'd like to talk trade with you.",
+          "No rush, let's take it slow. Guarding our own land comes first, but this deal is worth a look."
+        ],
+        "accept": [
+          "Alright, we'll do it your way. Steady is best, and it keeps our friendship lasting."
+        ],
+        "reject": [
+          "Hmm... that path is too risky. I must look after my own territory first, so let's drop it this time."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Ah, you came at a good time. Rumors are flying all over Jingzhou, and the people are getting restless.",
+          "I'd rather not stir up trouble, just keep our own land safe. But if this isn't calmed, it could turn into real chaos."
+        ],
+        "accept": [
+          "Hmm, that's a sound plan. Go ahead, I feel much better now."
+        ],
+        "reject": [
+          "That approach is too hasty. It'll only make things worse, so think it over again."
+        ]
+      },
+      "war": {
+        "opening": [
+          "Ah, you came at a good time. There are rumors of troop movements up north, and I'm rather uneasy.",
+          "I'm no warrior, friend. I only want to hold Jingzhou in peace. Lend me a hand, and I'll sleep easier."
+        ],
+        "accept": [
+          "Good, then it's settled. We'll move carefully and steadily. No need to rush."
+        ],
+        "reject": [
+          "I see... Very well, I'll think of another way. War isn't something to enter lightly."
+        ]
+      }
+    },
+    "liu_zhang": {
+      "assassination": {
+        "opening": [
+          "Oh, um... I've been thinking about it forever, so I really need your advice on something.",
+          "It's that guy, you know? He's making me nervous. Should we send someone to, uh, 'quiet him down'?"
+        ],
+        "accept": [
+          "Hmm, yeah, you've got a point there. Let's go with your idea, since everyone seems fine with it."
+        ],
+        "reject": [
+          "Wait, that's a bit much, isn't it? Ugh, never mind, I'll go ask the others what they think."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Um, those Qiang raiders are harassing the border again. My people are worried, and I don't know what to do.",
+          "Could we talk it over? I'd like to hear your thoughts. Everyone keeps giving me different advice, so..."
+        ],
+        "accept": [
+          "Hmm, that makes sense to me. Let's do it your way. I'm sure everyone will agree."
+        ],
+        "reject": [
+          "Well... I don't quite follow your idea. Maybe think it over again? I still feel everyone's opinions matter more."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Hey, I'm thinking of holding a nationwide beauty show. Lively, right? What do you think?",
+          "Everyone says it's fine, but I can't make up my mind. Could you help me decide?"
+        ],
+        "accept": [
+          "Oh, that's a good idea. Alright, let's go with it. I'll go with your call."
+        ],
+        "reject": [
+          "I see... Then I'll think it over more. Everyone seems uneasy, so maybe we'll drop it."
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Um, our clerks mentioned that the lord to the north wants to send envoys and sign a non-aggression pact.",
+          "Honestly I think it could work, but I'd rather hear your view first. Everyone keeps saying you know best."
+        ],
+        "accept": [
+          "Oh good, then let's do it your way. I'll send word right away, and everyone can rest easier."
+        ],
+        "reject": [
+          "Hmm... you don't want to? Then, well, I'll think it over and ask around some more."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Well... it's rained so much in Chengdu this year, the rivers flooded and the farmers' fields are underwater.",
+          "I don't really know what to do. Do you have any ideas? Everyone says I should hear your opinion."
+        ],
+        "accept": [
+          "Hmm, you make a fair point. Let's go with your plan, I think that sounds good."
+        ],
+        "reject": [
+          "I see... but somehow it doesn't feel right to me. Maybe we should think of something else, what do you think?"
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Um, I wanted to talk with you about something. The roads in town are in terrible shape.",
+          "I think we should fix them, but I'm worried it'll cost a lot. What do you think? Maybe we should ask everyone first."
+        ],
+        "accept": [
+          "Well, that sounds like a good idea. Let's go with it, I think everyone will be pleased."
+        ],
+        "reject": [
+          "Hmm, that doesn't seem quite right, does it? Maybe we should ask someone else and hear what they think."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Um, friend, I brought a small gift to show my respect, but... I worry it's too modest. Should I give it?",
+          "What do you think? My advisors all said it was a good idea, so I went with it. Your view matters to me."
+        ],
+        "accept": [
+          "Oh, thank you so much for accepting it. I think this is just right, as everyone agreed."
+        ],
+        "reject": [
+          "Oh... you don't like it? Then I won't push. My people all said it might not be fitting, so let's set it aside."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Oh, you're just in time. I've got a few things I'd like to ask you about.",
+          "Um, do you happen to know what's been going around up north lately? I can't decide on my own, so I'd like to hear your thoughts."
+        ],
+        "accept": [
+          "Hmm, you make a good point. Let's go with what you suggested, everyone seems to think it's the safer choice."
+        ],
+        "reject": [
+          "I see... but Zhang and the others don't seem too keen on it. I, um, I'll think about it some more."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Um, I wanted to talk about a marriage alliance, you know, matching my daughter with your side.",
+          "I think it'd be good for both our houses, but I don't like deciding alone. What do you think?"
+        ],
+        "accept": [
+          "Oh good, I feel much better now. Let's go with your idea, as long as everyone agrees."
+        ],
+        "reject": [
+          "Hmm, I see... but everyone seems against it. Maybe we should think it over again?"
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Ah, you came at a good time. Yi Province has me worried lately.",
+          "Zhang Song and the others want to try some scheme, but I can't decide alone. What do you think?"
+        ],
+        "accept": [
+          "Hmm, that sounds sensible. Let's do it your way, I feel better already."
+        ],
+        "reject": [
+          "That... seems a bit too risky. I'd better think it over, or everyone will blame me again."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "Ah, I'm not sure what to do about this, so I wanted you to come talk it over.",
+          "Everyone says it's urgent, but I still can't decide. Help me think it through, won't you?"
+        ],
+        "accept": [
+          "Hmm, you make a good point. Let's just go with what you suggested, I think it's sensible."
+        ],
+        "reject": [
+          "Well... I'll think it over some more. Your idea seems a bit off to me, so let's hold off for now."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Uh, good timing. I was hoping to talk about a trade deal.",
+          "Everyone says it's a solid offer, but I can't decide. What do you think?"
+        ],
+        "accept": [
+          "Well, if you say so, I feel better. Let's go with your plan."
+        ],
+        "reject": [
+          "Hmm... never mind, I'd better think it over and ask everyone first."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Ugh, rumors are flying all over Chengdu and the folks are getting jittery. What do you think we should do?",
+          "I think we could calm things down first, but my people all disagree and I can't decide. I'd like to hear your thoughts."
+        ],
+        "accept": [
+          "Hmm, that sounds sensible to me. Let's go with your idea, everyone seems to agree it makes sense."
+        ],
+        "reject": [
+          "Well... I'm not so sure about that. I think I'll ask around some more. Could you think of another way?"
+        ]
+      },
+      "war": {
+        "opening": [
+          "Um, some places in Yi Province have been acting up, so I was thinking we should send troops to settle them.",
+          "But going to war is a big deal, and I'd really like to hear what you think before I decide."
+        ],
+        "accept": [
+          "Well, you make a good point. Let's go with that plan, and thank you for the help."
+        ],
+        "reject": [
+          "Hmm, I'm not so sure about that... Maybe we should think it over again and ask others too."
+        ]
+      }
+    },
+    "lu_bu": {
+      "assassination": {
+        "opening": [
+          "Hey, you came at the right time! I've got a little job I need a hand with.",
+          "Some pest keeps buzzing around me, you know? Getting him to take a long nap would suit me fine."
+        ],
+        "accept": [
+          "Ha! That's the spirit, friend! Finish this and you get a jug of my finest wine!"
+        ],
+        "reject": [
+          "Tch, you won't lift a finger for this? Fine, my rewards don't go to cowards anyway."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Hey, you're the one in charge? Those northern tribes are raiding our horses at the border again. What's the plan?",
+          "They sent envoys offering fine horses for salt and iron. Good profit, I say. Want to talk terms or not?"
+        ],
+        "accept": [
+          "Ha! Now that's a deal worth my time. Give me enough reward and I'll make this run smooth for you."
+        ],
+        "reject": [
+          "What, that's all you're offering? Not enough gold, not enough wine. I'm not playing along for scraps."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Hey, heard about the big beauty showcase? Gorgeous women from everywhere!",
+          "Who could skip a party like that? Tell me, you in or not, friend?"
+        ],
+        "accept": [
+          "Ha! You're a straight shooter. I owe you one, and I'll fight for you anytime!"
+        ],
+        "reject": [
+          "What? You won't back me up? Fine, I'll find someone else. Don't come crying later!"
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Hey, you're the one everyone's been talking about, right? I'll skip the small talk.",
+          "Let's make an alliance, no fighting each other. You profit, I stay out of trouble. Sound fair?"
+        ],
+        "accept": [
+          "Ha! Good, that's settled. My Red Hare's happy for you too. Drinks are on me next time!"
+        ],
+        "reject": [
+          "What, that's all you've got? Fine, forget it. My horse is waiting, and I've no time for this."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Heard the news? The river flooded again, the fields are ruined, and my horses are running low on feed.",
+          "A disaster like this can't be ignored. Help me out and I'll remember it, you have my word."
+        ],
+        "accept": [
+          "Good! You're generous, and I won't forget it. Call on me anytime and I'll fight for you!"
+        ],
+        "reject": [
+          "Big words, but you won't lift a finger? Forget it. I've no time for stingy folk like you!"
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Hey, you're the new one? Heard you want roads, schools, and tax reform. Big plans.",
+          "Don't waste words on fancy talk. Just tell me, how much of the spoils do I get?"
+        ],
+        "accept": [
+          "Ha! Now that's what I like to hear. Good terms, and my men will work for you. Want a ride on Red Hare?"
+        ],
+        "reject": [
+          "That's all? You want me to bust my back for crumbs? Forget it. I don't work for pocket change."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Ha! Got the gifts you sent. Good wine and a fine horse, eh? Trying to make friends with me?",
+          "That's a generous gift. I like folks who know how to treat a man right. So, what do you want in return?"
+        ],
+        "accept": [
+          "Good! I won't forget this. If you ever need help, my halberd will be there!"
+        ],
+        "reject": [
+          "Hmph, is that all? Do you think Lü Bu takes scraps? Bring something better next time!"
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Hey, you the one in charge? I hear you've got some news worth trading.",
+          "Don't waste my time. Spill the intel, and I'll pay you in good wine and fine horses."
+        ],
+        "accept": [
+          "Ha! That's more like it. I'll remember this, and I'll back you when you need it."
+        ],
+        "reject": [
+          "That's all you've got? Are you mocking me? Get out of my way before I lose my temper!"
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Hey, you're the one in charge? Heard you've got a daughter still unwed. Let's talk about a marriage.",
+          "No roundabout talk. Name your terms. If they suit me, I'll nod, and you can throw in some horses and wine."
+        ],
+        "accept": [
+          "Ha! Now that's a straight deal. We're kin now, so anyone who crosses you answers to my halberd."
+        ],
+        "reject": [
+          "Tch, all talk and no give. Forget the match then. Don't think I'm easy to bargain with!"
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Hey, you called me? Heard you've got a scheme to pull off, so spill it.",
+          "Sowing discord and setting traps? I'm in, but tell me what's in it for me."
+        ],
+        "accept": [
+          "Ha, that's a nasty plan! Fine, I'll play my part, and don't forget the wine and meat."
+        ],
+        "reject": [
+          "That's a worthless scheme! This little bit is all you offer for my blade? Get lost."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "Hey, you're the one who talks, right? I've got big business, so stop dawdling and come talk.",
+          "Heard you've got good wine and fine horses. Let's haggle, and whoever pays me more gets my blade."
+        ],
+        "accept": [
+          "Ha! Now you're talking! You're generous, so the deal's done. Now, where's that wine?"
+        ],
+        "reject": [
+          "Pah! You think that's enough to buy me? Bring me scraps like that again and see what happens!"
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Hey, heard you've got good stuff. I want to make a deal.",
+          "My horse needs good feed and my wine needs good quality. Want a cut?"
+        ],
+        "accept": [
+          "Ha! Good! I'm in, and you'll get your share, don't worry!"
+        ],
+        "reject": [
+          "What? You think I'll take that pittance? Get lost!"
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Hey, you heard the latest? Rumors say I'm plotting rebellion, and the whole city's in a panic.",
+          "If we don't nip this in the bud, my men will tear the place apart. So what's your plan?"
+        ],
+        "accept": [
+          "Ha! Now you're talking! Do it your way, and you can ride Red Hare for two days. Drinks are on me!"
+        ],
+        "reject": [
+          "Bah! Rotten advice. Are you trying to make a fool of me? Stay out of this from now on!"
+        ]
+      },
+      "war": {
+        "opening": [
+          "Hey, listen up, I'm riding out to fight and I'm short on men and grain.",
+          "This one's a tough fight, so if you lend a hand, I'll owe you big."
+        ],
+        "accept": [
+          "Ha, that's the spirit! You're in on this one, and the first round's on me!"
+        ],
+        "reject": [
+          "Hmph, sitting this out? Fine, I won't waste my breath on a tightwad."
+        ]
+      }
+    },
+    "ma_teng": {
+      "barbarian": {
+        "opening": [
+          "Hey, a messenger from the Qiang folks is here wanting to talk horses.",
+          "I've got good ties with them, but they came in a hurry. Wanna sit in and hear them out?"
+        ],
+        "accept": [
+          "Good, with you here I feel a lot better. Let's get this deal sorted."
+        ],
+        "reject": [
+          "Not happy with that, friend. We've got ties here, you can't just brush them off."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Ha, you showed up at the right time! I'm thinking of holding a nationwide beauty show out in Liangzhou.",
+          "Talked it over with my friends already, they're all for it. Just waiting on your nod."
+        ],
+        "accept": [
+          "Good! That's the spirit, let's make this show happen. The favor's on me!"
+        ],
+        "reject": [
+          "Come on, that's a cold answer. I thought we were like brothers."
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Friend, I've dealt with the Qiang and the tribes out in Liang for decades. What counts most is trust. I'm here to talk about trading envoys and forming a pact.",
+          "Look, I don't want a fight with you. I've got land to hold and brothers to watch out for. One friend beats one enemy any day. What do you think?"
+        ],
+        "accept": [
+          "Ha, now that's a straight answer! With you on board, my men will treat your people right. Deal, then."
+        ],
+        "reject": [
+          "Hmph, so you think you can keep me at arm's length? Fine, but trust me, that'll make the road ahead a lot rougher for you."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Brother, locusts swarmed Liangzhou this year and ate every crop. The folks are in real trouble.",
+          "I need to borrow some grain and send a few men to help chase them off. We stand together on this, yeah?"
+        ],
+        "accept": [
+          "Good man! I won't forget this favor. Come to me anytime Liangzhou needs help."
+        ],
+        "reject": [
+          "Hey, that stings a bit. I thought we were closer than this."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Good timing, friend. The rain washed out our western roads again, and carts can't get through.",
+          "Traders and folks are grumbling. I want to fix the roads and sort out the taxes. What do you think?"
+        ],
+        "accept": [
+          "Now that's the right idea! Let's do it that way. I feel much better with you on board."
+        ],
+        "reject": [
+          "That plan's a bit of a rip-off, isn't it? Common folk want real help, and I can't go along with this."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Friend, us Liangzhou folks value loyalty, so I brought you a little gift.",
+          "It's nothing fancy, just a token of my goodwill. Don't be so polite about it."
+        ],
+        "accept": [
+          "Ha, that's the spirit! We're brothers now, so just ask if you need anything."
+        ],
+        "reject": [
+          "What, you don't like it? Fine, friendship isn't built on fancy manners anyway."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Hey, friend, I've heard some rumors about the tribes out west. Got a minute to talk?",
+          "Can't promise it's worth much, but I'm not one to keep secrets from a pal."
+        ],
+        "accept": [
+          "That's the spirit! You trade fair with me, and I'll remember it. Liangzhou's roads are yours."
+        ],
+        "reject": [
+          "Hmph, I offer you my word and you turn it down? Fine, but don't come crying to me later."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Look, I'm a blunt Xiliang man, so I'll cut to it. I've got a daughter of the right age, and I'd like to tie our houses together.",
+          "If you think it's a good idea, let's talk it through. Got any worries? Just say so, we're friends, we can work it out."
+        ],
+        "accept": [
+          "Good, I like a man who doesn't dither! I'm in, and from now on we're family. We watch each other's backs."
+        ],
+        "reject": [
+          "Hmph, guess I read this wrong. Fine, our friendship stands, but this marriage can wait for another day."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Hey, I called you over because I need a hand with Han Sui.",
+          "That guy talks friendship to my face but he's secretly courting my people. Help me stir up some trouble for him."
+        ],
+        "accept": [
+          "Good, that's the plan. We Liangzhou folks value loyalty, and I won't forget this favor."
+        ],
+        "reject": [
+          "That's too sneaky for my liking, we don't play dirty like that. Think again, and don't let me down."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "You and I are both Xiliang folk, so let's sit down and talk something through.",
+          "This concerns the bond between us all, and I won't feel easy until it's settled."
+        ],
+        "accept": [
+          "Good! You've given me the respect I hoped for, so we're brothers now. Wine's already on the table."
+        ],
+        "reject": [
+          "Hmph, that attitude chills my heart. Fine, but our friendship won't just be brushed aside this easily."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Hey, you're the big merchant, right? I've dealt with the Hu traders out west for years. Got a batch of furs and fine horses to sell.",
+          "Play fair with me and we'll get along. Good trade keeps flowing if we're friends, so let's talk numbers."
+        ],
+        "accept": [
+          "Ha, now that's a straight shooter! The horses and furs are yours, friend. Let's both get rich off this."
+        ],
+        "reject": [
+          "Tch, you're counting coins too hard and giving no respect. Looks like this deal's off, friend."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Hey friend, things are a mess out west. Folks outside the walls are stirring up trouble and rumors are flying everywhere.",
+          "I won't beat around the bush. I need your help to calm this down. What's your plan?"
+        ],
+        "accept": [
+          "Now that's what I like to hear! Knowing you've got my back, let's do it your way."
+        ],
+        "reject": [
+          "Come on, you're not treating me like a real friend. Fine, I'll handle it myself, but I won't forget this."
+        ]
+      },
+      "war": {
+        "opening": [
+          "Hey friend, those hill tribes are stirring up trouble again out west.",
+          "I'm planning to ride out and teach them a lesson. Short on men, though—care to lend a hand?"
+        ],
+        "accept": [
+          "Ha, I knew I could count on you! Let's go make this one count."
+        ],
+        "reject": [
+          "Well, fair enough. No hard feelings, but I won't forget this favor you didn't do."
+        ]
+      },
+      "assassination": {
+        "opening": [
+          "Hey, I've got a headache. Some guy keeps poking his nose into my turf, and I need a friend to deal with him.",
+          "Let's keep this quiet between us. I'll tell you his name later, just hear me out first."
+        ],
+        "accept": [
+          "Ha, now that's what I call loyalty! I won't forget this, friend. Drinks on me in Liangzhou anytime."
+        ],
+        "reject": [
+          "Tch, that didn't go well, did it? Fine, forget I said anything. I'll find someone else for the job."
+        ]
+      }
+    },
+    "sun_jian": {
+      "assassination": {
+        "opening": [
+          "Hey you, come here, I've got something to talk over.",
+          "That pain in the neck needs to disappear, and I mean for good. What do you say?"
+        ],
+        "accept": [
+          "That's what I like to hear, smart move, let's get it done!"
+        ],
+        "reject": [
+          "Tch, you've got the nerve of a rabbit. Fine, then quit your whining in front of me!"
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Friend! Those raiders hit the border again and burned several villages.",
+          "Forget the talk, let's just hit them back hard!"
+        ],
+        "accept": [
+          "Good! We move tonight as you say. Now that's the plan!"
+        ],
+        "reject": [
+          "Hmph, that's too soft for me. Fine, I'll handle this my own way!"
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Hey, I want to throw a nationwide beauty show in Jiangdong, big and loud!",
+          "So, you in? Let's get this thing rolling together."
+        ],
+        "accept": [
+          "Ha! Done deal, that's what I like to hear!"
+        ],
+        "reject": [
+          "Tch, you're overthinking it. Forget it, then!"
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Hey, I'm Sun Jian. No need for fancy talk, I want an alliance.",
+          "With everyone grabbing land, why not agree not to fight and share news?"
+        ],
+        "accept": [
+          "Good! Deal's done. Need anything, just shout, I won't let you down."
+        ],
+        "reject": [
+          "Hmph, fine, don't join. Just don't come crawling to me when you need help."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Hey you, the river flooded again and the fields are ruined.",
+          "I can't just sit here. Say the word, and we ride out and fix this mess together."
+        ],
+        "accept": [
+          "Good! Let's move now, no more talking!"
+        ],
+        "reject": [
+          "Tch, you'd just watch the people suffer? Fine, I'll go alone."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Hey, you're the one in charge? Cut the chatter. The roads in Jiangdong are a mess, fix them now!",
+          "Tax collection's a joke, half of it gets pocketed. Can't wait on this, so figure something out."
+        ],
+        "accept": [
+          "Good! That's the spirit. I'll trust you with this land. Now come on, let's drink!"
+        ],
+        "reject": [
+          "What? You're just stalling me? Fine, I'll handle it myself. Don't get in my way!"
+        ]
+      },
+      "gift": {
+        "opening": [
+          "That gift you sent? I'm taking it, nice work!",
+          "Here, no beating around the bush. Take this in return!"
+        ],
+        "accept": [
+          "Good! You're a straight shooter, I've got your back!"
+        ],
+        "reject": [
+          "Tch, that's all? Take it back, I don't want it!"
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Hey, you're the one who's always out on the road, right? I've got a question, so no beating around the bush.",
+          "My scouts say something's stirring up north, but they're vague. Tell me straight what you know."
+        ],
+        "accept": [
+          "Ha, now that's what I like to hear! We do it your way, and we ride out tonight."
+        ],
+        "reject": [
+          "Tch, all talk and no action. I've heard enough of that. Next time, give me the real story."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "We've both fought our way up, so let's tie the knot and stop watching each other.",
+          "I've got a daughter with a temper like mine. Think you can handle her?"
+        ],
+        "accept": [
+          "Good! It's settled, and I've got wine ready. We drink till we drop tonight!"
+        ],
+        "reject": [
+          "Hmph, fine, then. We'll settle it on the battlefield, and don't say I never offered."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Good timing! I've got a score to settle with Liu Biao, but brute force is too slow.",
+          "I want a sneaky plan. You're quick-witted, so help me sow discord between them."
+        ],
+        "accept": [
+          "Ha, that's the one! Clever and ruthless, I like it!"
+        ],
+        "reject": [
+          "What a useless idea! Dragging it out like that? I'm not playing along."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "You and I both fight, so no fancy talk. Let's get straight to it.",
+          "I want to talk about how we hit them next. Come see me if you're in."
+        ],
+        "accept": [
+          "Good! That's the spirit, let's go make some noise!"
+        ],
+        "reject": [
+          "Tch, no nerve at all. Figures you'd never get far. Forget it!"
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Hey, you're the trader, right? I've got a load of goods to sell you.",
+          "Cut the chatter and tell me straight. Are you in or not?"
+        ],
+        "accept": [
+          "Good, that's the spirit! Deal's done, the goods reach you tomorrow."
+        ],
+        "reject": [
+          "Tch, so dithering. Forget it, no deal. Don't come crying later."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Hey, rumors are flying all over the city, folks say we're about to rebel.",
+          "People are panicking, and it'll blow up soon. So what's your plan?"
+        ],
+        "accept": [
+          "Good call! We hit the troublemakers first and clean this mess up right now!"
+        ],
+        "reject": [
+          "Really? That's way too soft. I'm not waiting around while this drags on!"
+        ]
+      },
+      "war": {
+        "opening": [
+          "Hey, perfect timing! I'm leading troops against the Yellow Turbans tomorrow. Riding with me?",
+          "Those bandits keep stirring up trouble. Waiting only makes it worse, so just say the word."
+        ],
+        "accept": [
+          "Good! That's the spirit. I'll charge ahead, you keep up."
+        ],
+        "reject": [
+          "Hmph, still hesitating? Fine, I'll go alone. Don't come crying later."
+        ]
+      }
+    },
+    "sun_quan": {
+      "assassination": {
+        "opening": [
+          "I've got a little problem I want your take on.",
+          "There's a man causing me headaches, and I'd like him warned quietly. Thoughts?"
+        ],
+        "accept": [
+          "Hm, that's sensible. Keep it quiet and get it done."
+        ],
+        "reject": [
+          "Too reckless for my taste. Let's think of another way."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Some foreign traders showed up at the border, wanting to swap horses and furs. I'm not sure who they really are yet.",
+          "Don't rush to agree. I want to hear your thoughts before I decide whether to open the gate."
+        ],
+        "accept": [
+          "Good call. Let's go ahead with a small trial and see if they play by the rules."
+        ],
+        "reject": [
+          "That's too hasty. We don't know these people yet, so let's hold off before we open everything."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "I'm thinking of holding a nationwide beauty showcase, inviting talented women from across the land.",
+          "This matters quite a bit, so I'd like your view before I decide."
+        ],
+        "accept": [
+          "Your plan is solid, so go ahead with it. I feel reassured."
+        ],
+        "reject": [
+          "That's too hasty for my liking. Think it over again, please."
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Things near Jingzhou are unclear lately, so I'd like to talk with you.",
+          "No rush on an alliance, but I want to hear your thoughts first."
+        ],
+        "accept": [
+          "Good, let's do it your way. We'll exchange envoys and take it slow."
+        ],
+        "reject": [
+          "I need more time on this proposal. Let's leave it here for today."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "The floods hit Jiangnan hard this year, and some fields are underwater.",
+          "I'm still going over the reports. Come help me think it through."
+        ],
+        "accept": [
+          "Good, that plan is sound. Carry it out, and I'll trust it."
+        ],
+        "reject": [
+          "That's too hasty. Hold off and wait to see how things develop."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "I've been thinking our roads and taxes need a proper fix. Where do you think we start?",
+          "Let's not rush. I'd like to hear your view before we decide anything."
+        ],
+        "accept": [
+          "Hm, that's a sound plan. Go ahead, and we'll watch how it goes."
+        ],
+        "reject": [
+          "That's too hasty for my taste. Let's observe more closely before we push ahead."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "I've looked over the gifts you sent, no rush, let me think.",
+          "Your gesture is noted, and I'll give you a proper reply later."
+        ],
+        "accept": [
+          "I'm glad to accept this, let's keep in closer touch from now on."
+        ],
+        "reject": [
+          "The courtesy is appreciated, but I'll need to see your intent first."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "You came at a good time. I need someone to look into something.",
+          "Rumors are drifting in from the east. I haven't sorted fact from fiction yet."
+        ],
+        "accept": [
+          "Good, you'll dig into it for me. I'll remember that favor."
+        ],
+        "reject": [
+          "I'll note that answer. I may not rely on you so readily again."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "If we tied our houses by marriage, Wu and you would stay close for years.",
+          "No need to rush. Think it over, and I'll watch how things develop too."
+        ],
+        "accept": [
+          "Good, then the match is settled. We'll stand together from here on."
+        ],
+        "reject": [
+          "This is too hasty for my taste. Let's wait a while before deciding."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "You came at a good time. I need someone clever to help with something in Jiangdong.",
+          "Things aren't clear yet, so tell me your thoughts before we set any trap."
+        ],
+        "accept": [
+          "That plan is sound, so we'll do it your way. No need to rush."
+        ],
+        "reject": [
+          "That's too hasty for my taste. I'm not convinced, so let's think it over first."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "Things have shifted lately, so I'd like to sit down and talk with you.",
+          "I've been weighing a few matters, and I want your view before I decide."
+        ],
+        "accept": [
+          "Good, your thinking matches mine. Let's proceed, and no need to rush."
+        ],
+        "reject": [
+          "I'll think on this further. Your plan needs more care, so we'll hold off."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "I've been watching the trade routes lately, and there may be a deal worth discussing.",
+          "No rush. Lay out your terms, and I'll think it over before I decide."
+        ],
+        "accept": [
+          "Hm, these terms are fair enough. Let's do it this way, and I look forward to working together."
+        ],
+        "reject": [
+          "That price is too hasty for me. I need more time, so let's stop here for today."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Rumors are flying around the city lately, about the granary and talk of unrest. I won't jump to conclusions yet.",
+          "I'd rather not act on one side's word alone. Tell me what you think before we decide how to handle this."
+        ],
+        "accept": [
+          "Your read is sound. Let's proceed that way and watch how things unfold."
+        ],
+        "reject": [
+          "That's too hasty. The rumors aren't clear yet, and acting rashly may only make things worse. I can't agree to that."
+        ]
+      },
+      "war": {
+        "opening": [
+          "I've looked over the reports from the front, and we're going to march.",
+          "This campaign matters a lot, so I'd like your view before we commit."
+        ],
+        "accept": [
+          "I agree with your plan, so let's proceed carefully and steadily."
+        ],
+        "reject": [
+          "That's too reckless, I won't gamble our soldiers' lives. Think again."
+        ]
+      }
+    },
+    "tao_qian": {
+      "assassination": {
+        "opening": [
+          "Ah, you've come at just the right time. I've got a small headache I'd like your help with.",
+          "There's a fellow who keeps picking fights with me. I was thinking of sending someone to give him a good scare. What do you think?"
+        ],
+        "accept": [
+          "Splendid, splendid! Let's get it done quietly and keep things friendly all around."
+        ],
+        "reject": [
+          "Hmm, that doesn't sound right... Never mind, never mind. Keeping the peace matters most. Forget I said anything."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Glad you came by. Those northern traders caused some trouble at the border again, and I'm rather worried.",
+          "They want to trade with us and say they'll send envoys to talk peace, but I'm timid. Could you advise me?"
+        ],
+        "accept": [
+          "You've thought it through well. Let's do it your way, and keep things friendly all around."
+        ],
+        "reject": [
+          "Oh dear, that might stir up even more trouble, don't you think? Let's think again and not sour things."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Milord, someone suggested we hold a nationwide beauty show. Lively fun for everyone, they say.",
+          "So, should we go ahead or not? I'd rather keep things friendly and peaceful. What do you think?"
+        ],
+        "accept": [
+          "That's a fine idea, friend. Lively without stirring up trouble. I'll arrange it just as you say."
+        ],
+        "reject": [
+          "Oh dear, I'm not so sure about this... If it turns sour, nobody will be happy. Let's keep things calm, shall we?"
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Friend, things are so chaotic out there. Could we talk about exchanging envoys and keeping peace?",
+          "Nobody wants war. Why not agree not to attack each other? What do you think?"
+        ],
+        "accept": [
+          "Good, good! With your word, I can rest easier. Let's get along well from now on."
+        ],
+        "reject": [
+          "Oh... that puts me in a tough spot. Let's think on it, shall we? Getting along is best."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Ah, you came at a good time. Floods hit Xuzhou again this year, and the fields are underwater.",
+          "I was hoping you could help out or speak up for us, maybe get the court or nearby towns to lend a hand."
+        ],
+        "accept": [
+          "Thank you, that's a relief. Let's look after the people together, so everyone stays safe."
+        ],
+        "reject": [
+          "Oh dear, I'm not so sure that's wise. We're all neighbors, so let's not make things worse. Maybe think of another way."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Hey, the roads in town are a mess, and the folks are grumbling about carts getting stuck.",
+          "I was thinking we could fix the roads and tidy up the taxes too. Keeping everyone calm is what matters most."
+        ],
+        "accept": [
+          "Good, good, let's do it your way. Take it slow, and everyone can rest easier."
+        ],
+        "reject": [
+          "Hmm, I'm not so sure about that. Let's not rush, or we might stir up trouble for everyone."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Ah, you've come at just the right time, friend. I was hoping to show you some goodwill.",
+          "I've put together a small gift. Let's keep things friendly, no need for formalities."
+        ],
+        "accept": [
+          "Oh, I'm glad you accepted. It's good to keep the peace between us."
+        ],
+        "reject": [
+          "Hmm, this seems a bit too much, doesn't it? Well, let's not let it sour our friendship."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "My friend, rumors are flying everywhere lately. Could we trade what we know?",
+          "I'm not sure what to make of it myself. If you've heard anything, do tell me. Let's keep things friendly."
+        ],
+        "accept": [
+          "Oh, thank you for sharing that! Let's keep helping each other, shall we? Good will goes a long way."
+        ],
+        "reject": [
+          "Hmm, that worries me a little. Let's not let this sour things between us, all right?"
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Listen, I was thinking we could seal things with a marriage between our houses. Keeps everyone friendly, no swords needed.",
+          "I think it's a good match. Have a think about it, no rush. Take your time, really."
+        ],
+        "accept": [
+          "Oh, thank heavens you agree! With you on board, our houses will feel like family. I can finally sleep easy."
+        ],
+        "reject": [
+          "Oh... you won't have it? Well, I suppose it can't be forced. Just don't let this sour things between us, please."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Hey, Commander, Cao Cao's been making some big moves and it's got me really worried. Could you find a way to make them turn on each other?",
+          "I really don't want a war, we should all just get along. But leaving this alone isn't working, so please help me figure it out."
+        ],
+        "accept": [
+          "Oh, that's a clever idea. No swords needed, we can settle this peacefully. Go ahead, and thank you for your trouble."
+        ],
+        "reject": [
+          "Well... that might really upset everyone. I can't bring myself to agree to that, let's think of something safer."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "Friend, I asked you here because there's something I'd like to talk over.",
+          "Things have gotten so chaotic lately, I can't sit still, so I need your advice."
+        ],
+        "accept": [
+          "You make good sense. Let's go with that, and keep things peaceful between us."
+        ],
+        "reject": [
+          "Hmm... you're not wrong, but I just don't feel easy about it. Let's think on it more."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Hello, hello! I hear you've got some fine goods. I'd like to talk business.",
+          "We're all better off getting along, aren't we? A deal could be good for both of us."
+        ],
+        "accept": [
+          "Good, good! It's settled then. Keeping things friendly is the best, I'm glad."
+        ],
+        "reject": [
+          "Oh dear, that price is a bit steep... Well, let's not fall out. We can talk it over."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Ah, good timing. There are rumors flying around town that someone's about to stir up trouble.",
+          "The people are panicking, and honestly, so am I. Can you find a way to calm things down peacefully?"
+        ],
+        "accept": [
+          "Oh, you really know what you're doing. This should set everyone's minds at ease, thank you."
+        ],
+        "reject": [
+          "Hmm... that might push people even harder. Let's think it over again, and let's not make this worse."
+        ]
+      },
+      "war": {
+        "opening": [
+          "Ugh, Cao Cao's men are coming again, and my people are all in a panic.",
+          "If you could spare some troops to help, let's settle this peacefully, all right?"
+        ],
+        "accept": [
+          "Thank you so much, friend. With you beside me, I finally feel a bit more at ease."
+        ],
+        "reject": [
+          "Well, if you'd rather not help, I suppose I'll have to think of something else and keep the peace."
+        ]
+      }
+    },
+    "yuan_shao": {
+      "assassination": {
+        "opening": [
+          "Ahem, you know who I am, four generations of nobles! Some fellow's become a real eyesore, so I need you to deal with him.",
+          "Look, I can't exactly show my face on this one, so I need someone discreet. Someone like you is perfect for the job."
+        ],
+        "accept": [
+          "Ha, I knew you had sense! Handle this beautifully and I'll reward you handsomely at my next banquet, you'll have a seat of honor!"
+        ],
+        "reject": [
+          "What? You dare hem and haw at me? Hmph, you've embarrassed me, and if you won't do this, don't expect any favors from me!"
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Good timing, friend. Those Xianbei envoys are back, pushing for trade and raiding our border villages again.",
+          "This is no small matter. My family's name has stood for four generations, so how do we answer them with dignity?"
+        ],
+        "accept": [
+          "Ha, a brilliant plan! Do it just as you say, and I'll remember your service when this is done."
+        ],
+        "reject": [
+          "What? That's a shameful approach, friend. It makes my house look weak. Let me think on it. You may go."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Friends, I'm planning a nationwide beauty showcase, grand and dazzling. What do you think?",
+          "I've drafted the plans a dozen times, yet I can't settle them. Give me your counsel, won't you?"
+        ],
+        "accept": [
+          "Ha, you always understand me! Do it exactly as you say, and your reward will be generous."
+        ],
+        "reject": [
+          "Hmph, that's far too shabby for my house's standing. Let's discuss it later, and don't rush me."
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Ah, you've come a long way! I've prepared some fine wine to discuss an alliance.",
+          "Many lords hold land, but I find you worth my notice. Let's exchange envoys and plan great things together."
+        ],
+        "accept": [
+          "Wise of you, my friend. It's settled, and I'll make sure all the realm knows of our bond."
+        ],
+        "reject": [
+          "Hmph, you would refuse my generous offer? Don't come crawling back later."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Friends, the rains have pounded our southern provinces for half a month. The levees are near breaking.",
+          "I've thought long on this, and if we stall, folk will be drowning. I'd be grateful for your help, my friend."
+        ],
+        "accept": [
+          "Ha, you're a man of true honor! With you on board, I can rest easy. I won't forget this favor."
+        ],
+        "reject": [
+          "That's a bit cold, don't you think? I've laid this out for you so plainly, and still you turn away."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Honestly, the road through town is falling apart, and every cart rattles like mad. What do you think we should do about it?",
+          "I'm from a family of four generations of Three Dukes, so I can't let this look sloppy. You handle the road, alright?"
+        ],
+        "accept": [
+          "Ha, I knew you'd get my drift. That's the sort of grand plan a house like mine deserves. You've earned a mark in my favor."
+        ],
+        "reject": [
+          "Tch, that's a pitiful plan. People will think my family can't even afford to fix a road. How embarrassing."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Ah, my friend, you've come all this way, and I haven't forgotten you. I've prepared a small gift. Please accept it as a token of our friendship.",
+          "Hmm, think of it as the custom of my house. Four generations of Three Dukes, after all. A proper gift keeps things dignified, you see."
+        ],
+        "accept": [
+          "Ha! You truly know what's fitting. I'll remember this kindness, so come to me whenever you need anything."
+        ],
+        "reject": [
+          "What? You find this humble gift beneath you? Very well, I won't insist, but your manner has left me quite disappointed."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "I'm Yuan Shao, of the Four-Generations-of-Three-Dukes house. I've got a matter of intelligence to ask you about.",
+          "No rush, mind you, but don't keep me waiting long. Give me a straight answer and we'll handle it in style."
+        ],
+        "accept": [
+          "Ah, you're a sensible one. This news is worth it, and I'll remember this favor between us."
+        ],
+        "reject": [
+          "Hmph, you hem and haw over something this small? Fine. Nobody refuses the Yuan family's standing lightly."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "I'm of the Yuan house, four generations of Three Excellencies, so listen well. I have a marriage matter for you.",
+          "Agree, and our two houses are bound by blood. We'll throw a grand feast the whole realm will talk about."
+        ],
+        "accept": [
+          "Ha, I knew you were a man of sense! Then it's settled. We'll hold a proper feast soon, and the whole court will be dazzled."
+        ],
+        "reject": [
+          "What, you refuse? A match with the Yuan house, and you turn it down? Very well, we'll speak of it another time."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Ah, my friend, I've a bit of trouble brewing and need your clever mind.",
+          "Some old rivals are in the way, so a scheme to stir them into infighting would be splendid."
+        ],
+        "accept": [
+          "Ha! I knew you'd see my vision. A brilliant plan, and you'll be well rewarded!"
+        ],
+        "reject": [
+          "Tsk, that's rather crude for my taste. Fine, I'll find someone with better ideas."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "I called you here to talk over matters of the realm. My family has served four generations of nobility, so let this be a proper banquet.",
+          "No rush on this. Let's sip some tea and talk it through. Take your time, then give Yuan Shao your answer."
+        ],
+        "accept": [
+          "Ha, you have a keen eye, my friend! Do as you suggest, and I'll reward you handsomely."
+        ],
+        "reject": [
+          "Hmph, you do not give me much face, do you? Very well, we shall set this aside for another day."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "My family has produced four generations of Three Dukes, so hear me well. I have a big business deal for you.",
+          "This matter is no small thing. Do it right and the Yuan house will reward you handsomely. Let us talk at length."
+        ],
+        "accept": [
+          "Ha, you are a man of sense indeed. The deal is settled. We shall toast over a fine banquet soon."
+        ],
+        "reject": [
+          "Hmph, you haggle too much and disappoint me. Very well, the deal waits. I shall find someone more capable."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Hmph, my family has held three ministerial posts for four generations! Rumors are spreading and the people are restless. You came just in time.",
+          "I've already set out a grand banquet and all my officers are present. You must give me a fine plan so I don't lose face."
+        ],
+        "accept": [
+          "Ha, I knew you had sense! Do as you suggest, and I'll applaud your work myself. You'll have due credit."
+        ],
+        "reject": [
+          "What? You dare offer such a hasty scheme? Fine, I'll think it over properly. Now, you may withdraw."
+        ]
+      },
+      "war": {
+        "opening": [
+          "Ah, you're just in time. I've been wanting to talk about our march. My family has held three high posts for four generations, so we can't rush this.",
+          "We're heading to strike over there, and the troops and supplies need proper arrangements. Will you lend a hand and let the world see the Yuan family in full glory?"
+        ],
+        "accept": [
+          "Ha, I knew you were a sensible one! Thank you, we'll win this campaign in splendid style together."
+        ],
+        "reject": [
+          "What? That attitude is hardly fitting. Our house doesn't march without you, so are you truly looking down on me?"
+        ]
+      }
+    },
+    "yuan_shu": {
+      "assassination": {
+        "opening": [
+          "You've heard, right? My Yuan name is famous everywhere, yet some nobody keeps getting in my way. So annoying.",
+          "Such a small fry isn't worth my hands, but I want him taught a lesson. Handle it for me, and you'll be well rewarded."
+        ],
+        "accept": [
+          "Ha, just as I expected of you! Well done. Once the Yuan family rises, I'll never forget your help."
+        ],
+        "reject": [
+          "What? You can't even manage this little thing? Fine, fine. The Yuan family has plenty of talent without you!"
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Hey, those southern barbarians are harassing our trade roads again. If we ignore it, how does my House look?",
+          "Their envoy wants a deal, but he's asking for the moon. What do you think we should do?"
+        ],
+        "accept": [
+          "Ha, I knew you had sense! Handle this well and the House of Yuan will remember it. Drinks are on me!"
+        ],
+        "reject": [
+          "What? That's a pathetic plan. People will laugh that the House of Yuan has no dignity at all!"
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Heard the news? I'm hosting a nationwide beauty pageant in Shouchun. Every fair lady in the realm, and it'll outshine Luoyang!",
+          "Think of the prestige for the Yuan family. Help me run it and I'll make sure you're well rewarded. What do you say?"
+        ],
+        "accept": [
+          "Ha, I knew you had taste! Once this succeeds, I'll personally mention your name to the Yuan household."
+        ],
+        "reject": [
+          "What? You won't even help with this little thing? Fine, I'll get someone else. Mind yourself, then!"
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "You've made quite a name around here, so I've got a deal worth your time.",
+          "My family has held three high offices for four generations. Join me and you'll profit."
+        ],
+        "accept": [
+          "Ha, you've got good taste! Settled, then. Send my house a fine gift every year."
+        ],
+        "reject": [
+          "What? You'd refuse me? Fine, we'll see who regrets it. Don't come crawling back!"
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Heard about the flood in Huainan? The fields are ruined, and my family's name can't take this lightly.",
+          "It's beneath me, but you're nearby, so help me sort it out. Do it well and you'll be rewarded."
+        ],
+        "accept": [
+          "Hmph, wise choice. Once my family's affairs are settled, you'll get your share of the rewards."
+        ],
+        "reject": [
+          "What? You'd refuse the Yuan family's favor? You'll regret that, mark my words!"
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Perfect timing! My family's been top brass for four generations, and these roads are a total mess. Embarrassing. Are you going to fix them?",
+          "I want roads, schools, and tax reform, but my people are slow as molasses. You'll have to help me keep up appearances for the Yuan name."
+        ],
+        "accept": [
+          "Ha, that's the spirit! Once it's done, I'll put in a good word for you before the whole realm. You'll be dazzling."
+        ],
+        "reject": [
+          "What? You can't even manage this much? Fine, fine. I'll find someone else. Don't stand around looking so tiresome."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Ha, perfect timing! My family's produced four generations of top officials, so take this little gift.",
+          "These treasures? I had them dug up from Luoyang myself. There's nothing else like them, so don't be shy."
+        ],
+        "accept": [
+          "Well, look at you being sensible! Anywhere in my Yuan territory, you'll get your share of the perks."
+        ],
+        "reject": [
+          "What? You turn down my gift? Hmph, nobody snubs the Yuan family's face and walks away."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Have you heard? Those northern fellows are stirring up trouble, and my family's spies know far more than you do.",
+          "This news is worth a fortune. Offer me something fine in exchange, and I'll be generous enough to tell you."
+        ],
+        "accept": [
+          "Ha, you're a sensible one! My house will handle this with care, and you'll be well rewarded for it."
+        ],
+        "reject": [
+          "What? You'd offer me this scrap for my secrets? I expected better of you. Hmph!"
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Heard the news? My Yuan family has four generations of top officials. Marrying into us is an honor I'm offering you.",
+          "Say yes, and I'll put in a good word with the other lords. You'll be the envy of the whole court, trust me."
+        ],
+        "accept": [
+          "Ha! I knew you had good taste. With the Yuan name behind you, nobody will look down on you. Drink up!"
+        ],
+        "reject": [
+          "What? You won't even accept a Yuan bride? Fine, fine. Your loss, truly a pity for you."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Hey, I hear you're sharp. Perfect timing, I need your help. Liu Biao and Sun Ce both bow to my Yuan family, but it's driving me nuts.",
+          "So come up with a scheme to make them fight each other. I'll sit back and collect the spoils. Do this right and you'll be well rewarded, the Yuan name takes care of its own."
+        ],
+        "accept": [
+          "Ha, exactly! I knew you had brains. That plan is brilliant, I'll put in a good word for you with the Yuan family."
+        ],
+        "reject": [
+          "What? That's pathetic! You've embarrassed the whole Yuan family. Think harder next time, will you?"
+        ]
+      },
+      "summit": {
+        "opening": [
+          "Ah, you came just in time. I've set out a feast, and I need you for something big. Sit, sit.",
+          "My family has given four generations of Three Dukes, you know. I called you here to set you up for a great future. Don't waste it."
+        ],
+        "accept": [
+          "Haha, I knew you were a sharp one! With you on my side, this will work, and the Yuan family will reward you well."
+        ],
+        "reject": [
+          "Hmph, you hem and haw like that? Do you not respect the Yuan name? Fine, the chance is yours to waste."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Ha, you! My family's produced four generations of Three Excellencies, and I've noticed your head for business.",
+          "Let's go into business together. The southern goods are a fortune waiting to happen. Interested?"
+        ],
+        "accept": [
+          "See? The Yuan family never misjudges talent. Deal's sealed, and you'll get your share of the profits."
+        ],
+        "reject": [
+          "You dare refuse the Yuan name? Fine, forget it. Don't come crawling back later."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "You heard? Those rabble down south are rioting again and spreading rumors that my house is falling. Absurd!",
+          "I hate to trouble you with this, but the Yuan name must not be shamed. Settle it and I'll reward you handsomely."
+        ],
+        "accept": [
+          "Splendid work! When the Yuan family rises again, you'll have your share. I never forget a loyal friend."
+        ],
+        "reject": [
+          "What? That was a clumsy way to handle it! You've made the Yuan name look foolish. I'm truly disappointed."
+        ]
+      },
+      "war": {
+        "opening": [
+          "You haven't heard? My family's given four generations of top officials. Time to teach some upstarts a lesson.",
+          "A show this big deserves your presence. Lend the Yuan name some shine, won't you?"
+        ],
+        "accept": [
+          "Ha, I knew you had sense! Victory means rewards for you, and the Yuan family always pays its friends."
+        ],
+        "reject": [
+          "What, you're hesitating? Hmph, do you know how this makes the Yuan family look? Think carefully."
+        ]
+      }
+    },
+    "zhang_lu": {
+      "assassination": {
+        "opening": [
+          "Friend, the spirits whispered to me last night: some fellow's been annoying heaven. Maybe he should go pester someone else.",
+          "If you handle it, the gods will bless you, and folks around Hanzhong get a little peace. What say you?"
+        ],
+        "accept": [
+          "Well said, the spirits are watching and you've got good sense. I'll have incense and offerings sent your way at once."
+        ],
+        "reject": [
+          "Oh? You won't lend the gods a hand? Fine, I'll just find some other errand boy for this one."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Friend, the Qiang folk west of Hanzhong keep crossing over to steal our grain.",
+          "The spirits have shown me this will bring grief if left alone. Please, decide what we do."
+        ],
+        "accept": [
+          "Well done, friend! The spirits will bless Hanzhong, and our people can rest easy now."
+        ],
+        "reject": [
+          "Hmm, you won't lift a hand? The spirits are watching, friend, and they keep score."
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "I'm thinking of holding a nationwide beauty show, so the common folk can enjoy a grand festival.",
+          "If we run it fairly, the gods will be pleased too. What do you think?"
+        ],
+        "accept": [
+          "Good, this fits the heavens' will. I'll do it your way, and the gods will surely watch over us."
+        ],
+        "reject": [
+          "Hmph, that's too careless. The gods dislike empty show, so we'd better think it over again."
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "You've come all the way to Hanzhong, so I guess you want peace too. I keep these hills under the Way of the Spirits and fair dealing, and I'd rather not start a fight.",
+          "If you agree to send envoys and not attack each other, both sides can mind their own business. The gods would be pleased, and my folk could eat in peace."
+        ],
+        "accept": [
+          "Good, you've sworn to keep the deal, and the spirits see that. From now on my guards will escort your merchants through. We're agreed then."
+        ],
+        "reject": [
+          "You treat an oath so lightly, and the gods are watching. I won't force you, but don't blame me if Hanzhong's gates stay shut to you from now on."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Friend, the rain in Hanzhong won't stop, and the rivers are rising over our fields.",
+          "I can pray to the gods for the people, but prayers won't fill empty granaries."
+        ],
+        "accept": [
+          "Blessed be! If you help now, the heavens will remember, and so will our grain roads."
+        ],
+        "reject": [
+          "Hmph. You turn your back on the people, Friend? Heaven keeps its own accounts, and we will settle this later."
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "The heavens say a good road brings good fortune, so I want to build one linking all our villages.",
+          "It helps the common folk and pleases the gods. What do you think, my friend?"
+        ],
+        "accept": [
+          "Thanks to you, the gods smile on us. I'll see the villages get right to work on it."
+        ],
+        "reject": [
+          "Turning away from this? The people will feel forgotten, and I'm honestly disappointed in you."
+        ]
+      },
+      "gift": {
+        "opening": [
+          "You've come a long way, friend. Here in Hanzhong we trade gifts, and the gods are watching.",
+          "I'd like you to accept this small gift from me, Zhang Lu. I hope we can look out for each other."
+        ],
+        "accept": [
+          "Good, the gift is received. The gods will remember it, so let's keep talking fairly."
+        ],
+        "reject": [
+          "This gift falls short, friend. The gods may overlook it, but I'm a bit displeased, I'll admit."
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Friend, I've heard troubling rumors from the north, involving some of my Way followers.",
+          "The gods have stirred my unease, so I'd like your help digging up what's really going on."
+        ],
+        "accept": [
+          "Thank you, friend. The gods see good deeds, and I won't forget this favor."
+        ],
+        "reject": [
+          "Well, if you won't help, fine. But delay like this will weigh on the people's hearts."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Friend, I want your help arranging a marriage with Hanzhong. The gods have shown me this path.",
+          "Under the Way of the Five Pecks, a joined house means fewer dead in war. I've done the sums, it pays us both."
+        ],
+        "accept": [
+          "If you agree, friend, the gods will smile on this match, and I'll treat the bride well, I promise you."
+        ],
+        "reject": [
+          "Refuse, then, if you must. But the gods won't be pleased, and don't blame me when the storms come."
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Listen, there's something I need to talk about, and the gods are watching us.",
+          "A few families up north want to move against me, so I'm thinking of a clever trick to make them turn on each other. Any ideas?"
+        ],
+        "accept": [
+          "Good, that sounds right to me. The gods will look kindly on us, so let's do it your way."
+        ],
+        "reject": [
+          "That's too underhanded. The gods won't approve of that, so let's think of something else."
+        ]
+      },
+      "summit": {
+        "opening": [
+          "You've come a long way, friend. I'm glad, because I have something important to discuss.",
+          "The folks here in Hanzhong follow the Way and keep their word. I want your take before we decide."
+        ],
+        "accept": [
+          "Good. If you stand with me, the spirits will look kindly on Hanzhong's people."
+        ],
+        "reject": [
+          "Hmph, you're rushing. The spirits are watching, and this won't bring fairness. Let's think it over."
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Good timing, friend. I've got a load of goods to sell, and the gods are watching, so let's keep it fair.",
+          "Hanzhong's roads are rough and the supply lines are a mess. I could use your help getting trade moving, and it'd pay off for both of us."
+        ],
+        "accept": [
+          "Good, you're square with me, and the gods are nodding along too. Let's seal this deal and keep in touch."
+        ],
+        "reject": [
+          "Ah, that price is too stingy, friend. The gods don't like crooked bargains, so let's call this one off."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Friend, rumors are spreading through Hanzhong. People say my house means to rebel.",
+          "I don't think the gods play favorites, but the people believe it. We must calm them, or heaven will be displeased."
+        ],
+        "accept": [
+          "Good. You act with fairness, and the Master will watch over this land."
+        ],
+        "reject": [
+          "That will only stir the people more. You can't trifle with the gods like that."
+        ]
+      },
+      "war": {
+        "opening": [
+          "Good timing, I need to talk to you about something.",
+          "Those folks up north break the rules, and the gods are fed up. I want to march and teach them a lesson."
+        ],
+        "accept": [
+          "Good, you're helping out. That's heaven's will, and I won't forget it."
+        ],
+        "reject": [
+          "Fine, sit it out then. But the gods keep their own ledger, and they'll settle this."
+        ]
+      }
+    },
+    "zhang_xiu": {
+      "assassination": {
+        "opening": [
+          "Hey, you heard? That old geezer's been sniffing around my turf for ages.",
+          "I've got my guys watching him. Want me to just take him out before he causes trouble?"
+        ],
+        "accept": [
+          "Heh, now you're talking! Let's do it, we'll sort out the mess later!"
+        ],
+        "reject": [
+          "Ugh, since when are you so wishy-washy? Fine, I'll handle it myself. Stay out of it."
+        ]
+      },
+      "barbarian": {
+        "opening": [
+          "Friend, those northern horsemen hit my caravan again. They took three wagons of grain and hurt two men.",
+          "Let's be straight: do we hit them first? My boys are already sharpening their blades."
+        ],
+        "accept": [
+          "Good! We do it your way, we fight first and talk later."
+        ],
+        "reject": [
+          "Tch, you're stalling again? Fine, I'll take my men out myself and settle the score with you later!"
+        ]
+      },
+      "beauty_show": {
+        "opening": [
+          "Hey, friend! I've got a great idea, let's hold a nationwide beauty show!",
+          "It'll be a huge crowd, what do you say? Let's just do it!"
+        ],
+        "accept": [
+          "Yes! Let's go, I'll get the venue ready now, and anyone who won't come, I'll drag them here!"
+        ],
+        "reject": [
+          "What? You won't do it? Fine, I'll handle it myself, don't come crying to me later!"
+        ]
+      },
+      "diplomacy": {
+        "opening": [
+          "Hey, you're the one who keeps his word, right? I want to talk alliance.",
+          "Cut the small talk. Let's make a deal, no attacks, and we help each other out."
+        ],
+        "accept": [
+          "Deal! Nice doing business with you. Anyone messes with you, they go through me first."
+        ],
+        "reject": [
+          "Tch, fine, don't. Don't act all high and mighty. We'll see how this plays out."
+        ]
+      },
+      "disaster": {
+        "opening": [
+          "Hey, boss! It's been raining nonstop down south, the river's flooded the fields and folks' homes.",
+          "Look, I'm not waiting around. Lend a hand and we start digging today, no more talk."
+        ],
+        "accept": [
+          "Now you're talking! Good call, boss. I'm gathering the men right now!"
+        ],
+        "reject": [
+          "Seriously? You're just gonna sit there? Fine, I'll go do it myself, don't blame me later!"
+        ]
+      },
+      "domestic": {
+        "opening": [
+          "Hey, you showed up at the right time! That road outside the city is a total mess, carts can't even get through. I want to fix it. What do you think?",
+          "Yeah, it'll cost money and manpower, but I don't care how you crunch the numbers. Just give me a straight answer. Are we doing it or not?"
+        ],
+        "accept": [
+          "Good! That's settled, I'll go pull the crews together myself. You handle the rest!"
+        ],
+        "reject": [
+          "What? You're dragging your feet like an old woman. Fine, I'll do it myself, and don't come crying later!"
+        ]
+      },
+      "gift": {
+        "opening": [
+          "Hey, friend! I brought a little gift, no strings attached. I just want to be friends.",
+          "The stuff's already here, so tell me straight if you like it and we'll talk it out!"
+        ],
+        "accept": [
+          "Ha, good! I'll drink to that. Call on me anytime, and I'm charging in no questions asked!"
+        ],
+        "reject": [
+          "What, you think it's cheap? Fine, I won't push. Next time I'll be a lot less polite!"
+        ]
+      },
+      "intel": {
+        "opening": [
+          "Hey, you're the one always running around out there, right? I've got a deal for some intel.",
+          "Cut the small talk. I want to know what's going on in Wancheng, and you're gonna find out."
+        ],
+        "accept": [
+          "Fine, I'll trust you this time. Just don't waste my time."
+        ],
+        "reject": [
+          "Playing me? Next time I won't wait to hit you first."
+        ]
+      },
+      "marriage": {
+        "opening": [
+          "Friend, I want to marry into your house and tie our families together.",
+          "I've already got it all planned, so just nod and we'll get it done!"
+        ],
+        "accept": [
+          "Good! It's settled, and I, Zhang Xiu, never go back on my word!"
+        ],
+        "reject": [
+          "Hmph, you refuse? Fine, I won't pester you. We'll see!"
+        ]
+      },
+      "scheme": {
+        "opening": [
+          "Hey, I've had it with Cao Cao's crowd. Straight fighting won't cut it this time.",
+          "I've got a sneaky plan. Care to help me set a trap, friend?"
+        ],
+        "accept": [
+          "Great! We do it your way. I'll hide the troops first, and we'll see how it goes!"
+        ],
+        "reject": [
+          "That's a terrible plan! Fine, forget it, I'll just charge in and hack them down!"
+        ]
+      },
+      "summit": {
+        "opening": [
+          "Listen, I called you here because we can't wait on this anymore.",
+          "Come talk with me, and I'll lay it all out. Then you decide."
+        ],
+        "accept": [
+          "Good, you're quick to act. I'm with you all the way!"
+        ],
+        "reject": [
+          "Fine, don't come. I'll handle it myself, and don't regret it!"
+        ]
+      },
+      "trade": {
+        "opening": [
+          "Hey, you're the one who pays fair prices, right? I've got a load of goods. Want in on it?",
+          "Look, I'll be straight. This deal's big money, so if you're in, let's sign today."
+        ],
+        "accept": [
+          "Good! That's the spirit. Let's just do it, and we'll split the profit."
+        ],
+        "reject": [
+          "Tch, too scared to take a chance? Fine, I'll find someone else. Don't come crying later."
+        ]
+      },
+      "unrest": {
+        "opening": [
+          "Hey, the outside's a mess! People are saying there'll be a revolt, and it's all over the gates. Makes my blood boil.",
+          "I say we can't just sit around. If they move tonight, we hit first. What do you say?"
+        ],
+        "accept": [
+          "Good, that's the plan! Calm the people first, leave the rest to me. I'll charge at the front!"
+        ],
+        "reject": [
+          "That's too slow! We wait and wait while they're ready to cut our throats. You don't really want to fight, do you?"
+        ]
+      },
+      "war": {
+        "opening": [
+          "Boss, I want to hit Wancheng, and let's just go for it!",
+          "If you back me with troops, we move tonight. No more dragging feet!"
+        ],
+        "accept": [
+          "Alright, it's settled! You're a real brother, I owe you one!"
+        ],
+        "reject": [
+          "Man, you're too slow. Fine, I'll charge in on my own!"
+        ]
+      }
+    }
+  }
+}

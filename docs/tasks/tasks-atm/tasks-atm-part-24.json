@@ -1,0 +1,172 @@
+[
+  {
+    "doc_id": "doc_task_0344",
+    "id": "ATM-2-0037",
+    "title": "Workbench Alias Drift Guard and Projection Alignment",
+    "owner": "vs-code-gpt-5.4-mini",
+    "priority": "P1",
+    "status": "done",
+    "type": "guardrail",
+    "phase": "ATM-2",
+    "created": "2026-05-07",
+    "created_by_agent": "vs-code-gpt-5.4-mini",
+    "started_at": "2026-05-07T14:09:16.5225687+08:00",
+    "started_by_agent": "vs-code-gpt-5.4-mini",
+    "chain_id": "ATM-WORKBENCH-ALIAS-DRIFT-V1",
+    "chain_step": "2/2",
+    "sensor_triggered_by": "atm-workbench-alias-drift",
+    "description": "補上自動驗證與展示層收斂，避免 logicalName 再被誤當成 atomId 或 workbench 目錄名，並在 human-readable projection 明確分開 atomId 與 logicalName。",
+    "related": [],
+    "depends": [
+      "ATM-2-0013",
+      "ATM-2-0034",
+      "ATM-2-0036"
+    ],
+    "acceptance": [],
+    "deliverables": [],
+    "notes": "2026-05-07 | 狀態: open | 驗證: pending | 變更: task-card-opener 產生 HARN rich brief | 阻塞: none\n2026-05-07 | 狀態: in-progress | 驗證: pending | 變更: vs-code-gpt-5.4-mini 開始處理 alias drift guard 與 projection alignment | 阻塞: none\n2026-05-07 | 狀態: done | 驗證: npm.cmd run validate:registry-core / npm.cmd run validate:registry-catalog / npm.cmd test / npm.cmd run lint pass | 變更: 補上 workbench stray directory guard、registry catalog atomId/logicalName 分欄，並修正 validate-registry-catalog 改在 temp root 跑 fixture test runner 以避免重建 ATM-FIXTURE-0004 汙染 root workbench | 阻塞: none\n2026-05-08 | ??: done | ??: npm.cmd run validate:registry-core pass?registry projection / alias drift guard ???? | ??: projection alignment ????????? task shard ????? | ??: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM workbench alias guard 開卡",
+      "summary": "建立非 canonical alias 目錄的 drift guard，並統一 projection 對 atomId / logicalName 的呈現。",
+      "position": "ATM-2（guardrail / projection alignment）",
+      "prereq": "ATM-2-0013 / ATM-2-0034 / ATM-2-0036"
+    },
+    "contracts": {
+      "input": [
+        "canonical workbench layout 已定義為 atomic_workbench/atoms/<atomId>/",
+        "logicalName 仍可保留於 registry/spec，但不得再當成 workbench folder name",
+        "至少存在一份 human-readable projection 曾把 logicalName 當成 id 呈現"
+      ],
+      "output": [
+        "新增或擴充 deterministic validator，檢出 atomic_workbench/atoms 下非 canonical alias 目錄 drift",
+        "驗證規則需容許合法 canonical ATM-* workbench 與明確 adapter override，不可誤殺正式 sourcePaths",
+        "registry catalog 與其他 human-readable projection 若呈現 atom 身分，必須明確區分 atomId 與 logicalName",
+        "補 fixture 或 snapshot，覆蓋 stray alias dir 與 projection 欄位對齊情境"
+      ],
+      "validation_cmd": "npm run validate:registry-core\\nnpm run validate:registry-catalog\\nnpm test\\nnpm run lint",
+      "rollback_hint": "若新 guard 對既有 host override 造成誤報，先縮小到 atomic_workbench/atoms default layout 範圍，不得放寬回 logicalName 可當 canonical folder 的舊行為。",
+      "execution_steps": [
+        "盤點目前 validator 與 projection 輸出缺口",
+        "設計 alias drift 判斷規則與允許例外",
+        "補 deterministic test 或 snapshot 覆蓋 stray alias dir 與 projection 欄位",
+        "回寫 catalog 或相關 human-readable projection，確保 atomId / logicalName 分欄或明確標示"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    },
+    "completed_at": "2026-05-08T17:35:00+08:00"
+  },
+  {
+    "doc_id": "doc_task_0351",
+    "id": "ATM-2-0044",
+    "title": "Backfill Existing Maps Through Map Generator",
+    "owner": "codex-gpt-5",
+    "priority": "P0",
+    "status": "done",
+    "type": "migration",
+    "phase": "ATM-2",
+    "created": "2026-05-07",
+    "created_by_agent": "ClaudeCode_sonnet-4-6",
+    "chain_id": "ATM-MAP-GENERATOR-PROVENANCE-V1",
+    "chain_step": "2/3",
+    "sensor_triggered_by": "atm-2-0042-map-generator-ripple",
+    "description": "遷移 ATM-MAP-NEUTRALITY-0001 從舊格式到 generator canonical 格式（ATM-MAP-{NNNN}、atomic_workbench/maps/ 路徑）。",
+    "related": [],
+    "depends": [
+      "ATM-2-0042",
+      "ATM-2-0043"
+    ],
+    "acceptance": [],
+    "deliverables": [],
+    "notes": "2026-05-07 | 狀態: open | 驗證: pending | 變更: 由 ATM-2-0042 連鎖影響分析開立 | 阻塞: 等 ATM-2-0042 + ATM-2-0043 完成\n2026-05-09 | ??: in-progress | ??: pending | ??: codex-gpt-5 ???? legacy map backfill???? ATM-MAP-NEUTRALITY-0001 ??? canonical map workbench | ??: none\n2026-05-09 | ??: done | ??: upstream `node scripts/backfill-map-generator-provenance.mjs --source ATM-MAP-NEUTRALITY-0001 --dry-run` / `--write`?`npm.cmd test`?`npm.cmd run typecheck`?`npm.cmd run lint` ??? | ??: ? legacy `ATM-MAP-NEUTRALITY-0001` ??? canonical `ATM-MAP-0002`??? archived legacy source / report / lineage log???? ATM-CORE-0003 local witness ?? canonical map | ??: none",
+    "started_at": "2026-05-09T00:40:17.1187218+08:00",
+    "started_by_agent": "codex-gpt-5",
+    "completed_at": "2026-05-09T01:21:00+08:00",
+    "completed_by_agent": "codex-gpt-5"
+  },
+  {
+    "doc_id": "",
+    "id": "TASK-AAO-0113",
+    "title": "taskflow.profile.v1 contract",
+    "owner": "atm-core",
+    "priority": "P0",
+    "status": "done",
+    "type": "governance",
+    "phase": "M16",
+    "created": "2026-06-02",
+    "created_by_agent": "codex-gpt-5.4-mini",
+    "started_at": "2026-06-19T16:10:00+08:00",
+    "started_by_agent": "cursor-gpt-5.2",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "Phase 0 open card for the taskflow.profile.v1 contract. This card defines the profile contract so taskflow open --dry-run can read repo profile capabilities and delegation entry metadata without creating a second lifecycle or writing task card, ledger, or shard files.",
+    "related": [],
+    "depends": [
+      "TASK-AAO-0112"
+    ],
+    "acceptance": [
+      "node atm.mjs taskflow open --dry-run --json can resolve repo profile and emit a dry-run report.",
+      "taskflow.profile.v1 exposes capability and delegation-entry metadata without writing task card, ledger, or shard files.",
+      "--write must explicitly refuse on this route.",
+      "taskflow.profile.v1.supportsWrite stays false.",
+      "The profile layer must not create a second lifecycle or second writer.",
+      "Dry-run mode must not touch claim or close lifecycle.",
+      "The profile layer must not import, require, or spawn the 3KLife opener."
+    ],
+    "deliverables": [
+      "C:/Users/User/3KLife/docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0113-taskflow-profile-v1-contract.task.md",
+      "C:/Users/User/3KLife/docs/tasks/tasks-atm.json",
+      "C:/Users/User/3KLife/docs/tasks/tasks-atm/tasks-atm-part-*.json",
+      "C:/Users/User/3KLife/docs/tasks/tasks-atm/.shardrc.json",
+      "C:/Users/User/3KLife/docs/ai_atomic_framework/atm-evolution-plan-shards/atm-framework-stabilization-milestones.md"
+    ],
+    "notes": "2026-06-19 | status: done | validation: pass | change: governance close historical delivery 318d40b62 target b0b605ce1 | blocker: none | risk: profile contract drift",
+    "brief": {
+      "style": "classic",
+      "label": "",
+      "summary": "",
+      "position": "",
+      "prereq": ""
+    },
+    "contracts": {
+      "input": [
+        "TASK-AAO-0112 remains the prerequisite skeleton route.",
+        "The AAF implementation card must point at the target repo, not at the planning repo.",
+        "The contract must describe how the opener is selected and how capabilities are surfaced.",
+        "004裁決 requires schema, profile-loader, fixtures, and focused tests to be in scope before Phase 1 can proceed."
+      ],
+      "output": [
+        "node atm.mjs taskflow open --dry-run --json can resolve repo profile and emit a dry-run report.",
+        "The report can surface taskflow.profile.v1 capability and delegation-entry metadata.",
+        "The profile layer does not write task card, ledger, or shard files.",
+        "--write must explicitly refuse on this route.",
+        "taskflow.profile.v1.supportsWrite is fixed false.",
+        "The profile layer does not create a second lifecycle or second writer.",
+        "Dry-run mode does not touch claim or close lifecycle.",
+        "The profile layer does not import, require, or spawn the 3KLife opener."
+      ],
+      "validation_cmd": "npm run typecheck\\nnpm run validate:cli\\nnode atm.mjs taskflow open --profile fixtures/taskflow-profile/valid.profile.json --dry-run --json\\nnode atm.mjs taskflow open --profile fixtures/taskflow-profile/valid.profile.json --write --json\\nnode atm.mjs taskflow open --profile fixtures/taskflow-profile/invalid-missing-schema-id.profile.json --dry-run --json\\ngit diff --check",
+      "rollback_hint": "Remove the Phase 1 candidate allowlist and validators from this card. Keep the TASK-AAO-0112 prerequisite and the 3KLife planning card intact. Do not touch AAF source files when rolling back the amendment.",
+      "execution_steps": [
+        "Update the task card frontmatter and formal sections.",
+        "Mirror the scope amendment into the tasks-atm shard.",
+        "Run encoding and diff checks.",
+        "Commit the 3KLife amendment only."
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "id": "result-popup-victory-screen",
+  "version": 1,
+  "uiId": "ResultPopupVictory",
+  "layer": "Popup",
+  "bundle": "ui_common",
+  "layout": "result-popup-victory",
+  "skin": "result-popup-default",
+  "validation": {
+    "devices": ["phone-16-9", "phone-19_5-9", "tablet-4-3"],
+    "allowMissingSkin": true
+  }
+}

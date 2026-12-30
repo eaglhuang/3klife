@@ -1,0 +1,374 @@
+{
+  "schema": "life-grab-targets.v1",
+  "status": "provisional",
+  "note": "抓放丟到店／物品旁的反應表。lineIds 只放 ID，文案走中台／翻譯申請檔，hasLine 皆 false 表示尚未有台詞。wiredInScene=false 表示目前場景沒把它當候選。",
+  "venues": {
+    "mkt_street": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_street.enter",
+        "meet": "life.grab.venue.mkt_street.meet",
+        "refuse": "life.grab.venue.mkt_street.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_inn": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_inn.enter",
+        "meet": "life.grab.venue.mkt_inn.meet",
+        "refuse": "life.grab.venue.mkt_inn.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_tavern": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_tavern.enter",
+        "meet": "life.grab.venue.mkt_tavern.meet",
+        "refuse": "life.grab.venue.mkt_tavern.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_theater": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_theater.enter",
+        "meet": "life.grab.venue.mkt_theater.meet",
+        "refuse": "life.grab.venue.mkt_theater.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_teahouse": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_teahouse.enter",
+        "meet": "life.grab.venue.mkt_teahouse.meet",
+        "refuse": "life.grab.venue.mkt_teahouse.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_tailor": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_tailor.enter",
+        "meet": "life.grab.venue.mkt_tailor.meet",
+        "refuse": "life.grab.venue.mkt_tailor.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_smithy": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_smithy.enter",
+        "meet": "life.grab.venue.mkt_smithy.meet",
+        "refuse": "life.grab.venue.mkt_smithy.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_carpenter": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_carpenter.enter",
+        "meet": "life.grab.venue.mkt_carpenter.meet",
+        "refuse": "life.grab.venue.mkt_carpenter.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_grocery": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_grocery.enter",
+        "meet": "life.grab.venue.mkt_grocery.meet",
+        "refuse": "life.grab.venue.mkt_grocery.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_pharmacy": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_pharmacy.enter",
+        "meet": "life.grab.venue.mkt_pharmacy.meet",
+        "refuse": "life.grab.venue.mkt_pharmacy.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_clinic": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_clinic.enter",
+        "meet": "life.grab.venue.mkt_clinic.meet",
+        "refuse": "life.grab.venue.mkt_clinic.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_pawn": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_pawn.enter",
+        "meet": "life.grab.venue.mkt_pawn.meet",
+        "refuse": "life.grab.venue.mkt_pawn.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_bookshop": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_bookshop.enter",
+        "meet": "life.grab.venue.mkt_bookshop.meet",
+        "refuse": "life.grab.venue.mkt_bookshop.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_guild": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_guild.enter",
+        "meet": "life.grab.venue.mkt_guild.meet",
+        "refuse": "life.grab.venue.mkt_guild.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_match": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_match.enter",
+        "meet": "life.grab.venue.mkt_match.meet",
+        "refuse": "life.grab.venue.mkt_match.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_gamble": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_gamble.enter",
+        "meet": "life.grab.venue.mkt_gamble.meet",
+        "refuse": "life.grab.venue.mkt_gamble.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    },
+    "mkt_bath": {
+      "reaction": "venue_enter",
+      "wiredInScene": true,
+      "refuseWired": false,
+      "lineIds": {
+        "enter": "life.grab.venue.mkt_bath.enter",
+        "meet": "life.grab.venue.mkt_bath.meet",
+        "refuse": "life.grab.venue.mkt_bath.refuse"
+      },
+      "hasLine": {
+        "enter": false,
+        "meet": false,
+        "refuse": false
+      }
+    }
+  },
+  "items": {
+    "ITEM_ADMISSION_TOKEN": {
+      "category": "token",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.ITEM_ADMISSION_TOKEN.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    },
+    "ITEM_QUICK_RESOLVE_WRIT": {
+      "category": "token",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.ITEM_QUICK_RESOLVE_WRIT.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    },
+    "item-weather-wind": {
+      "category": "consumable",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.item-weather-wind.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    },
+    "item-weather-rain": {
+      "category": "consumable",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.item-weather-rain.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    },
+    "ITEM_SHOP_STEEL_BLADE": {
+      "category": "material",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.ITEM_SHOP_STEEL_BLADE.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    },
+    "ITEM_SHOP_SILK_BOLT": {
+      "category": "material",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.ITEM_SHOP_SILK_BOLT.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    },
+    "ITEM_SHOP_SNACK_BOX": {
+      "category": "material",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.ITEM_SHOP_SNACK_BOX.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    },
+    "ITEM_SHOP_RARE_BOOK": {
+      "category": "material",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.ITEM_SHOP_RARE_BOOK.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    },
+    "ITEM_SHOP_TEA_LEAF": {
+      "category": "material",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.ITEM_SHOP_TEA_LEAF.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    },
+    "ITEM_SHOP_BASKET": {
+      "category": "material",
+      "reaction": "item_look",
+      "wiredInScene": false,
+      "lineIds": {
+        "look": "life.grab.item.ITEM_SHOP_BASKET.look"
+      },
+      "hasLine": {
+        "look": false
+      }
+    }
+  }
+}

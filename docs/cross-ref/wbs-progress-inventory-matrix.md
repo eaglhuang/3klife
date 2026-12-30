@@ -1,0 +1,54 @@
+# 3KLife WBS 全量功能進度盤點矩陣 (v16.9)
+
+> **⚠️ 已拆分為 35 個分片，本檔為索引入口。**
+> Token 節流目的：避免整份讀入超過 6000 tokens。請**按需**讀對應分片。
+
+## 分片索引
+
+| 分片 | 路徑 | 大小 |
+|------|------|------|
+| 總覽（儀表板、優先缺口） | `docs/cross-ref/wbs-matrix-shards/wbs-00-overview.md` | 103 行 / ~7 KB |
+| 3.1 戰鬥核心（1/7） | `docs/cross-ref/wbs-matrix-shards/wbs-31-battle-core-p1.md` | 32 行 / ~6 KB |
+| 3.1 戰鬥核心（2/7） | `docs/cross-ref/wbs-matrix-shards/wbs-31-battle-core-p2.md` | 33 行 / ~7 KB |
+| 3.1 戰鬥核心（3/7） | `docs/cross-ref/wbs-matrix-shards/wbs-31-battle-core-p3.md` | 36 行 / ~7 KB |
+| 3.1 戰鬥核心（4/7） | `docs/cross-ref/wbs-matrix-shards/wbs-31-battle-core-p4.md` | 34 行 / ~6 KB |
+| 3.1 戰鬥核心（5/7） | `docs/cross-ref/wbs-matrix-shards/wbs-31-battle-core-p5.md` | 34 行 / ~6 KB |
+| 3.1 戰鬥核心（6/7） | `docs/cross-ref/wbs-matrix-shards/wbs-31-battle-core-p6.md` | 38 行 / ~7 KB |
+| 3.1 戰鬥核心（7/7） | `docs/cross-ref/wbs-matrix-shards/wbs-31-battle-core-p7.md` | 363 行 / ~103 KB |
+| 3.2 經濟裝備任務（1/3） | `docs/cross-ref/wbs-matrix-shards/wbs-32-economy-gear-quests-p1.md` | 38 行 / ~7 KB |
+| 3.2 經濟裝備任務（2/3） | `docs/cross-ref/wbs-matrix-shards/wbs-32-economy-gear-quests-p2.md` | 39 行 / ~7 KB |
+| 3.2 經濟裝備任務（3/3） | `docs/cross-ref/wbs-matrix-shards/wbs-32-economy-gear-quests-p3.md` | 32 行 / ~5 KB |
+| 3.3 大廳開場生涯（1/4） | `docs/cross-ref/wbs-matrix-shards/wbs-33-lobby-onboarding-journey-p1.md` | 30 行 / ~6 KB |
+| 3.3 大廳開場生涯（2/4） | `docs/cross-ref/wbs-matrix-shards/wbs-33-lobby-onboarding-journey-p2.md` | 33 行 / ~6 KB |
+| 3.3 大廳開場生涯（3/4） | `docs/cross-ref/wbs-matrix-shards/wbs-33-lobby-onboarding-journey-p3.md` | 37 行 / ~7 KB |
+| 3.3 大廳開場生涯（4/4） | `docs/cross-ref/wbs-matrix-shards/wbs-33-lobby-onboarding-journey-p4.md` | 19 行 / ~3 KB |
+| 3.4 國家官職天下（1/4） | `docs/cross-ref/wbs-matrix-shards/wbs-34-nation-officer-politics-p1.md` | 37 行 / ~8 KB |
+| 3.4 國家官職天下（2/4） | `docs/cross-ref/wbs-matrix-shards/wbs-34-nation-officer-politics-p2.md` | 45 行 / ~8 KB |
+| 3.4 國家官職天下（3/4） | `docs/cross-ref/wbs-matrix-shards/wbs-34-nation-officer-politics-p3.md` | 41 行 / ~8 KB |
+| 3.4 國家官職天下（4/4） | `docs/cross-ref/wbs-matrix-shards/wbs-34-nation-officer-politics-p4.md` | 18 行 / ~3 KB |
+| 3.5 血統家族培育（1/9） | `docs/cross-ref/wbs-matrix-shards/wbs-35-bloodline-family-nurture-p1.md` | 35 行 / ~8 KB |
+| 3.5 血統家族培育（2/9） | `docs/cross-ref/wbs-matrix-shards/wbs-35-bloodline-family-nurture-p2.md` | 35 行 / ~7 KB |
+| 3.5 血統家族培育（3/9） | `docs/cross-ref/wbs-matrix-shards/wbs-35-bloodline-family-nurture-p3.md` | 37 行 / ~8 KB |
+| 3.5 血統家族培育（4/9） | `docs/cross-ref/wbs-matrix-shards/wbs-35-bloodline-family-nurture-p4.md` | 34 行 / ~7 KB |
+| 3.5 血統家族培育（5/9） | `docs/cross-ref/wbs-matrix-shards/wbs-35-bloodline-family-nurture-p5.md` | 33 行 / ~6 KB |
+| 3.5 血統家族培育（6/9） | `docs/cross-ref/wbs-matrix-shards/wbs-35-bloodline-family-nurture-p6.md` | 34 行 / ~7 KB |
+| 3.5 血統家族培育（7/9） | `docs/cross-ref/wbs-matrix-shards/wbs-35-bloodline-family-nurture-p7.md` | 37 行 / ~7 KB |
+| 3.5 血統家族培育（8/9） | `docs/cross-ref/wbs-matrix-shards/wbs-35-bloodline-family-nurture-p8.md` | 37 行 / ~7 KB |
+| 3.5 血統家族培育（9/9） | `docs/cross-ref/wbs-matrix-shards/wbs-35-bloodline-family-nurture-p9.md` | 34 行 / ~7 KB |
+| 3.6 數值架構底層（1/4） | `docs/cross-ref/wbs-matrix-shards/wbs-36-formula-architecture-backend-p1.md` | 33 行 / ~7 KB |
+| 3.6 數值架構底層（2/4） | `docs/cross-ref/wbs-matrix-shards/wbs-36-formula-architecture-backend-p2.md` | 39 行 / ~8 KB |
+| 3.6 數值架構底層（3/4） | `docs/cross-ref/wbs-matrix-shards/wbs-36-formula-architecture-backend-p3.md` | 37 行 / ~7 KB |
+| 3.6 數值架構底層（4/4） | `docs/cross-ref/wbs-matrix-shards/wbs-36-formula-architecture-backend-p4.md` | 28 行 / ~5 KB |
+| 3.7 UI 介面視覺（1/3） | `docs/cross-ref/wbs-matrix-shards/wbs-37-ui-art-pipeline-p1.md` | 38 行 / ~7 KB |
+| 3.7 UI 介面視覺（2/3） | `docs/cross-ref/wbs-matrix-shards/wbs-37-ui-art-pipeline-p2.md` | 44 行 / ~7 KB |
+| 3.7 UI 介面視覺（3/3） | `docs/cross-ref/wbs-matrix-shards/wbs-37-ui-art-pipeline-p3.md` | 33 行 / ~6 KB |
+
+## 使用說明
+
+- 先讀 `docs/keep.summary.md`（必讀，33 行）
+- 依工作內容選對應分片讀取
+- 搜尋特定內容：`grep_search` 搜尋 `docs/cross-ref/wbs-matrix-shards/` 目錄
+- 修改分片後重建索引：
+  ```
+  node tools_node/shard-manager.js rebuild-index docs/cross-ref/wbs-matrix-shards
+  ```

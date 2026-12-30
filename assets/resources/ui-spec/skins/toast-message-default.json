@@ -1,0 +1,24 @@
+{
+  "id": "toast-message-default",
+  "version": 1,
+  "bundle": "common_ui",
+  "atlasPolicy": "common",
+  "slots": {
+    "toast.bg": {
+      "kind": "color-rect",
+      "color": "#0A0806B8",
+      "cornerRadius": 10,
+      "borderWidth": 2,
+      "borderColor": "#C9A24A"
+    },
+    "toast.label": {
+      "kind": "label-style",
+      "fontSize": 24,
+      "isBold": true,
+      "color": "textPrimary",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    }
+  }
+}

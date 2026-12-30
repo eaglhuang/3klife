@@ -1,0 +1,45 @@
+{
+  "id": "character-ds3-main",
+  "version": 1,
+  "uiId": "character-ds3-main",
+  "layout": "character-ds3-main",
+  "skin": "character-ds3-main.skin",
+  "bundle": "lobby_ui",
+  "meta": {
+    "htmlToUcufPlan4": true,
+    "runtimeAuthority": "synced-final-runtime-json"
+  },
+  "preview": {
+    "lazySlotFragments": {
+      "CharacterDs3Main_div_54": "fragments/layouts/character-ds3-story-strip-open"
+    }
+  },
+  "runtimeVersion": "chads3-20261105-002",
+  "runtimeVersionUpdatedAt": "2026-11-04T19:27:37.983Z",
+  "tabRouting": {
+    "Overview": {
+      "slotId": "ContentSlot",
+      "fragment": "fragments/layouts/character-ds3-overview-content"
+    },
+    "Stats": {
+      "slotId": "ContentSlot",
+      "fragment": "fragments/layouts/character-ds3-stats-content"
+    },
+    "Bloodline": {
+      "slotId": "ContentSlot",
+      "fragment": "fragments/layouts/character-ds3-bloodline-content"
+    },
+    "Tactics": {
+      "slotId": "ContentSlot",
+      "fragment": "fragments/layouts/character-ds3-tactics-content"
+    },
+    "Equip": {
+      "slotId": "ContentSlot",
+      "fragment": "fragments/layouts/character-ds3-equip-content"
+    },
+    "Aptitude": {
+      "slotId": "ContentSlot",
+      "fragment": "fragments/layouts/character-ds3-aptitude-content"
+    }
+  }
+}

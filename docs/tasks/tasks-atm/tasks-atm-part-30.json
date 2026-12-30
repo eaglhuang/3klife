@@ -1,0 +1,159 @@
+[
+  {
+    "doc_id": "doc_task_0297",
+    "id": "ATM-2-0011",
+    "title": "Context budget guard",
+    "owner": "vs-code-gpt-5.4",
+    "priority": "P0",
+    "status": "done",
+    "type": "open-source-core",
+    "phase": "ATM-2",
+    "created": "2026-05-05",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-08T01:50:19.1010973+08:00",
+    "started_by_agent": "vs-code-gpt-5.4",
+    "completed_at": "2026-05-08T05:36:11.5268898+08:00",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "建立 upstream context budget guard，使 ATM 能獨立治理 token/context 預算、重量文件讀取策略、摘要替代與超額 hard-stop / summarize 流程。",
+    "related": [
+      "ATM-0-0011",
+      "ATM-2-0010"
+    ],
+    "depends": [
+      "ATM-2-0007",
+      "ATM-2-0008",
+      "ATM-2-0010"
+    ],
+    "acceptance": [
+      "定義 ContextBudgetGuard 或等效 governance primitive",
+      "提供 protected surface 與重量資產的 budget policy",
+      "定義 summarize/hard-stop/report schema",
+      "可與 encoding 與 neutrality/boundary guard 收斂成 Agent Governance Bundle",
+      "大型 quality-comparison / upgrade-proposal report 在超過 budget 時必須輸出 summary 並 hard-stop，不可繼續展開"
+    ],
+    "deliverables": [
+      "context budget guard spec",
+      "budget policy schema",
+      "summary/report layout",
+      "standalone smoke / CI guidance"
+    ],
+    "notes": "2026-05-08 | 狀態: done | 驗證: upstream bootstrap/self-hosting-alpha/governance-local/upgrade + npm test/typecheck/lint 全綠；3KLife standard gate pass | 變更: commit 5b35935 完成 bootstrap/self-host-alpha/upgrade 串接、continuation contract、quality-comparison hard-stop | 阻塞: none\n2026-05-08 | 狀態: in-progress | 驗證: upstream npm test/typecheck/lint 全綠；3KLife scope+encoding pass | 變更: commit 16ec208 落地 ContextBudgetGuard primitive、policy seed、report/summary contract | 阻塞: none\n2026-05-05 | 狀態: open | 驗證: pending | 變更: 補 context budget guard 任務 | 阻塞: none\n2026-05-06 v2 規劃書補丁：依附錄 A.2 補強 acceptance（不重啟驗收，僅追加）",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM governance bundle 開卡",
+      "summary": "建立 upstream context budget guard，讓 ATM 可獨立治理 token/context 預算與摘要節流。",
+      "position": "ATM-2",
+      "prereq": "ATM-2-0007、ATM-2-0008、ATM-2-0010"
+    },
+    "contracts": {
+      "input": [
+        "governance schema 與 local reference plugins 已定義",
+        "neutrality/boundary guard 已規劃 code/docs surfaces"
+      ],
+      "output": [
+        "context budget primitive",
+        "budget policy schema",
+        "summary/hard-stop/report contract"
+      ],
+      "validation_cmd": "npm test; npm run typecheck; npm run lint",
+      "rollback_hint": "回退 context budget guard 規格；不得把 3KLife 的 keep/token guard 規則直接寫死成 upstream 私有前提。",
+      "execution_steps": [
+        "定義 context budget primitive",
+        "定義 budget policy 與 report schema",
+        "定義 summarize/hard-stop 流程",
+        "補 standalone smoke guidance"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [
+        "AI-Atomic-Framework: validate-bootstrap/self-hosting-alpha/governance-local/upgrade",
+        "AI-Atomic-Framework: npm test/typecheck/lint",
+        "3KLife: compute-gate --profile standard --agent-feedback",
+        "3KLife: check-encoding-touched"
+      ],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  },
+  {
+    "id": "ATM-3-0008",
+    "title": "doc-id-registry.js adapter 化：接入 ATM DocumentIndexAdapter",
+    "status": "done",
+    "priority": "P1",
+    "phase": "ATM-3",
+    "type": "implementation",
+    "created": "2026-05-05",
+    "owner": "vs-insiders-gpt-5.3-codex",
+    "started_at": "2026-05-08T18:07:16.711+08:00",
+    "started_by_agent": "vs-insiders-gpt-5.3-codex",
+    "completed_at": "2026-05-08T18:13:48.915+08:00",
+    "completed_by_agent": "vs-insiders-gpt-5.3-codex",
+    "doc_id": "doc_task_0308",
+    "depends": [
+      "ATM-3-0006"
+    ],
+    "notes": "2026-05-05 | 狀態: open | 驗證: pending | 變更: task-card-opener 產生骨架 | 阻塞: 無\n2026-05-07 架構釐清：本卡為 Phase 1（thin adapter 化），Phase 2 DocumentIndexAdapter 原子化為 ATM-GOV-* governed atom\n2026-05-08 | 狀態: done | 驗證: node tools_node/doc-id-registry.js --assign docs/agent-briefs/tasks/ATM/ATM-3-0008.md ✅；node tools_node/compute-gate.js --gates ts-syntax eslint-rules --agent-feedback ✅；node -e adapter prefix probe ✅ | 變更: 新增 document-index-adapter 與 doc-index-profile，doc-id-registry --assign 改由 adapter 分配 doc_id | 阻塞: check-task-scope 受既有跨卡 dirty files 影響"
+  },
+  {
+    "doc_id": "",
+    "id": "ATM-8-0001",
+    "title": "Stability warnings governance and allowlist contract",
+    "owner": "vs-code-gpt-5.3-codex",
+    "priority": "P1",
+    "status": "done",
+    "type": "governance",
+    "phase": "ATM-8",
+    "created": "2026-05-11",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-11T14:26:46+08:00",
+    "started_by_agent": "GitHubCopilot",
+    "completed_at": "2026-05-11T14:32:05+08:00",
+    "completed_by_agent": "vs-code-gpt-5.3-codex",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "將 ATM closeout 目前 warning（turn-artifact legacy path、registry upstream spawn fallback）收斂為可治理、可審核、可追蹤的 allowlist/分級契約，避免每輪都被相同噪音干擾。",
+    "related": [],
+    "depends": [],
+    "acceptance": [
+      "turn-artifact legacy path 需走顯式 allowlist，非 allowlist legacy 一律警示"
+    ],
+    "deliverables": [
+      "tools_node/validate-turn-artifact-retention.js",
+      "tools_node/lib/turn-artifact-storage.js",
+      "tools_node/rotate-turn-artifacts.js"
+    ],
+    "notes": "2026-05-11 | 狀態: done | 驗證: node tools_node/validate-turn-artifact-retention.js --strict；node tools_node/rotate-turn-artifacts.js --dry-run；npm.cmd run validate:atm-stability-closeout -- --strict；npm.cmd run validate:atm-milestone；npm.cmd run check:encoding:touched -- --files tools_node/lib/turn-artifact-storage.js tools_node/validate-turn-artifact-retention.js tools_node/rotate-turn-artifacts.js | 變更: 將 turn-artifact legacy path 納入顯式 allowlist 契約，新增 allowlisted 分級與 summary 指標，並讓 rotation dry-run 跳過 allowlisted legacy | 阻塞: 無\n2026-05-11 | 狀態: in-progress | 驗證: pending | 變更: 開始收斂 closeout warnings 為可治理契約 | 阻塞: 無",
+    "brief": {
+      "style": "classic",
+      "label": "",
+      "summary": "",
+      "position": "",
+      "prereq": ""
+    },
+    "contracts": {
+      "input": [],
+      "output": [],
+      "validation_cmd": "",
+      "rollback_hint": "",
+      "execution_steps": []
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [
+        "node tools_node/validate-turn-artifact-retention.js --strict",
+        "node tools_node/rotate-turn-artifacts.js --dry-run",
+        "npm.cmd run validate:atm-stability-closeout -- --strict",
+        "npm.cmd run validate:atm-milestone",
+        "npm.cmd run check:encoding:touched -- --files tools_node/lib/turn-artifact-storage.js tools_node/validate-turn-artifact-retention.js tools_node/rotate-turn-artifacts.js"
+      ],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  }
+]

@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "tian-feng",
+ "lines": {
+  "greet_friend": [
+   "你看，我昨天就說過今天會碰到你，沒錯吧。"
+  ],
+  "greet_friend_busy": [
+   "看你忙，我不打擾，先走了。",
+   "唉，你先忙，我早就說過你會忙。"
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "schema": "trade.v1",
+ "generalId": "liu-feng",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "這貨我收了，價錢公道，我劉封不占人便宜。",
+   "這個我要了，總得替自己留點底子才踏實。"
+  ],
+  "sell_goods": [],
+  "haggle": []
+ }
+}

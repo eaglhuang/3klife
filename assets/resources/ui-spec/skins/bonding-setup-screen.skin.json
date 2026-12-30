@@ -1,0 +1,166 @@
+{
+  "id": "bonding-setup-screen.skin",
+  "version": 1,
+  "bundle": "lobby_ui",
+  "atlasPolicy": "lobby_ui",
+  "slots": {
+    "bonding.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "backgroundDeep",
+      "alpha": 200
+    },
+    "bonding.card.bg": {
+      "kind": "color-rect",
+      "color": "backgroundDeep",
+      "alpha": 246
+    },
+    "bonding.seat.commonFrame": {
+      "kind": "color-rect",
+      "color": "#C8321E00",
+      "borderColor": "#E0392B",
+      "borderWidth": 3
+    },
+    "bonding.potential.track": {
+      "kind": "color-rect",
+      "color": "#3A3A3A"
+    },
+    "bonding.potential.cap": {
+      "kind": "color-rect",
+      "color": "#7A6636"
+    },
+    "bonding.potential.awakened": {
+      "kind": "color-rect",
+      "color": "#F0CF75"
+    },
+    "bonding.slot.bg": {
+      "kind": "color-rect",
+      "color": "backgroundMid",
+      "alpha": 230
+    },
+    "bonding.button.bg": {
+      "kind": "color-rect",
+      "color": "primary",
+      "alpha": 160
+    },
+    "bonding.button.confirm.bg": {
+      "kind": "color-rect",
+      "color": "primary",
+      "alpha": 220
+    },
+    "bonding.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 40,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "CLAMP"
+    },
+    "bonding.label.name": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 38,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "SHRINK"
+    },
+    "bonding.label.ep": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 28,
+      "lineHeight": 36,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "SHRINK"
+    },
+    "bonding.label.stats": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "color": "secondaryLight",
+      "overflow": "SHRINK"
+    },
+    "bonding.label.chip": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 20,
+      "lineHeight": 26,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "SHRINK"
+    },
+    "bonding.label.seat": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 16,
+      "lineHeight": 20,
+      "color": "secondaryLight",
+      "overflow": "SHRINK",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER"
+    },
+    "bonding.label.meta": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 18,
+      "lineHeight": 24,
+      "color": "secondaryLight",
+      "overflow": "SHRINK"
+    },
+    "bonding.label.body": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 30,
+      "color": "secondaryLight",
+      "overflow": "RESIZE_HEIGHT"
+    },
+    "bonding.label.log": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 20,
+      "lineHeight": 26,
+      "color": "secondaryLight",
+      "overflow": "SHRINK"
+    },
+    "bonding.label.button": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "color": "secondaryLight",
+      "isBold": true,
+      "overflow": "CLAMP"
+    },
+    "bonding.avatar.ring": {
+      "kind": "color-rect",
+      "color": "#2E2422",
+      "alpha": 255,
+      "cornerRadius": 56,
+      "borderWidth": 3,
+      "borderColor": "#E8BE60"
+    },
+    "bonding.sage.ring": {
+      "kind": "color-rect",
+      "color": "#2E2422",
+      "alpha": 255,
+      "cornerRadius": 15,
+      "borderWidth": 2,
+      "borderColor": "#E8BE60"
+    },
+    "bonding.avatar": {
+      "kind": "sprite-frame",
+      "path": "sprites/ui_avatars/unknown_avatar_m",
+      "expectedWidth": 256,
+      "expectedHeight": 256
+    },
+    "bonding.avatar.mother": {
+      "kind": "sprite-frame",
+      "path": "sprites/ui_avatars/unknown_avatar_f",
+      "expectedWidth": 256,
+      "expectedHeight": 256
+    }
+  }
+}

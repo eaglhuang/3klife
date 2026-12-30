@@ -1,0 +1,444 @@
+{
+  "id": "academy-outing-menu-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyOutingMenuRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademyOutingMenuBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.outingmenu.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "OutingMenuPanel",
+        "widget": {
+          "left": "22%",
+          "right": "22%",
+          "top": "8%",
+          "bottom": "8%"
+        },
+        "skinSlot": "academy.outingmenu.panel.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "OutingMenuTopBar",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": "88%"
+            },
+            "skinSlot": "academy.outingmenu.bar.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "OutingMenuTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "55%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "id": "outingMenuTitle",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.title"
+              },
+              {
+                "type": "label",
+                "name": "OutingMenuSeasonLeft",
+                "widget": {
+                  "left": "45%",
+                  "right": "24%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "id": "outingMenuSeasonLeft",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.seasonLeft"
+              },
+              {
+                "type": "button",
+                "name": "OutingMenuClose",
+                "widget": {
+                  "left": "80%",
+                  "right": "3%",
+                  "top": "15%",
+                  "bottom": "15%"
+                },
+                "id": "outingMenuClose",
+                "skinSlot": "academy.outingmenu.close.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "OutingMenuCloseLabel",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "10%",
+                      "bottom": "10%"
+                    },
+                    "id": "outingMenuCloseLabel",
+                    "text": "",
+                    "styleSlot": "academy.outingmenu.label.close"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "OutingItem0",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "14%",
+              "bottom": "71%"
+            },
+            "id": "outingItem0",
+            "skinSlot": "academy.outingmenu.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "OutingItemName0",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemName0",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.name"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemDesc0",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemDesc0",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.desc"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemEffect0",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemEffect0",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.effect"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemReason0",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemReason0",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.reason"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "OutingItem1",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "31%",
+              "bottom": "54%"
+            },
+            "id": "outingItem1",
+            "skinSlot": "academy.outingmenu.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "OutingItemName1",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemName1",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.name"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemDesc1",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemDesc1",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.desc"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemEffect1",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemEffect1",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.effect"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemReason1",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemReason1",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.reason"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "OutingItem2",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "48%",
+              "bottom": "37%"
+            },
+            "id": "outingItem2",
+            "skinSlot": "academy.outingmenu.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "OutingItemName2",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemName2",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.name"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemDesc2",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemDesc2",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.desc"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemEffect2",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemEffect2",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.effect"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemReason2",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemReason2",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.reason"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "OutingItem3",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "65%",
+              "bottom": "20%"
+            },
+            "id": "outingItem3",
+            "skinSlot": "academy.outingmenu.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "OutingItemName3",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemName3",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.name"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemDesc3",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemDesc3",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.desc"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemEffect3",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemEffect3",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.effect"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemReason3",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemReason3",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.reason"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "OutingItem4",
+            "widget": {
+              "left": "3%",
+              "right": "3%",
+              "top": "82%",
+              "bottom": "3%"
+            },
+            "id": "outingItem4",
+            "skinSlot": "academy.outingmenu.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "OutingItemName4",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemName4",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.name"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemDesc4",
+                "widget": {
+                  "left": "3%",
+                  "right": "60%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemDesc4",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.desc"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemEffect4",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "50%"
+                },
+                "id": "outingItemEffect4",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.effect"
+              },
+              {
+                "type": "label",
+                "name": "OutingItemReason4",
+                "widget": {
+                  "left": "42%",
+                  "right": "3%",
+                  "top": "50%",
+                  "bottom": "8%"
+                },
+                "id": "outingItemReason4",
+                "text": "",
+                "styleSlot": "academy.outingmenu.label.reason"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

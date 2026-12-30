@@ -1,0 +1,863 @@
+[
+  {
+    "id": "UI-2-0060",
+    "phase": "D",
+    "priority": "P1",
+    "owner": "Agent2",
+    "status": "done",
+    "created": "2026-04-02",
+    "created_by_agent": "Agent2",
+    "started_at": "2026-04-05T11:29:05+08:00",
+    "started_by_agent": "Agent2",
+    "completed_at": "2026-04-05T11:29:05+08:00",
+    "completed_by_agent": "Agent2",
+    "type": "ui-spec-skeleton",
+    "title": "血脈命鏡 v3 ui-spec skeleton",
+    "description": "將 `突破頁 / 血脈命鏡 v3` 轉成共用版型骨架，至少支援：",
+    "related": [
+      "UI-2-0054",
+      "UI-2-0055",
+      "UI-2-0056"
+    ],
+    "depends": [
+      "UI-2-0054"
+    ],
+    "template_family": "fullscreen-result",
+    "content_contract": [
+      "loading-state",
+      "awakening-state",
+      "ascension-state",
+      "unowned-preview-state"
+    ],
+    "skin_fragments": [
+      "bloodline_mirror/frame",
+      "bloodline_mirror/aura",
+      "bloodline_mirror/cta"
+    ],
+    "smoke_route": "UIID.BloodlineMirrorLoading -> bloodline-mirror-loading-screen",
+    "docs_backwritten": [
+      "docs/keep.md",
+      "docs/UI 規格書.md",
+      "docs/遊戲規格文件/系統規格書/血脈命鏡過場載入規格書.md",
+      "docs/cross-reference-index.md"
+    ],
+    "notes": "2026-04-05 | done | 驗證: 新增 bloodline-mirror-loading-main/default，並將 loading / awakening 兩個 screen 一起切到 shared skeleton；allowMissingSkin=false | 變更: 完成 fullscreen-result family 的 loading / awakening 共用骨架，補齊 StateBadge / MirrorHeader / CenterStage / TipPanel / ActionRow / StoryStrip 五大模組 | 阻塞: 無"
+  },
+  {
+    "id": "UI-2-0061",
+    "phase": "D",
+    "priority": "P1",
+    "owner": "Agent2",
+    "status": "done",
+    "created": "2026-04-02",
+    "created_by_agent": "Agent2",
+    "type": "data-contract",
+    "title": "Story / Bloodline / Crest 內容契約",
+    "description": "將 `日常人物頁 v3` overview shell 裡原本靠 fallback 字串拼出的內容，收斂成可量產、可重用、可回寫到資料源的正式 content contract。",
+    "related": [
+      "UI-2-0054",
+      "UI-2-0059",
+      "UI-2-0060"
+    ],
+    "depends": [
+      "UI-2-0054"
+    ],
+    "template_family": "detail-split",
+    "content_contract": [
+      "historicalAnecdote",
+      "bloodlineRumor",
+      "storyStripCells",
+      "crestHint",
+      "crestState"
+    ],
+    "skin_fragments": [
+      "gdv3.label.cardBody",
+      "gdv3.label.story",
+      "gdv3.mode.*"
+    ],
+    "smoke_route": "LobbyScene.onClickGeneralDetailOverviewSmoke",
+    "docs_backwritten": [
+      "docs/keep.md",
+      "docs/UI 規格書.md",
+      "docs/遊戲規格文件/系統規格書/武將人物介面規格書.md",
+      "docs/cross-reference-index.md"
+    ],
+    "notes": "2026-04-05 | done | 指令: 承接 UI-2-0059，將 story / bloodline / crest 從 generic fallback 抽成正式內容契約，並補第一批示範資料 | 結果: `GeneralConfig` 已新增 `historicalAnecdote`、`bloodlineRumor`、`storyStripCells`、`crestHint`、`crestState`；overview mapper / shell 已改吃正式 contract，`generals.json` 也補入首批人物示範內容 | 阻塞: 無",
+    "started_at": "2026-04-05T23:05:00+08:00",
+    "started_by_agent": "Agent2",
+    "completed_at": "2026-04-05T23:35:00+08:00",
+    "completed_by_agent": "Agent2"
+  },
+  {
+    "id": "UI-2-0062",
+    "phase": "D",
+    "priority": "P1",
+    "owner": "Agent2",
+    "status": "open",
+    "created": "2026-04-02",
+    "created_by_agent": "Agent2",
+    "type": "system-spec",
+    "title": "血脈卡 / 英靈虎符 / 重複卡分流規格",
+    "description": "把以下世界觀玩法正式回寫為系統規格：",
+    "related": [
+      "UI-2-0054"
+    ],
+    "depends": [
+      "UI-2-0054"
+    ],
+    "notes": "2026-04-02 | 狀態: open | 工作: 回寫血脈卡 / 英靈虎符 / 重複抽卡分流規格 | 結論: 使用者已明確定義同名卡可復生重練或血脈灌注，需正式寫回系統規格 | 風險: 若只留在對話，之後卡池、虎符軍隊與戰鬥插卡無法共用同一邏輯"
+  },
+  {
+    "id": "UI-2-0063",
+    "phase": "D",
+    "priority": "P2",
+    "owner": "Agent2",
+    "status": "open",
+    "created": "2026-04-02",
+    "created_by_agent": "Agent2",
+    "type": "pipeline-spec",
+    "title": "UI 圖像索引轉 wireframe / slot-map / codegen-ready 管線",
+    "description": "建立 `proof -> wireframe -> slot-map -> codegen-ready` 的中介流程。",
+    "related": [
+      "UI-2-0054",
+      "UI-2-0059",
+      "UI-2-0060"
+    ],
+    "depends": [
+      "UI-2-0059",
+      "UI-2-0060"
+    ],
+    "notes": "2026-04-02 | 狀態: open | 工作: 將圖像索引升級為 wireframe / slot-map / codegen-ready 參考庫 | 結論: 使用者希望日後用示意圖對照畫 UI 結構線稿並驅動 AI 產生 UI 代碼，需先定義中間層產物 | 風險: 若沒有中間層，AI 只會直接看美術圖，難以穩定生成可用 UI 結構"
+  },
+  {
+    "id": "UI-2-0064",
+    "phase": "D",
+    "priority": "P1",
+    "owner": "Agent2",
+    "status": "open",
+    "created": "2026-04-02",
+    "created_by_agent": "Agent2",
+    "type": "worldbuilding-link-spec",
+    "title": "命紋靈獸與虎符特種軍隊連動規格",
+    "description": "把 `命紋靈獸 -> 英靈虎符 -> 特種軍隊` 串成一條正式 contract。",
+    "related": [
+      "UI-2-0057",
+      "UI-2-0062"
+    ],
+    "depends": [
+      "UI-2-0057",
+      "UI-2-0062"
+    ],
+    "notes": "2026-04-02 | 狀態: open | 工作: 定義命紋靈獸與虎符特種軍隊的連動規則 | 結論: 使用者已明確要求虎符軍隊也要呼應血脈靈獸與故事，這是核心賣點之一 | 風險: 若不及早定義，軍隊視覺、卡面與角色血脈將失聯"
+  },
+  {
+    "id": "UI-2-0074",
+    "priority": "P0",
+    "phase": "E",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "Agent1",
+    "type": "architecture",
+    "title": "UIConfig UIID 補全 + UIManager 動態載入架構設計",
+    "description": "UIConfig.ts ? UIID enum ??6???????? UI??22 ????? UIManager???? UIID enum ?? UIManager.open() ???? Prefab ?????",
+    "related": [
+      "UI-2-0018",
+      "DATA-1-0001"
+    ],
+    "depends": [],
+    "notes": "2026-04-05 | 狀態: done | 驗證: UIConfig.ts UIID enum 由 6 → 25 入口；UIManager.ts 新增 setupLayers + openAsync；編碼全部 ok；TypeScript 無報錯 | 變更: Phase 1 UIID 補全 + Phase 2 動態載入 PoC | 阻塞: 無"
+  },
+  {
+    "id": "UI-2-0075",
+    "priority": "P1",
+    "phase": "E",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "Agent1",
+    "type": "refactor",
+    "title": "UISpecLoader 升級為 ServiceLoader 共享單例",
+    "description": "15 ????? new UISpecLoader()????????????? ServiceLoader ???????",
+    "related": [
+      "UI-2-0074"
+    ],
+    "depends": [],
+    "notes": "2026-04-05 | 狀態: done | 驗證: new UISpecLoader() 由 16 → 1 (ServiceLoader JSDoc)；UISpecLoader 建構子注入 ResourceManager；ServiceLoader 加 specLoader 欄位；16 元件改 getter；TypeScript 零錯誤 | 變更: 完成單例提升 | 阻塞: 無"
+  },
+  {
+    "id": "UI-2-0076",
+    "priority": "P1",
+    "phase": "E",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "Agent1",
+    "type": "refactor",
+    "title": "Component Binder Migration — 11 個元件批量遷移",
+    "description": "BattleHUD/GeneralDetailPanel ? 11 ????? getChildByName/getChildByPath ???????? DuelChallengePanel ???????? UITemplateBinder.onReady(binder) ???",
+    "related": [
+      "DATA-1-0001",
+      "UI-2-0075"
+    ],
+    "depends": [
+      "DATA-1-0001"
+    ],
+    "notes": "2026-04-05 | 狀態: done | 驗證: 已完成 Binder Migration 並與 ui-quality-todo.json 對齊 | 變更: 5 個元件遷移至 onReady(binder) 模式，清除高風險 path string 主熱區；本卡文件狀態回補提交 | 阻塞: 無",
+    "started_at": "2026-04-05",
+    "started_by_agent": "Agent1",
+    "completed_at": "2026-04-05",
+    "completed_by_agent": "Agent1"
+  },
+  {
+    "id": "UI-2-0077",
+    "priority": "P1",
+    "phase": "E",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "Agent1",
+    "type": "refactor",
+    "title": "i18n 語系 hardcoding 移除",
+    "description": "14 ?????? loadI18n(zh-TW)?I18nSystem ?? ServiceLoader ????? currentLocale ??????????????",
+    "related": [
+      "UI-2-0075"
+    ],
+    "depends": [],
+    "notes": "2026-04-05 | 狀態: in-progress | 驗證: grep 確認 15 個 loadI18n('zh-TW') 硬編碼呼叫（含 GeneralDetailOverviewShell）；I18nSystem 已有 locale getter | 變更: 鎖卡，加 currentLocale getter，批量替換 | 阻塞: 無"
+  },
+  {
+    "id": "UI-2-0078",
+    "priority": "P2",
+    "phase": "E",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "Agent1",
+    "type": "runtime-support",
+    "title": "MemoryManager 基礎實作（LRU + releaseByScope）",
+    "description": "MemoryManager ????????? LRU ????? releaseByScope(scopeId) ????????????",
+    "related": [
+      "UI-2-0074",
+      "UI-2-0075"
+    ],
+    "depends": [
+      "UI-2-0075"
+    ],
+    "notes": "2026-04-05 | 狀態: open | 驗證: 確認 MemoryManager 為明確空殼（自我說明 '追蹤層空殼'） | 變更: 開單基礎實作 | 阻塞: 建議等 UI-2-0075 完成後再做，以確保 ResourceManager 有 ref count 可接通",
+    "started_at": "2026-04-05",
+    "completed_at": "2026-04-05"
+  },
+  {
+    "id": "UI-2-0079",
+    "priority": "P3",
+    "phase": "E",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "Agent1",
+    "type": "chore",
+    "title": "Constants.ts UILayerName deprecated 清理",
+    "description": "Constants.ts ?? @deprecated UILayerName enum ? UIConfig.ts ? LayerType ?????????????",
+    "related": [
+      "UI-2-0074"
+    ],
+    "depends": [],
+    "notes": "2026-04-05 | A7 UILayerName @deprecated 已清除 Constants.ts | open | 2026-04-06 | Agent1 移除後確認無調用端，TypeScript 無錯誤 | done"
+  },
+  {
+    "id": "UI-2-0080",
+    "priority": "P0",
+    "phase": "F",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "TechDirector",
+    "type": "architecture",
+    "title": "Content Contract Framework 實作",
+    "description": "為每個 template family 定義 ContentContractSpec JSON Schema，擴充 UIScreenSpec.contentRequirements，並建立 UIContentBinder.ts 提供型別安全的欄位綁定入口。這是 AI Agent 能交付完整 UI 而非半成品骨架的關鍵補強。",
+    "related": [
+      "UI-2-0074",
+      "UI-2-0075",
+      "DATA-1-0001"
+    ],
+    "depends": [
+      "UI-2-0074",
+      "UI-2-0075"
+    ],
+    "template_family": "all",
+    "content_contract": [
+      "detail-split-content",
+      "dialog-card-content",
+      "rail-list-content",
+      "fullscreen-result-content"
+    ],
+    "skin_fragments": [],
+    "smoke_route": "node tools_node/validate-ui-specs.js --check-content-contract",
+    "docs_backwritten": [
+      "docs/keep.md §20",
+      "docs/ui/content-contract-framework.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "UIContentBinder.ts 建立，可接收 ContentContractRef + data 物件並映射至 binder",
+      "UISpecTypes.ts 新增 ContentContractRef 介面與 UIScreenSpec.contentRequirements",
+      "assets/resources/ui-spec/contracts/ 含 4 個 family schema",
+      "docs/ui/content-contract-framework.md 已補",
+      "validate-ui-specs.js --check-content-contract 能跑通已有 screen spec"
+    ],
+    "notes": "2026-04-05 | 狀態: open | 理由: Phase F 架構補強 | 阻塞: 無 | 參見 docs/keep.md §20 與 docs/ui/content-contract-framework.md\n2026-04-05 | 狀態: in-progress | 處理: validate-ui-specs --check-content-contract 實作 | 驗證: 無 | 阻塞: 無\n2026-04-05 | 狀態: done | 處理: UISpecTypes.ts / UIContentBinder.ts / 4 schema JSON / content-contract-framework.md / validate-ui-specs --check-content-contract 全部完成 | 驗證: node validate-ui-specs.js --check-content-contract 通過 contracts=4 | 阻塞: 無",
+    "started_at": "2026-04-05",
+    "started_by_agent": "Agent1",
+    "completed_at": "2026-04-05"
+  },
+  {
+    "id": "UI-2-0081",
+    "priority": "P0",
+    "phase": "F",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "TechDirector",
+    "type": "tooling",
+    "title": "Screen → Component Auto-Scaffolder 實作",
+    "description": "實作 tools_node/scaffold-ui-component.js，從 screen.json 自動產出繼承 UIPreviewBuilder 的 Panel TypeScript 骨架，含 onReady(binder) 樣板與 UIConfig UIID 自動新增，解掉量產最後一哩的人工接線。",
+    "related": [
+      "UI-2-0080",
+      "UI-2-0074"
+    ],
+    "depends": [
+      "UI-2-0080"
+    ],
+    "template_family": "all",
+    "content_contract": [],
+    "skin_fragments": [],
+    "smoke_route": "node tools_node/scaffold-ui-component.js --screen lobby-main-screen --dry-run",
+    "docs_backwritten": [
+      "docs/keep.md §21",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "tools_node/scaffold-ui-component.js 完成",
+      "可從 screen.json 產出 Panel .ts（含 onReady、content contract 綁定骨架）",
+      "UIConfig.ts UIID entry 自動新增（含 TODO 標記）",
+      "4 個 family-specific .template.ts 樣板存在於 tools_node/templates/",
+      "產出後 tsc --noEmit 無型別錯誤",
+      "encoding check 通過"
+    ],
+    "notes": "2026-04-05 | 狀態: open | 理由: Phase F 量產最後一哩 | 阻塞: 依賴 UI-2-0080 | 參見 docs/keep.md §21\n2026-04-05 | 狀態: in-progress | 處理: scaffold-ui-component.js + 4 模板 | 驗證: 無 | 阻塞: 依賴 UI-2-0080（已完成）\n2026-04-05 | 狀態: done | 處理: scaffold-ui-component.js + 4 family .template.ts 全部完成 | 驗證: dry-run 產出正確 Panel 骨架 | 阻塞: 無",
+    "started_at": "2026-04-05",
+    "started_by_agent": "Agent1",
+    "completed_at": "2026-04-05"
+  },
+  {
+    "id": "UI-2-0082",
+    "priority": "P1",
+    "phase": "F",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "started_at": "2026-04-06",
+    "completed_at": "2026-04-06",
+    "created_by_agent": "TechDirector",
+    "type": "tooling",
+    "title": "Figma Proof Mapping Sync Pipeline",
+    "description": "實作 tools_node/sync-figma-proof-mapping.js，透過 MCP Figma 工具讀取 09_Proof Mapping frame，解析 familyId/template/slot-map 等欄位，輸出 proof-mapping-{date}.json，並讓 scaffold-ui-spec-family.js 支援 --figma-frame-id 輸入，減少人工搬運。",
+    "related": [
+      "UI-2-0080",
+      "UI-2-0073"
+    ],
+    "depends": [
+      "UI-2-0080"
+    ],
+    "template_family": "all",
+    "content_contract": [],
+    "skin_fragments": [],
+    "smoke_route": "node tools_node/sync-figma-proof-mapping.js --dry-run",
+    "docs_backwritten": [
+      "docs/keep.md §10",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "tools_node/sync-figma-proof-mapping.js 完成",
+      "可讀取 Figma 09_Proof Mapping frame 並輸出 proof-mapping-{date}.json",
+      "輸出欄位含 familyId/template/tabs/railItems/titleKey/bodyKey/notes",
+      "scaffold-ui-spec-family.js 支援 --figma-frame-id 選項",
+      "自動驗證 Figma 欄位與 JSON 欄位一致性"
+    ],
+    "notes": "2026-04-06 | 狀態: done | 實作: tools_node/sync-figma-proof-mapping.js（支援 --config/--frame-id/--dry-run/--list/--out/--family），scaffold-ui-spec-family.js 加入 --figma-frame-id 選項，需 FIGMA_TOKEN 環境變數才能呼叫 Figma API"
+  },
+  {
+    "id": "UI-2-0083",
+    "priority": "P1",
+    "phase": "F",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "started_at": "2026-04-06",
+    "completed_at": "2026-04-06",
+    "created_by_agent": "TechDirector",
+    "type": "qa-tooling",
+    "title": "Agent Strict Layout Validator 擴充",
+    "description": "擴充 validate-ui-specs.js，加入 --strict 模式，檢查 spacing/padding 合理性、family-specific slot 數量限制、content contract 必填欄位完整性，以及 bind path 是否已在 requiredFields 宣告。預防 AI 產出結構合法但視覺失控的 JSON。",
+    "related": [
+      "UI-2-0080",
+      "UI-2-0075"
+    ],
+    "depends": [
+      "UI-2-0075",
+      "UI-2-0080"
+    ],
+    "template_family": "all",
+    "content_contract": [],
+    "skin_fragments": [],
+    "smoke_route": "node tools_node/validate-ui-specs.js --strict",
+    "docs_backwritten": [
+      "docs/ui/layout-quality-rules.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "validate-ui-specs.js 新增 --strict 選項",
+      "至少 15 條 layout quality rules 實作",
+      "--check-content-contract 選項可驗證 requiredFields 完整性",
+      "所有現有 screen spec 在 --strict 模式下通過（或已記錄可接受的例外）",
+      "docs/ui/layout-quality-rules.md 補齊 rules 說明"
+    ],
+    "notes": "2026-04-06 | 狀態: done | 實作: validate-ui-specs.js --strict 模式，17條規則，5個layout加入validation.exceptions，docs/ui/layout-quality-rules.md，assets/resources/ui-spec/validation-rules.json"
+  },
+  {
+    "id": "UI-2-0084",
+    "priority": "P0",
+    "phase": "G",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "started_at": "2026-04-05",
+    "started_by_agent": "Agent1",
+    "created_by_agent": "TechDirector",
+    "type": "architecture",
+    "title": "FrameRecipe / MaterialRecipe 契約層",
+    "description": "把參考圖中的高品質視覺語法正式資料化：定義 frame/bleed/shadow/fill/material/ornament 的 recipe schema，讓高質感框體不再只存在於分析文件，而能被 skin、validator、scaffolder 與 Agent 共用。",
+    "related": [
+      "UI-2-0083",
+      "UI-2-0080"
+    ],
+    "depends": [
+      "UI-2-0083"
+    ],
+    "template_family": "all",
+    "content_contract": [],
+    "skin_fragments": [
+      "recipes/frame/*",
+      "recipes/material/*"
+    ],
+    "smoke_route": "node tools_node/validate-ui-specs.js --strict",
+    "docs_backwritten": [
+      "docs/keep.md",
+      "docs/UI 規格書.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "新增 FrameRecipe / MaterialRecipe schema 與對應 TS 型別",
+      "至少定義 dark-metal / parchment / gold-cta / destructive / tab 5 個 canonical family",
+      "recipe 可表達 frame / bleed / shadow / fill / ornament / state variant",
+      "skin 或 screen 可引用 recipe id 而非重複硬寫 slot 結構",
+      "正式文件回寫 recipe 語法與使用邊界"
+    ],
+    "notes": "2026-04-05 | 狀態: open | 驗證: pending | 變更: 高品質 UI 視覺語法資料化，作為後續 layered theme、AI 資產治理與 QA 的共同基礎 | 阻塞: 需以 UI-2-0083 的 strict 規則為最小底座\n2026-04-05 | 狀態: in-progress | 處理: 已確認 Phase G 8 張卡的推薦順序與依賴路線，鎖定 UI-2-0084 先做 FrameRecipe / MaterialRecipe 基礎設施，並切出 Agent1 / Agent2 的可並行工作包 | 驗證: 任務依賴盤點完成、brief 已補推進路線 | 阻塞: 無\n2026-04-05 | 狀態: done | 驗證: A1-1~A1-5 全批完成 | 交付: frame/material schema + 5 family recipes + TS types + loadRecipe + themeStack layered merge + R18/R19/R20 validator | 阻塞: none",
+    "completed_at": "2026-04-05"
+  },
+  {
+    "id": "UI-2-0085",
+    "priority": "P0",
+    "phase": "G",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "TechDirector",
+    "type": "runtime-support",
+    "title": "Layered Skin Theme Stack",
+    "description": "擴充 UISpecLoader / UISkinResolver，支援 global theme -> material recipe -> frame family -> screen skin -> state override 的疊層合成，讓 UI 視覺能像 Unity Prefab Variant / Theme ScriptableObject 一樣可繼承、可覆寫、可批次替換。",
+    "related": [
+      "UI-2-0084",
+      "UI-2-0075",
+      "UI-2-0083"
+    ],
+    "depends": [
+      "UI-2-0084"
+    ],
+    "template_family": "all",
+    "content_contract": [],
+    "skin_fragments": [
+      "theme/base",
+      "theme/family",
+      "theme/state"
+    ],
+    "smoke_route": "node tools_node/validate-ui-specs.js --strict --check-content-contract",
+    "docs_backwritten": [
+      "docs/keep.md",
+      "docs/UI技術規格書.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "UISpecLoader 支援多層 merge chain 而非單張 manifest Object.assign",
+      "UISkinResolver 可解析 layered slot 覆寫並保持向後相容",
+      "至少 2 個既有 screen 完成 migration 驗證",
+      "shared theme / family theme / state override 的優先順序文件化",
+      "既有單 manifest skin 不需改檔也能正常執行"
+    ],
+    "notes": "2026-04-05 | 狀態: in-progress | 處理: A1-5 themeStack layered merge 已在 UISpecLoader 完成；下一步 skin 基座檔案建立 | 阻塞: none | 2026-04-05 skin-base + 3 family skins 建立完成，themeStack 4-layer merge 驗證通過，encoding 5/5 OK",
+    "started_at": "2026-04-05",
+    "started_by_agent": "Agent1",
+    "completed_at": "2026-04-05"
+  },
+  {
+    "id": "UI-2-0086",
+    "priority": "P1",
+    "phase": "G",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "TechDirector",
+    "type": "qa-tooling",
+    "title": "Visual Asset QA Rule Engine",
+    "description": "把高品質參考圖的資產級規則落到工具：檢查 nine-slice 安全區、bleed 存在性、alpha fringe、atlas padding、字色對比、outline、陰影層、tile repeat 等，不只驗結構，還驗可用視覺品質。",
+    "related": [
+      "UI-2-0083",
+      "UI-2-0084",
+      "UI-2-0051"
+    ],
+    "depends": [
+      "UI-2-0084"
+    ],
+    "template_family": "all",
+    "content_contract": [],
+    "skin_fragments": [
+      "*.frame",
+      "*.bleed",
+      "*.shadow"
+    ],
+    "smoke_route": "node tools_node/validate-ui-specs.js --strict",
+    "docs_backwritten": [
+      "docs/ui/layout-quality-rules.md",
+      "docs/UI參考圖品質分析.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "新增資產級 QA 指令或子模式，可掃描 skin / sprite / atlas 問題",
+      "至少涵蓋 nine-slice、bleed、shadow、contrast、alpha fringe、atlas padding 6 類規則",
+      "規則結果可輸出 report 給 Agent2 compare board 使用",
+      "validation-rules.json 或等價設定檔正式接入規則引擎",
+      "現有高頻 family 跑一次 baseline 掃描"
+    ],
+    "notes": "2026-04-05 | 狀態: open | 驗證: pending | 變更: 從 layout hygiene 升級到 asset quality gate，避免 AI/美術輸出可跑但不耐看的資產 | 阻塞: 需先有 UI-2-0084 的 recipe 語意 | 2026-04-05 done by Agent1",
+    "completed_at": "2026-04-05"
+  },
+  {
+    "id": "UI-2-0087",
+    "priority": "P1",
+    "phase": "G",
+    "owner": "Agent2",
+    "status": "in-progress",
+    "created": "2026-04-05",
+    "created_by_agent": "TechDirector",
+    "type": "qa-pipeline",
+    "title": "Golden Preview Baseline + Compare Board",
+    "description": "建立 family 級 golden preview baseline、compare board 與差異標記流程，讓 Agent2 能對 Browser Review 截圖做固定驗收，不再只靠主觀描述『像不像參考圖』。",
+    "related": [
+      "UI-2-0082",
+      "UI-2-0086"
+    ],
+    "depends": [
+      "UI-2-0086"
+    ],
+    "template_family": "all",
+    "content_contract": [],
+    "skin_fragments": [
+      "family-baseline/*"
+    ],
+    "smoke_route": "node tools_node/capture-ui-screens.js --compare-baseline",
+    "docs_backwritten": [
+      "docs/UI品質檢核表.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "至少建立 detail-split / dialog-card / rail-list 3 個 family 的 golden baseline",
+      "compare board 能標示差異區與差異類型",
+      "基準圖、實拍圖、標註圖可同時輸出至 artifacts/ui-qa",
+      "Agent2 可用固定 smoke route 重複執行",
+      "驗收結論可回填任務卡 notes 而非散落聊天記錄"
+    ],
+    "notes": "2026-04-05 | 狀態: in-progress | 變更: 前置包啟動 A2-1 reference family mapping + A2-3 pilot template | 阻塞: compare board 正式實作等 UI-2-0086",
+    "started_at": "2026-04-05",
+    "started_by_agent": "Agent2"
+  },
+  {
+    "id": "UI-2-0088",
+    "priority": "P1",
+    "phase": "G",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "TechDirector",
+    "type": "pipeline-spec",
+    "title": "Proof Contract / Design AST 中間格式",
+    "description": "在 Figma / 參考圖與最終 layout+skin+screen 之間新增 machine-readable proof contract / design AST，描述 visual zones、component intents、frame family picks、spacing recipe、content slots 與 confidence，減少 Agent 每次重新猜畫面語意。",
+    "related": [
+      "UI-2-0082",
+      "UI-2-0081",
+      "UI-2-0084"
+    ],
+    "depends": [
+      "UI-2-0082",
+      "UI-2-0084"
+    ],
+    "template_family": "all",
+    "content_contract": [
+      "proof-contract-v1"
+    ],
+    "skin_fragments": [
+      "proof-mapping/*"
+    ],
+    "smoke_route": "node tools_node/sync-figma-proof-mapping.js --dry-run",
+    "docs_backwritten": [
+      "docs/keep.md",
+      "docs/UI 規格書.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "定義 proof-contract-v1 schema 與欄位詞彙表",
+      "sync-figma-proof-mapping.js 可輸出 proof contract 或等價 JSON",
+      "scaffolder 可讀 proof contract 做 family / slot / contract 預填",
+      "至少 2 張現有畫面完成 proof contract 試跑",
+      "Agent 生成流程不再直接從截圖跳到最終 screen json"
+    ],
+    "notes": "2026-04-05 | 狀態: open | 驗證: pending | 變更: 建立 Figma / 參考圖到 repo 契約的中間語言，降低 Agent 視覺推理的不確定性 | 阻塞: 依賴 UI-2-0082 與 UI-2-0084 | 2026-04-05 done by Agent1",
+    "completed_at": "2026-04-05"
+  },
+  {
+    "id": "UI-2-0089",
+    "priority": "P1",
+    "phase": "G",
+    "owner": "Agent2",
+    "status": "in-progress",
+    "created": "2026-04-05",
+    "created_by_agent": "TechDirector",
+    "type": "art-contract",
+    "title": "AI 生圖 ArtRecipe 治理",
+    "description": "建立 AI 生圖資產治理規範：哪些資產能生成、哪些只能輔助生成、prompt / negative prompt / seed / post-process / approval / lineage 如何記錄，避免 AI 圖直接滲進正式 UI 而失去可維護性。",
+    "related": [
+      "UI-2-0084",
+      "UI-2-0088"
+    ],
+    "depends": [
+      "UI-2-0084",
+      "UI-2-0088"
+    ],
+    "template_family": "all",
+    "content_contract": [
+      "art-recipe-v1"
+    ],
+    "skin_fragments": [
+      "ai-source/*",
+      "approved-derivatives/*"
+    ],
+    "smoke_route": "artifacts/ui-source/ai-recipes/*.json validation",
+    "docs_backwritten": [
+      "docs/美術素材規劃與使用說明.md",
+      "docs/UI參考圖品質分析.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "定義 ArtRecipe manifest（prompt / negativePrompt / seed / source / approval / postProcess / lineage）",
+      "明確列出可 AI 生成與禁止直接 AI 生成的資產類型",
+      "至少 1 套 AI 資產試產流程完成並留下 lineage",
+      "compare board 可追蹤某資產是否來自 AI 與後處理版本",
+      "與正式資產命名規則對齊"
+    ],
+    "notes": "2026-04-05 | 狀態: in-progress | 變更: 前置包啟動 A2-2 AI 資產治理盤點; MaterialRecipe.aiGenerated + artRecipeRef 已預留 | 阻塞: ArtRecipe manifest 等 UI-2-0088 proof-contract 完成\n2026-04-06 | 狀態: in-progress | 處理: ArtRecipe TypeScript 介面已在 UISpecTypes.ts 正式定義（含 prompt/negativePrompt/seed/postProcess/approvalStatus/approvedBy/approvedAt/basedOn/lineage），可/禁止 AI 生成資產分類已寫入 JSDoc 說明；4 份 art-recipe JSON 已存在 artifacts/ui-source/ai-recipes/ | 驗證: get_errors 0 錯誤 | 阻塞: 至少 1 套試產流程（lineage 填入）尚待 Agent2 執行生圖",
+    "started_at": "2026-04-05",
+    "started_by_agent": "Agent2"
+  },
+  {
+    "id": "UI-2-0090",
+    "priority": "P1",
+    "phase": "G",
+    "owner": "Agent1",
+    "status": "done",
+    "created": "2026-04-05",
+    "created_by_agent": "TechDirector",
+    "type": "tooling",
+    "title": "UI Skill Orchestration Pack",
+    "description": "把新的 UI 量產鏈拆成可重用 skill：ui-reference-decompose、ui-family-architect、ui-asset-gen-director、ui-asset-qc、ui-preview-judge，並規範各 skill 的輸入 / 輸出 artifact，讓 Agent 不再每輪重新發明 SOP。",
+    "related": [
+      "UI-2-0088",
+      "UI-2-0089",
+      "UI-2-0083"
+    ],
+    "depends": [
+      "UI-2-0088",
+      "UI-2-0089"
+    ],
+    "template_family": "all",
+    "content_contract": [
+      "proof-contract-v1",
+      "art-recipe-v1"
+    ],
+    "skin_fragments": [],
+    "smoke_route": "skill dry-run on one reference screen",
+    "docs_backwritten": [
+      "docs/keep.md",
+      ".github/skills/",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "至少 5 個 UI 專用 skill 定義完成",
+      "每個 skill 都有固定 input artifact 與 output artifact",
+      "至少 1 條從 reference -> proof contract -> scaffold -> QA 的串接示範",
+      "Skill 邊界寫清楚，避免一個 skill 同時做設計、生成、驗收",
+      "Agent1 / Agent2 的使用分工文件化"
+    ],
+    "notes": "2026-04-05 | 狀態: open | 驗證: pending | 變更: 把新一代 UI pipeline 固化成 skill 組合而非口頭流程 | 阻塞: 依賴 UI-2-0088 proof contract 與 UI-2-0089 AI 治理先定義完成",
+    "completedAt": "2026-04-05"
+  },
+  {
+    "id": "UI-2-0091",
+    "priority": "P1",
+    "phase": "G",
+    "owner": "Agent2",
+    "status": "open",
+    "created": "2026-04-05",
+    "created_by_agent": "TechDirector",
+    "type": "asset-direction",
+    "title": "高品質框體家族 Pilot 資產包",
+    "description": "以新 recipe + layered theme + AI 治理流程為基礎，先做一批可落地的高品質框體 pilot：dark-metal、parchment、gold-cta。要求有 frame / bleed / shadow / fill 的完整分層、可量產 slot 命名，以及 Browser Review 可比對的實拍結果。",
+    "related": [
+      "UI-2-0084",
+      "UI-2-0085",
+      "UI-2-0087",
+      "UI-2-0089"
+    ],
+    "depends": [
+      "UI-2-0084",
+      "UI-2-0085",
+      "UI-2-0089"
+    ],
+    "template_family": "multi-family",
+    "content_contract": [],
+    "skin_fragments": [
+      "ui-common-metal.dark-frame",
+      "ui-common-paper.parchment-frame",
+      "ui-common-metal.gold-cta"
+    ],
+    "smoke_route": "Browser Review compare on 3 pilot screens",
+    "docs_backwritten": [
+      "docs/美術素材規劃與使用說明.md",
+      "docs/UI參考圖品質分析.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "完成 3 個可正式引用的 frame family pilot 資產包",
+      "每個 family 都有 frame / bleed / shadow / fill 分層與 slot 命名規範",
+      "至少 3 張試點 screen 套用後完成 compare board 驗收",
+      "AI 輔助生成資產皆有 lineage 與 approval 記錄",
+      "沉成可複用 fragments，而非只服務單一畫面"
+    ],
+    "notes": "2026-04-05 | 狀態: open | 驗證: pending | 變更: 用一批正式可用 pilot 資產證明新架構能同時達成高品質與量產 | 阻塞: 依賴 UI-2-0084 / UI-2-0085 / UI-2-0089"
+  },
+  {
+    "id": "UI-2-0092",
+    "priority": "P1",
+    "phase": "G",
+    "owner": "Agent1",
+    "status": "open",
+    "created": "2026-04-05",
+    "created_by_agent": "Agent2",
+    "type": "asset-generation",
+    "title": "Jade / Crest / Rarity 正式 family 產出",
+    "description": "為 GeneralDetailBloodlineV3 產出可正式掛 runtime 的 jade-parchment-panel-final、crest-medallion-final、jade-rarity-badge-final，完成從 proof / v3_parts 到 v3_final 的切換與驗收。",
+    "related": [
+      "UI-2-0054",
+      "UI-2-0087",
+      "UI-2-0089",
+      "UI-2-0091"
+    ],
+    "depends": [
+      "UI-2-0089",
+      "UI-2-0091"
+    ],
+    "template_family": "detail-split",
+    "content_contract": [
+      "rarityTier",
+      "crestState",
+      "crestFaceAsset"
+    ],
+    "skin_fragments": [
+      "general_detail/jade-parchment-panel-final",
+      "general_detail/crest-medallion-final",
+      "general_detail/jade-rarity-badge-final"
+    ],
+    "smoke_route": "node tools_node/capture-ui-screens.js --target GeneralDetailOverview --outDir artifacts/ui-qa/UI-2-0092/final-verification-retry",
+    "docs_backwritten": [
+      "docs/keep.md",
+      "docs/UI 規格書.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "GeneralDetailBloodlineV3 skin 不再引用 proof 路徑",
+      "jade-parchment-panel-final 完成 header / body / frame / fill family",
+      "crest-medallion-final 完成 ring / face 並與 jade family 一致",
+      "jade-rarity-badge-final 與 jade-parchment panel 語言一致",
+      "capture-ui-screens.js --target GeneralDetailOverview 可得到可接受結果"
+    ],
+    "notes": "2026-04-05 | 狀態: open | 驗證: final-verification-retry 仍持續收斂 | 變更: jade / crest / badge family 已逐步接到 v3_final，等待最終美術完成度過線 | 阻塞: 無"
+  },
+  {
+    "id": "UI-2-0093",
+    "priority": "P1",
+    "phase": "G",
+    "owner": "Agent2",
+    "status": "in-progress",
+    "created": "2026-04-06",
+    "created_by_agent": "Agent2",
+    "type": "layout-content-polish",
+    "title": "GeneralDetailBloodlineV3 Canonical Layout / Content Polish",
+    "description": "延續 UI-2-0092 的 final family 接線結果，開始收斂 GeneralDetailBloodlineV3 右側 overview 資訊區的版面密度、欄位階層與 sample content。重點是消除血脈摘要重疊、弱化左上空白框感，並把 crest / bloodline / summary 模組拉回更接近 canonical reference 的乾淨結構。",
+    "related": [
+      "UI-2-0054",
+      "UI-2-0059",
+      "UI-2-0091",
+      "UI-2-0092"
+    ],
+    "depends": [
+      "UI-2-0092"
+    ],
+    "template_family": "detail-split",
+    "content_contract": [
+      "coreStatsValue",
+      "roleValue",
+      "traitValue",
+      "bloodlineBody",
+      "crestHint"
+    ],
+    "skin_fragments": [
+      "general_detail/jade-parchment-panel-final",
+      "general_detail/crest-medallion-final",
+      "general_detail/story-strip-final"
+    ],
+    "smoke_route": "node tools_node/capture-ui-screens.js --target GeneralDetailOverview --outDir artifacts/ui-qa/UI-2-0093/r16-layout-polish",
+    "docs_backwritten": [
+      "docs/keep.md",
+      "docs/UI 規格書.md",
+      "docs/cross-reference-index.md"
+    ],
+    "acceptance": [
+      "血脈摘要區不再出現欄位與內文互相重疊",
+      "左上提示區不再出現突兀空白框或 ribbon 殘影",
+      "overview sample content 明顯變短，閱讀節奏更接近 canonical reference",
+      "crest 區節點結構回到卡內整合，不再依賴外部 overlay 疊放",
+      "capture-ui-screens.js --target GeneralDetailOverview 可得到可比較結果"
+    ],
+    "notes": "2026-04-06 | 狀態: in-progress | 處理: r16-layout-polish 收斂中；crest 模組與 header area 仍有空白 offset | 驗證: smoke-capture 待確認 | 阻塞: 依賴 DALL-E 3 資產最終交付\n2026-04-06 | 狀態: in-progress | 處理: GeneralDetailOverviewShell 修補完成（mythic tier + story strip 文字繫結 + PortraitRarityFrame 連線）；LobbyScene.waitForReady() 修正 headless 時序問題 | 驗證: capture-ui-screens.js --target GeneralDetailOverview 執行成功，截圖位於 artifacts/ui-qa/UI-2-0093/r16-layout-polish/GeneralDetailOverview.png | 阻塞: 無"
+  }
+]

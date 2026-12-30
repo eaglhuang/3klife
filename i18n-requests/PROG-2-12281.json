@@ -1,0 +1,11 @@
+{
+  "task": "PROG-2-12281",
+  "requests": [
+    { "key": "orientation.demo.title", "zhTW": "直橫屏切換示範", "screen": "orientation", "maxWidth": 10, "note": "Dev demo screen title; plain noun phrase." },
+    { "key": "orientation.demo.auto", "zhTW": "自動", "screen": "orientation", "maxWidth": 4, "note": "Button: follow device/window orientation." },
+    { "key": "orientation.demo.landscape", "zhTW": "橫屏", "screen": "orientation", "maxWidth": 4, "note": "Button and label: landscape orientation." },
+    { "key": "orientation.demo.portrait", "zhTW": "直屏", "screen": "orientation", "maxWidth": 4, "note": "Button and label: portrait orientation." },
+    { "key": "orientation.demo.info", "zhTW": "目前：{0}　設計 {1}×{2}", "screen": "orientation", "maxWidth": 16, "note": "Status line. {0}=orientation name, {1}=design width, {2}=design height (numbers)." },
+    { "key": "orientation.demo.content", "zhTW": "中央內容區（只改尺寸位置，不重建節點）", "screen": "orientation", "maxWidth": 22, "note": "Dev demo body text explaining that rotation only re-lays out existing nodes." }
+  ]
+}

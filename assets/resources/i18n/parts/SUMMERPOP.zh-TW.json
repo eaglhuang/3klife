@@ -1,0 +1,8 @@
+{
+  "ui.academy.summerpopup.heading": "夏訓事件",
+  "ui.academy.summerpopup.statsTitle": "數值變化",
+  "ui.academy.summerpopup.moodTitle": "心情變化",
+  "ui.academy.summerpopup.noStats": "這次沒有數值變化",
+  "ui.academy.summerpopup.stat.entry": "{0} {1}",
+  "ui.academy.summerpopup.confirm": "確定"
+}

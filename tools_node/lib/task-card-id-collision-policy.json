@@ -1,0 +1,6 @@
+{
+  "description": "Report-only guard for hand-filled card ids: which files count as cards and what an id looks like.",
+  "scanRoots": ["docs/agent-briefs/tasks", "docs/tasks"],
+  "cardFileSuffixes": ["_task.md", ".md"],
+  "cardIdPattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\\d+$"
+}

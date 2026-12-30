@@ -1,0 +1,7 @@
+{
+  "ui.academy.achv.panel.title": "Academy Achievement Codex",
+  "ui.academy.achv.panel.unlocked": "Unlocked ({0})",
+  "ui.academy.achv.panel.locked": "Not yet ({0})",
+  "ui.academy.achv.panel.progress": "Progress {0} / {1}",
+  "ui.academy.achv.panel.empty": "Nothing here yet. Go read a few more books."
+}

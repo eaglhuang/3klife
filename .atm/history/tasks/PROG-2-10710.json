@@ -1,0 +1,237 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-10710",
+  "title": "Sync ATM 0.1.35 runner (Windows close fix)",
+  "status": "done",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-10710` and closed with `node atm.mjs taskflow close --task PROG-2-10710`."
+  ],
+  "deliverables": [
+    "atm.mjs",
+    ".atm/runtime/pinned-runner.json"
+  ],
+  "scopePaths": [
+    "atm.mjs",
+    ".atm/runtime/pinned-runner.json"
+  ],
+  "validators": [
+    "node atm.mjs --version"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-10710.md",
+    "sectionTitle": "PROG-2-10710",
+    "headingLine": 30,
+    "hash": "e753e88e029b6049",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/sync-0135",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-10710.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:e753e88e029b6049282e7e9ef568d392fb1b4e8019cef01e64d0ca09e243e5ef",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-04T09:50:13.469Z"
+    }
+  },
+  "importedAt": "2026-12-04T09:50:13.469Z",
+  "workAdmission": {
+    "recoveryMode": "auto",
+    "resolvedRecoveryMode": "disabled",
+    "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.atm.mjs.version",
+      "command": "node atm.mjs --version",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-04T10-38-11-899Z-close-9904e2156fab",
+  "lastTransitionAt": "2026-12-04T10:38:11.899Z",
+  "ledgerContractVersion": "task-ledger/v1",
+  "owner": "claude-sonnet-5-5",
+  "reservedAt": "2026-12-04T10:34:44.512Z",
+  "promotedAt": "2026-12-04T10:34:44.521Z",
+  "claim": {
+    "actorId": "claude-sonnet-5-5",
+    "leaseId": "lease-2bdba26db2e5",
+    "claimedAt": "2026-12-04T10:34:44.531Z",
+    "heartbeatAt": "2026-12-04T10:38:11.881Z",
+    "ttlSeconds": 1800,
+    "files": [
+      ".atm/history/tasks/PROG-2-10710.json",
+      ".atm/runtime/pinned-runner.json",
+      "atm.mjs"
+    ],
+    "state": "released",
+    "laneSession": {
+      "laneSessionId": "lane-20261204103445-claude-sonnet-5-5-dedf592ed8",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261204103445-claude-sonnet-5-5-dedf592ed8\""
+    },
+    "reason": "Runner sync squash commit co-delivers the card file and import records with the scoped runner files."
+  },
+  "startedAt": "2026-12-04T10:34:44.531Z",
+  "startedByActor": "claude-sonnet-5-5",
+  "workAdmissionTicket": {
+    "schemaId": "atm.workAdmissionTicket.v1",
+    "specVersion": "0.1.0",
+    "ticketId": "wat-a2c3d10b9ec64fa8",
+    "ticketDigest": "sha256:a2c3d10b9ec64fa8a1a058bc635ad497a7ff0c7668b3b65366e874c504114993",
+    "taskId": "PROG-2-10710",
+    "origin": "claim",
+    "actorId": "claude-sonnet-5-5",
+    "laneSessionId": "lane-20261204103445-claude-sonnet-5-5-dedf592ed8",
+    "claimGeneration": "lease-2bdba26db2e5",
+    "issuedAt": "2026-12-04T10:34:44.531Z",
+    "expiresAt": "2026-12-04T11:04:44.531Z",
+    "scopeDigest": "sha256:26d2bb4f3ab1f547c43643cafb26104bf8809cfea9a3835d09a080d9304987ae",
+    "runnerSelection": {
+      "runnerKind": "frozen",
+      "runnerRef": "release/atm-onefile/atm.mjs",
+      "selectedAt": "2026-12-04T10:34:44.531Z"
+    },
+    "grants": [
+      {
+        "kind": "file-write",
+        "values": [
+          ".atm/history/evidence/PROG-2-10710.*",
+          ".atm/history/task-events/PROG-2-10710/**",
+          ".atm/history/tasks/PROG-2-10710.json",
+          ".atm/runtime/pinned-runner.json",
+          "atm.mjs"
+        ],
+        "digest": "sha256:aac1f53deb257667d185265f531a18e2b9dca4ce584b56e9407717ce0eaeedc1"
+      },
+      {
+        "kind": "lifecycle-operation",
+        "values": [
+          "close",
+          "commit",
+          "push",
+          "stage",
+          "write"
+        ],
+        "digest": "sha256:a2f98ae20b476885ded7ed9f79b94ad99cf2b615779e9a8cc266680fc60f009f"
+      },
+      {
+        "kind": "process-manifest",
+        "values": [],
+        "digest": "sha256:706ceedd89f6ac8c08a76e915fa88ba979c4552a0890c95d8f9e01cc090afb8f"
+      }
+    ],
+    "deferredForeignResidue": [],
+    "recovery": {
+      "requestedMode": "auto",
+      "resolvedMode": "disabled",
+      "reasons": [
+        "low-risk-task"
+      ],
+      "maxSavePoints": 0,
+      "perTaskByteBudget": 0,
+      "repositoryByteBudget": 0,
+      "handoffTtlSeconds": 0,
+      "tempRoot": ".atm/runtime/work-admission-temp",
+      "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+    }
+  },
+  "startedBySessionId": "session-20261204103444-claude-sonnet-5-5-PROG-2-10710-e583d15673",
+  "taskDirectionLock": {
+    "schemaId": "atm.taskDirectionLock.v1",
+    "specVersion": "0.1.0",
+    "taskId": "PROG-2-10710",
+    "batchId": null,
+    "scopeKey": null,
+    "queueId": null,
+    "queueIndex": null,
+    "allowedFiles": [
+      ".atm/history/evidence/PROG-2-10710.*",
+      ".atm/history/task-events/PROG-2-10710/**",
+      ".atm/history/tasks/PROG-2-10710.json",
+      ".atm/runtime/pinned-runner.json",
+      "atm.mjs"
+    ],
+    "planningReadOnlyPaths": [],
+    "planningMirrorPaths": [],
+    "allowPlanningMirror": false,
+    "promptHash": "9c25dbfe0ef927819b39b5e17979984d6ec224999ddb1340bc2e64763ebb85af",
+    "actorId": "claude-sonnet-5-5",
+    "sessionId": "session-20261204103444-claude-sonnet-5-5-PROG-2-10710-e583d15673",
+    "laneSession": {
+      "laneSessionId": "lane-20261204103445-claude-sonnet-5-5-dedf592ed8",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261204103445-claude-sonnet-5-5-dedf592ed8\""
+    },
+    "createdAt": "2026-12-04T10:34:54.296Z",
+    "status": "active"
+  },
+  "closedAt": "2026-12-04T10:38:11.881Z",
+  "closedByActor": "claude-sonnet-5-5",
+  "closedBySessionId": "session-20261204103444-claude-sonnet-5-5-PROG-2-10710-e583d15673",
+  "closeReason": "Runner sync squash commit co-delivers the card file and import records with the scoped runner files."
+}

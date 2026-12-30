@@ -1,0 +1,131 @@
+{
+  "id": "academy-support-formation-default",
+  "version": 1,
+  "bundle": "lobby_ui",
+  "atlasPolicy": "lobby_ui",
+  "slots": {
+    "academy.supportform.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "#000000",
+      "alpha": 160
+    },
+    "academy.supportform.panel.bg": {
+      "kind": "color-rect",
+      "color": "#E2CFA6",
+      "alpha": 255
+    },
+    "academy.supportform.bar.bg": {
+      "kind": "color-rect",
+      "color": "#3B2A17",
+      "alpha": 255
+    },
+    "academy.supportform.card.bg": {
+      "kind": "color-rect",
+      "color": "#FFFDF5",
+      "alpha": 255
+    },
+    "academy.supportform.slot.bg": {
+      "kind": "color-rect",
+      "color": "#F3E7C8",
+      "alpha": 255
+    },
+    "academy.supportform.selected.bg": {
+      "kind": "color-rect",
+      "color": "#C9A24A",
+      "alpha": 200
+    },
+    "academy.supportform.close.bg": {
+      "kind": "color-rect",
+      "color": "#8A2424",
+      "alpha": 255
+    },
+    "academy.supportform.confirm.bg": {
+      "kind": "color-rect",
+      "color": "#2F6B3A",
+      "alpha": 255
+    },
+    "academy.supportform.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 48,
+      "lineHeight": 62,
+      "color": "#F4E3B5",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.supportform.label.hint": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 26,
+      "lineHeight": 34,
+      "color": "#7A5C2E",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "academy.supportform.label.header": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 42,
+      "color": "#3B2A17",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.supportform.label.name": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#3B2A17",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "academy.supportform.label.reason": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 24,
+      "lineHeight": 31,
+      "color": "#8A2424",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "academy.supportform.label.empty": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 26,
+      "lineHeight": 34,
+      "color": "#7A5C2E",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "academy.supportform.label.error": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 26,
+      "lineHeight": 34,
+      "color": "#8A2424",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK"
+    },
+    "academy.supportform.label.button": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#F4E3B5",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    }
+  }
+}

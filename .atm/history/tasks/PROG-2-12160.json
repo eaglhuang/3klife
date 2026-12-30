@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-12160",
+  "title": "i18n translation-manager permission gate (CI)",
+  "status": "done",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-12160` and closed with `node atm.mjs taskflow close --task PROG-2-12160`."
+  ],
+  "deliverables": [
+    "docs/i18n-translation-policy.json",
+    "docs/i18n-translation-permissions.md",
+    "tools_node/i18n-permission-check.js",
+    "tests/I18nPermission.test.ts",
+    ".github/workflows/unit-tests.yml",
+    "docs/agent-briefs/tasks/PROG/PROG-2-12160.md"
+  ],
+  "scopePaths": [
+    "docs/i18n-translation-policy.json",
+    "docs/i18n-translation-permissions.md",
+    "tools_node/i18n-permission-check.js",
+    "tests/I18nPermission.test.ts",
+    ".github/workflows/unit-tests.yml",
+    "docs/agent-briefs/tasks/PROG/PROG-2-12160.md"
+  ],
+  "validators": [
+    "node tools_node/i18n-permission-check.js"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_MECHANICAL_SPLIT_SCOPE_CHECKLIST",
+      "severity": "warning",
+      "field": "scopePaths",
+      "message": "Mechanical split/facade/module task appears to declare a narrow file boundary. Before the first delivery commit, review sibling files such as types.ts, shared.ts, constants.ts, registry files, and lane modules; add all expected paths once with `node atm.mjs tasks scope add --task <id> --paths <paths> --json`.",
+      "candidates": [
+        "docs/i18n-translation-policy.json",
+        "docs/i18n-translation-permissions.md",
+        "tools_node/i18n-permission-check.js",
+        "tests/I18nPermission.test.ts",
+        ".github/workflows/unit-tests.yml",
+        "docs/agent-briefs/tasks/PROG/PROG-2-12160.md"
+      ]
+    },
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-12160.md",
+    "sectionTitle": "PROG-2-12160",
+    "headingLine": 38,
+    "hash": "863fd841e8402bb3",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/i18n-1",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-12160.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:863fd841e8402bb3cec08b4dc4d17aee8fe7c7b687f790cb1184f12ace2b0201",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-12T13:15:51.564Z"
+    }
+  },
+  "importedAt": "2026-12-12T13:15:51.564Z",
+  "workAdmission": {
+    "recoveryMode": "auto",
+    "resolvedRecoveryMode": "disabled",
+    "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.tools.node.i18n.permission.check.js",
+      "command": "node tools_node/i18n-permission-check.js",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-12T13-18-28-513Z-close-efcda87304dc",
+  "lastTransitionAt": "2026-12-12T13:18:28.513Z",
+  "ledgerContractVersion": "task-ledger/v1",
+  "owner": "claude-sonnet-5-5",
+  "reservedAt": "2026-12-12T13:16:00.459Z",
+  "promotedAt": "2026-12-12T13:16:00.466Z",
+  "claim": {
+    "actorId": "claude-sonnet-5-5",
+    "leaseId": "lease-049aabb808be",
+    "claimedAt": "2026-12-12T13:16:00.472Z",
+    "heartbeatAt": "2026-12-12T13:18:28.501Z",
+    "ttlSeconds": 1800,
+    "files": [
+      ".atm/history/tasks/PROG-2-12160.json",
+      ".github/workflows/unit-tests.yml",
+      "docs/agent-briefs/tasks/PROG/PROG-2-12160.md",
+      "docs/i18n-translation-permissions.md",
+      "docs/i18n-translation-policy.json",
+      "tests/I18nPermission.test.ts",
+      "tools_node/i18n-permission-check.js"
+    ],
+    "state": "released",
+    "laneSession": {
+      "laneSessionId": "lane-20261212131602-claude-sonnet-5-5-7eab13637f",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261212131602-claude-sonnet-5-5-7eab13637f\""
+    },
+    "reason": "closed"
+  },
+  "startedAt": "2026-12-12T13:16:00.472Z",
+  "startedByActor": "claude-sonnet-5-5",
+  "workAdmissionTicket": {
+    "schemaId": "atm.workAdmissionTicket.v1",
+    "specVersion": "0.1.0",
+    "ticketId": "wat-e5fb3810f744af36",
+    "ticketDigest": "sha256:e5fb3810f744af3605f23828b8d981f21a9969661b2c9263a81d390cc617ac65",
+    "taskId": "PROG-2-12160",
+    "origin": "claim",
+    "actorId": "claude-sonnet-5-5",
+    "laneSessionId": "lane-20261212131602-claude-sonnet-5-5-7eab13637f",
+    "claimGeneration": "lease-049aabb808be",
+    "issuedAt": "2026-12-12T13:16:00.472Z",
+    "expiresAt": "2026-12-12T13:46:00.472Z",
+    "scopeDigest": "sha256:55fa47db7849af65124b849467b2ac790f582f10a2f86a8c6b104bb3030e0a8e",
+    "runnerSelection": {
+      "runnerKind": "frozen",
+      "runnerRef": "release/atm-onefile/atm.mjs",
+      "selectedAt": "2026-12-12T13:16:00.472Z"
+    },
+    "grants": [
+      {
+        "kind": "file-write",
+        "values": [
+          ".atm/history/evidence/PROG-2-12160.*",
+          ".atm/history/task-events/PROG-2-12160/**",
+          ".atm/history/tasks/PROG-2-12160.json",
+          ".github/workflows/unit-tests.yml",
+          "docs/agent-briefs/tasks/PROG/PROG-2-12160.md",
+          "docs/i18n-translation-permissions.md",
+          "docs/i18n-translation-policy.json",
+          "tests/I18nPermission.test.ts",
+          "tools_node/i18n-permission-check.js"
+        ],
+        "digest": "sha256:7453f1061e5e89f1e0cf648c58af41d23782e80630865131380e924f28f67f82"
+      },
+      {
+        "kind": "lifecycle-operation",
+        "values": [
+          "close",
+          "commit",
+          "push",
+          "stage",
+          "write"
+        ],
+        "digest": "sha256:a2f98ae20b476885ded7ed9f79b94ad99cf2b615779e9a8cc266680fc60f009f"
+      },
+      {
+        "kind": "process-manifest",
+        "values": [],
+        "digest": "sha256:706ceedd89f6ac8c08a76e915fa88ba979c4552a0890c95d8f9e01cc090afb8f"
+      }
+    ],
+    "deferredForeignResidue": [],
+    "recovery": {
+      "requestedMode": "auto",
+      "resolvedMode": "disabled",
+      "reasons": [
+        "low-risk-task"
+      ],
+      "maxSavePoints": 0,
+      "perTaskByteBudget": 0,
+      "repositoryByteBudget": 0,
+      "handoffTtlSeconds": 0,
+      "tempRoot": ".atm/runtime/work-admission-temp",
+      "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+    }
+  },
+  "startedBySessionId": "session-20261212131600-claude-sonnet-5-5-PROG-2-12160-869928b862",
+  "taskDirectionLock": {
+    "schemaId": "atm.taskDirectionLock.v1",
+    "specVersion": "0.1.0",
+    "taskId": "PROG-2-12160",
+    "batchId": null,
+    "scopeKey": null,
+    "queueId": null,
+    "queueIndex": null,
+    "allowedFiles": [
+      ".atm/history/evidence/PROG-2-12160.*",
+      ".atm/history/task-events/PROG-2-12160/**",
+      ".atm/history/tasks/PROG-2-12160.json",
+      ".github/workflows/unit-tests.yml",
+      "docs/agent-briefs/tasks/PROG/PROG-2-12160.md",
+      "docs/i18n-translation-permissions.md",
+      "docs/i18n-translation-policy.json",
+      "tests/I18nPermission.test.ts",
+      "tools_node/i18n-permission-check.js"
+    ],
+    "planningReadOnlyPaths": [],
+    "planningMirrorPaths": [],
+    "allowPlanningMirror": false,
+    "promptHash": "d998e6242cb390507c6215a9791a569771e3df5ee01db94f738558b007f99c83",
+    "actorId": "claude-sonnet-5-5",
+    "sessionId": "session-20261212131600-claude-sonnet-5-5-PROG-2-12160-869928b862",
+    "laneSession": {
+      "laneSessionId": "lane-20261212131602-claude-sonnet-5-5-7eab13637f",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261212131602-claude-sonnet-5-5-7eab13637f\""
+    },
+    "createdAt": "2026-12-12T13:16:11.485Z",
+    "status": "active"
+  },
+  "closedAt": "2026-12-12T13:18:28.501Z",
+  "closedByActor": "claude-sonnet-5-5",
+  "closedBySessionId": "session-20261212131600-claude-sonnet-5-5-PROG-2-12160-869928b862"
+}

@@ -1,0 +1,63 @@
+{
+  "screenId": "character-ds3-main",
+  "verdict": "pass",
+  "metrics": {
+    "screenshotZoneConfidence": 0.8333333333333334,
+    "motionPresenceRate": 1,
+    "interactionSuccessRate": 1,
+    "buttonStateLayerCoverage": 1,
+    "compositeReviewCoverage": 1
+  },
+  "zones": [
+    {
+      "node": "CharacterDs3Main_div_2",
+      "width": 1190,
+      "height": 1080,
+      "stableBounds": true,
+      "zone": "portrait"
+    },
+    {
+      "node": "PortraitImage",
+      "width": 595,
+      "height": 1058,
+      "stableBounds": true,
+      "zone": "portrait"
+    },
+    {
+      "node": "CharacterDs3Main_button_1",
+      "width": 96,
+      "height": 96,
+      "stableBounds": true,
+      "zone": "portrait"
+    },
+    {
+      "node": "CharacterDs3Main_button_2",
+      "width": 96,
+      "height": 96,
+      "stableBounds": true,
+      "zone": "portrait"
+    },
+    {
+      "node": "PortraitFooterTitle",
+      "width": 177,
+      "height": 29,
+      "stableBounds": true,
+      "zone": "portrait"
+    },
+    {
+      "node": "CharacterDs3Main_div_4",
+      "width": "62%",
+      "height": null,
+      "stableBounds": false,
+      "zone": "bloodline"
+    }
+  ],
+  "stateLayerIssues": [],
+  "compositeReviewRequired": [],
+  "effectReview": [
+    "css-effect-needs-art-review",
+    "css-transform-manual-layout-risk",
+    "overflow-hidden-clipping-risk"
+  ],
+  "blockers": []
+}

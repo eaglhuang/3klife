@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "zhu-yi",
+ "lines": {
+  "greet_friend": [
+   "嘿，是你啊！最近軍務可還順手？"
+  ],
+  "greet_friend_busy": [
+   "瞧你正忙，先去吧，改天再聊。",
+   "我看你手上有事，簡單打個招呼，回頭見。"
+  ]
+ }
+}

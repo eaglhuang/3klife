@@ -1,0 +1,94 @@
+{
+  "id": "academy-midterm-progress-bar-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyMidtermProgressBarRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "MidtermProgressBar",
+        "id": "midtermBarRoot",
+        "widget": {
+          "left": "25%",
+          "right": "25%",
+          "top": "2%",
+          "bottom": "88%"
+        },
+        "skinSlot": "academy.midtermbar.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "MidtermBarTitle",
+            "id": "midtermBarTitle",
+            "widget": { "left": "2%", "right": "60%", "top": "4%", "bottom": "60%" },
+            "text": "",
+            "styleSlot": "academy.midtermbar.label.title"
+          },
+          {
+            "type": "label",
+            "name": "MidtermBarNow",
+            "id": "midtermBarNow",
+            "widget": { "left": "40%", "right": "2%", "top": "4%", "bottom": "60%" },
+            "text": "",
+            "styleSlot": "academy.midtermbar.label.now"
+          },
+          {
+            "type": "panel",
+            "name": "MidtermBarTrack",
+            "id": "midtermBarTrack",
+            "widget": { "left": "2%", "right": "2%", "top": "44%", "bottom": "44%" },
+            "skinSlot": "academy.midtermbar.track",
+            "children": [
+              {
+                "type": "panel",
+                "name": "MidtermBarFill",
+                "id": "midtermBarFill",
+                "widget": { "left": "0%", "right": "100%", "top": "0%", "bottom": "0%" },
+                "skinSlot": "academy.midtermbar.fill.noTrend"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "MidtermBarProjected",
+            "id": "midtermBarProjected",
+            "widget": { "left": "2%", "right": "66%", "top": "60%", "bottom": "4%" },
+            "text": "",
+            "styleSlot": "academy.midtermbar.label.projected"
+          },
+          {
+            "type": "label",
+            "name": "MidtermBarRemaining",
+            "id": "midtermBarRemaining",
+            "widget": { "left": "34%", "right": "34%", "top": "60%", "bottom": "4%" },
+            "text": "",
+            "styleSlot": "academy.midtermbar.label.remaining"
+          },
+          {
+            "type": "label",
+            "name": "MidtermBarStatus",
+            "id": "midtermBarStatus",
+            "widget": { "left": "66%", "right": "2%", "top": "60%", "bottom": "4%" },
+            "text": "",
+            "styleSlot": "academy.midtermbar.label.status"
+          }
+        ]
+      }
+    ]
+  }
+}

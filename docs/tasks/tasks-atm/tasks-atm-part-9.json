@@ -1,0 +1,138 @@
+[
+  {
+    "doc_id": "doc_task_0325",
+    "id": "ATM-2-0022",
+    "title": "Rollback Registry Pointer & 三段 hash Proof",
+    "owner": "vs-code-gpt-5.4-mini",
+    "priority": "P0",
+    "status": "done",
+    "type": "registry",
+    "phase": "ATM-2",
+    "created": "2026-05-06",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-08T17:43:43.6770374+08:00",
+    "started_by_agent": "vs-code-gpt-5.4-mini",
+    "chain_id": "ATM-EVOLUTION-V2",
+    "chain_step": "9/11",
+    "sensor_triggered_by": "atm-evolution-plan-v2",
+    "description": "提供 atm rollback CLI 與 rollback-proof：將 currentVersion 指回歷史版本，並驗證 spec/code/test 三段 hash 與目標 entry 完全一致。",
+    "related": [],
+    "depends": [
+      "ATM-2-0014",
+      "ATM-2-0021"
+    ],
+    "acceptance": [
+      "CLI atm rollback --atom <id> --to <ver> --plan 先輸出 dry-run plan；--apply 才真正寫 registry",
+      "rollback 後 atm verify --self 必須顯示 spec/code/test 三段 hash 與目標版本完全一致；任一不符即 hard fail，產出 rollback-proof.failure.json",
+      "rollback-proof.schema.json 含 atomId / fromVersion / toVersion / hashesVerified / verifiedAt / proofId",
+      "evidence store 寫入 evidenceType=rollback-proof",
+      "CLI atm rollback 支援 --target map；map rollback 必須同時驗證所有成員 atom 的 hash 與目標 mapVersion entry 一致",
+      "rollback-proof 對 map 模式輸出 memberAtomProofs[]，逐一列三段 hash 驗證結果",
+      "rollback-proof.schema.json 必須含發起的 behaviorId（哪個 behavior 的 rollback；例如 behavior.evolve / behavior.merge）",
+      "rollback contract 對稱性：每個 behavior 的 forward action 必須有對應的 reverse action；rollback 引擎可從 behaviorId 查 reverse 規則",
+      "Map rollback workbench 路徑解析須支援雙路徑：canonical atomic_workbench/maps/<mapId>/ 優先，fallback legacy atoms/<owner>/map/",
+      "rollback-proof.schema.json map mode 須含 mapGeneratorProvenance 欄位，標示 map 是否 generator-born",
+      "rollback-proof 必須含 statusReverted 與 semanticFingerprintReverted 兩個布林欄位；任一為 false 即 hard fail，不得宣稱 rollback 成功",
+      "node scripts/validate-rollback-proof.mjs 必須可獨立驗證三段 hash proof、statusReverted / semanticFingerprintReverted、map rollback 雙路徑解析與 behaviorId 對稱性",
+      "exemplar 至少保留 proof-pass / proof-fail-hash-mismatch / proof-fail-status-not-reverted / proof-fail-semantic-fingerprint-not-reverted 四組，供 validator 直接重放"
+    ],
+    "deliverables": [
+      "packages/core/src/registry/rollback.ts",
+      "packages/cli/commands/rollback.ts",
+      "schemas/registry/rollback-proof.schema.json",
+      "scripts/validate-rollback-proof.mjs",
+      "fixtures/rollback/proof-pass.json",
+      "fixtures/rollback/proof-fail-hash-mismatch.json",
+      "fixtures/rollback/proof-fail-status-not-reverted.json",
+      "fixtures/rollback/proof-fail-semantic-fingerprint-not-reverted.json"
+    ],
+    "notes": "2026-05-06 | 狀態: open | 驗證: pending | 變更: 由 ATM 演進規劃書 v2 附錄 A 開立 | 阻塞: 等依賴卡完成\n2026-05-06 v2 規劃書附錄 B：追加 Atomic Map 演化條文（acceptance additive）\n2026-05-07 識別/行為/狀態機提案：追加 acceptance（schema-additive，不重啟驗收）— rollback proof 必須含 behaviorId 與對稱 rollback contract\n2026-05-07 ATM-2-0042 連鎖影響：追加 AC 9~10（map rollback 雙路徑解析、mapGeneratorProvenance 欄位）\n2026-05-07 附錄 C 治理補丁：rollback proof 追加 status / semanticFingerprint 對稱回退驗證，避免只回 hash 不回治理狀態\n2026-05-07 測試穩定性補丁：維持 rollback safety-net 目的不變；補 proof validator 與 failure matrix exemplar，讓 rollback 失敗能先在 proof seam 定位\n2026-05-08 | 狀態: in-progress | 驗證: pending | 變更: 鎖卡後接手 ATM-2-0022，開始實作 rollback CLI / proof schema / validator / fixtures | 阻塞: none\n2026-05-08 | 狀態: done | 驗證: validate-rollback-proof ✅ / validate-schemas ✅ / validate-cli ✅ / npm.cmd test ✅ | 變更: rollback core engine + atm rollback CLI + rollback-proof schema + 4 組 proof fixtures + validator + CLI/schema wiring | 阻塞: compute-gate task-scope 仍回報 lock files[] 空陣列（task-lock.js 目前不支援 --files）",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM 演進規劃 v2 開卡",
+      "summary": "evolution 管線的最終安全網：失敗時可確定性回退，並留下可驗證 proof。",
+      "position": "ATM-2",
+      "prereq": "ATM-2-0014 / ATM-2-0021"
+    }
+  },
+  {
+    "doc_id": "doc_task_0362",
+    "id": "ATM-2-0052",
+    "title": "Framework Done-Card Acknowledgement Backwrite",
+    "owner": "codex-gpt-5",
+    "priority": "P0",
+    "status": "done",
+    "type": "governance",
+    "phase": "ATM-2",
+    "created": "2026-05-09",
+    "created_by_agent": "codex-gpt-5",
+    "started_at": "2026-05-09T00:17:49+08:00",
+    "started_by_agent": "codex-gpt-5",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "把已完成 ATM-2 底座卡的交付結果補寫到框架 canonical 文件、coverage manifest 與 machine-readable fixture，讓上層框架承認這些 done card 的成果而不重開已完成卡。",
+    "related": [],
+    "depends": [
+      "ATM-2-0006",
+      "ATM-2-0009",
+      "ATM-2-0014",
+      "ATM-2-0020",
+      "ATM-2-0021",
+      "ATM-2-0022"
+    ],
+    "acceptance": [
+      "AI 原子框架開發計畫書補上已完成底座切片",
+      "ATM 框架演進執行規劃書追加 2026-05-09 done-card acknowledgement 附錄",
+      "framework-function-atomization-manifest 與 shards 補入 done-card acknowledgement 語言",
+      "manifest machine-readable inventory 與 fixture 保持 validate-framework-atomization-coverage 全綠",
+      "不將 family row 提前改成 covered-existing"
+    ],
+    "deliverables": [
+      "docs/ai_atomic_framework/AI原子框架開發計畫書.md",
+      "docs/ai_atomic_framework/ATM框架演進執行規劃書.md",
+      "docs/ai_atomic_framework/framework-function-atomization-manifest.md",
+      "docs/ai_atomic_framework/framework-function-atomization-manifest-shards/*",
+      "tools_node/atomic-framework/fixtures/framework-function-atomization-coverage.fixture.json"
+    ],
+    "notes": "2026-05-09 | 狀態: in-progress | 驗證: pending | 變更: codex-gpt-5 開始補寫 ATM done 卡框架承認文字與索引 | 阻塞: none\n2026-05-09 | 狀態: done | 驗證: validate-framework-atomization-coverage --strict pass；encoding touched pass；context budget ok；git diff --check pass | 變更: 完成 ATM done 卡框架承認補寫、manifest table / JSON / shard / fixture 對齊 | 阻塞: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM framework backwrite",
+      "summary": "把 ATM-2 done 卡成果補進框架語言、manifest 與 fixture",
+      "position": "ATM-2 / framework acknowledgement follow-up",
+      "prereq": "ATM-2-0006 / 0009 / 0014 / 0020 / 0021 / 0022 已 done"
+    },
+    "contracts": {
+      "input": [
+        "六張 source done task card 已存在",
+        "不重開 done 卡",
+        "family coverage row 可維持 open-card"
+      ],
+      "output": [
+        "三份 canonical 文件承認完成切片",
+        "manifest table / JSON block / shard / fixture 對齊",
+        "本批驗證與 commit 可回溯到 ATM-2-0052"
+      ],
+      "validation_cmd": "node tools_node/validate-framework-atomization-coverage.js --manifest docs/ai_atomic_framework/framework-function-atomization-manifest.md --fixture tools_node/atomic-framework/fixtures/framework-function-atomization-coverage.fixture.json --strict\\nnpm.cmd run check:encoding:touched -- --files <本輪 touched files>\\nnode tools_node/check-context-budget.js --changed --emit-keep-note\\ngit diff --check",
+      "rollback_hint": "回退 ATM-2-0052 任務卡、tasks-atm shard、三份框架文件、manifest shards 與 coverage fixture；不得改動 source done cards 的完成歷史。",
+      "execution_steps": [
+        "建立並鎖定 ATM-2-0052",
+        "補寫 AI 原子框架開發計畫書",
+        "補寫 ATM 框架演進執行規劃書",
+        "補寫 manifest table / JSON / shards / fixture",
+        "跑 encoding / coverage / context / diff 驗證",
+        "提交本批相關檔案"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    },
+    "completed_at": "2026-05-09T00:22:30+08:00",
+    "completed_by_agent": "codex-gpt-5"
+  }
+]

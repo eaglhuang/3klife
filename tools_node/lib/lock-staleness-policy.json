@@ -1,0 +1,4 @@
+{
+  "_note": "Read-only hint for file-scoped task locks that probably no longer belong to live work. It never releases, hands over or edits a lock; deciding is the owner's or the user's. hintAfterDays is a proposal to be confirmed by the user.",
+  "hintAfterDays": 3
+}

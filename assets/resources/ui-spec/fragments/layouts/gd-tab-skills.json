@@ -1,0 +1,94 @@
+{
+  "type": "container",
+  "name": "TabSkillsContent",
+  "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+  "layout": { "type": "vertical", "spacing": 16, "paddingTop": 0, "paddingBottom": 28, "paddingLeft": 28, "paddingRight": 28 },
+  "children": [
+    {
+      "type": "panel",
+      "name": "PrimarySkillCard",
+      "width": "100%",
+      "height": 72,
+      "skinSlot": "detail.section.bg",
+      "layout": { "type": "vertical", "spacing": 0, "paddingTop": 16, "paddingBottom": 16, "paddingLeft": 20, "paddingRight": 20 },
+      "children": [
+        { "type": "label", "name": "PrimarySkillValue", "width": "100%", "height": 36, "styleSlot": "detail.label.subtitle" }
+      ]
+    },
+    {
+      "type": "panel",
+      "name": "LearnedSkillsCard",
+      "width": "100%",
+      "height": 126,
+      "skinSlot": "detail.section.bg",
+      "layout": { "type": "vertical", "spacing": 0, "paddingTop": 16, "paddingBottom": 16, "paddingLeft": 20, "paddingRight": 20 },
+      "children": [
+        { "type": "label", "name": "LearnedSkillsValue", "width": "100%", "height": 94, "styleSlot": "detail.label.valueDense", "wrapText": true }
+      ]
+    },
+    {
+      "type": "panel",
+      "name": "InspiredSkillsCard",
+      "width": "100%",
+      "height": 126,
+      "skinSlot": "detail.section.bg",
+      "layout": { "type": "vertical", "spacing": 0, "paddingTop": 16, "paddingBottom": 16, "paddingLeft": 20, "paddingRight": 20 },
+      "children": [
+        { "type": "label", "name": "InspiredSkillsValue", "width": "100%", "height": 94, "styleSlot": "detail.label.valueDense", "wrapText": true }
+      ]
+    },
+    {
+      "type": "panel",
+      "name": "LockedSkillsCard",
+      "width": "100%",
+      "height": 126,
+      "skinSlot": "detail.section.bg",
+      "layout": { "type": "vertical", "spacing": 0, "paddingTop": 16, "paddingBottom": 16, "paddingLeft": 20, "paddingRight": 20 },
+      "children": [
+        { "type": "label", "name": "LockedSkillsValue", "width": "100%", "height": 94, "styleSlot": "detail.label.valueDense", "wrapText": true }
+      ]
+    },
+    {
+      "type": "panel",
+      "name": "SkillNoteCard",
+      "width": "100%",
+      "height": 76,
+      "skinSlot": "detail.section.bg",
+      "layout": { "type": "vertical", "spacing": 0, "paddingTop": 16, "paddingBottom": 16, "paddingLeft": 20, "paddingRight": 20 },
+      "children": [
+        { "type": "label", "name": "SkillNoteValue", "width": "100%", "height": 44, "styleSlot": "detail.label.note", "wrapText": true }
+      ]
+    },
+    {
+      "type": "panel",
+      "name": "UltimateStageCard",
+      "width": "100%",
+      "height": 142,
+      "skinSlot": "detail.section.bg",
+      "layout": { "type": "vertical", "spacing": 6, "paddingTop": 8, "paddingBottom": 8, "paddingLeft": 14, "paddingRight": 14 },
+      "children": [
+        { "type": "label", "name": "UltimateActionValue", "width": "100%", "height": 40, "styleSlot": "detail.label.valueDense", "wrapText": true },
+        {
+          "type": "button",
+          "name": "UltimateAwakenButton",
+          "width": "100%",
+          "height": 36,
+          "skinSlot": "detail.button.primary",
+          "children": [
+            { "type": "label", "name": "UltimateAwakenLabel", "widget": { "vCenter": true, "left": 0, "right": 0 }, "height": 16, "styleSlot": "detail.label.button", "text": "點亮下一階" }
+          ]
+        },
+        {
+          "type": "button",
+          "name": "UltimateRaiseButton",
+          "width": "100%",
+          "height": 36,
+          "skinSlot": "detail.button.primary",
+          "children": [
+            { "type": "label", "name": "UltimateRaiseLabel", "widget": { "vCenter": true, "left": 0, "right": 0 }, "height": 16, "styleSlot": "detail.label.button", "text": "升星提高上限" }
+          ]
+        }
+      ]
+    }
+  ]
+}

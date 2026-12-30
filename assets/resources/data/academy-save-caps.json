@@ -1,0 +1,20 @@
+{
+  "_comment": "學府存檔無限增長欄位的上限（PROG-2 存檔瘦身）。超量時從最舊的剔除。",
+  "chroniclesMax": 200,
+  "chroniclesProtectedKinds": [
+    "GRADUATION",
+    "LINEAGE_BURST",
+    "ANCESTRAL_MIDTERM",
+    "ANCESTRAL_COMING_OF_AGE",
+    "COMING_OF_AGE",
+    "MIDTERM_MET",
+    "MIDTERM_MISSED",
+    "MIDTERM_CHOICE",
+    "GODDESS_PRAYER",
+    "MARK_FORGED",
+    "TRAIN_FAILED"
+  ],
+  "_outingNote": "outingBondWriteKeysMax 必須大於 2 年（36 回合）可能產生的結緣鍵數，否則剪掉的舊已套用鍵可能讓跨工作階段重載後重複加分。",
+  "_protectedNote": "TRAIN_FAILED 要保護：flawlessYear 掃整份 chronicles 找 TRAIN_FAILED，被剔掉會誤判成無失誤。",
+  "outingBondWriteKeysMax": 64
+}

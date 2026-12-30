@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "TASK-RFT-0020",
+  "title": "git-governance.ts commit-scope policy map extraction",
+  "status": "done",
+  "milestone": "RFT-M7",
+  "dependencies": [],
+  "acceptance": [],
+  "deliverables": [
+    "packages/cli/src/commands/git-governance.ts",
+    "packages/cli/src/commands/git-governance/commit-scope-policy.ts",
+    "packages/cli/src/commands/git-governance/commit-bundle-filter.ts",
+    "packages/cli/src/commands/git-governance/governance-residue-policy.ts",
+    "packages/cli/src/commands/git-governance/__tests__/commit-scope-policy.spec.ts",
+    "docs/reports/git-governance-atomic-map.md"
+  ],
+  "scopePaths": [
+    "packages/cli/src/commands/git-governance.ts",
+    "packages/cli/src/commands/git-governance/**",
+    "packages/cli/src/commands/git-governance/__tests__/**",
+    "scripts/validate-governance-commands.ts",
+    "scripts/validate-git-hooks-enforcement.ts",
+    "docs/reports/git-governance-atomic-map.md",
+    ".agents/skills/atm-atom-map-refactor/references/casebook.md"
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run validate:cli",
+    "node --strip-types scripts/validate-atom-file-size.ts --max-lines 600 --files packages/cli/src/commands/git-governance/commit-scope-policy.ts packages/cli/src/commands/git-governance/commit-bundle-filter.ts packages/cli/src/commands/git-governance/governance-residue-policy.ts packages/cli/src/commands/git-governance/__tests__/commit-scope-policy.spec.ts docs/reports/git-governance-atomic-map.md",
+    "node --strip-types scripts/validate-governance-commands.ts --mode validate",
+    "node --strip-types scripts/validate-git-hooks-enforcement.ts",
+    "node --strip-types packages/cli/src/commands/git-governance/__tests__/commit-scope-policy.spec.ts",
+    "git diff --check"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "AI-Atomic-Framework",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "outOfScope": [
+    "Changing task lifecycle closure semantics.",
+    "Rewriting git command names or public CLI JSON fields except additive diagnostics.",
+    "Touching release mirror artifacts as source deliverables."
+  ],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert if governed commit, protected branch, foreign staged, or release mirror residue handling changes outside the task's asserted regression coverage.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": "atm.git-governance-commit-scope-map",
+    "atomCid": null,
+    "mapUpdates": [
+      "docs/reports/git-governance-atomic-map.md",
+      ".agents/skills/atm-atom-map-refactor/references/casebook.md"
+    ],
+    "extractionCandidates": [
+      {
+        "atom": "atm.git-governance.commit-scope-policy",
+        "pattern": "Policy Object",
+        "source": "packages/cli/src/commands/git-governance.ts",
+        "disposition": "extract",
+        "inlineReason": "null"
+      },
+      {
+        "atom": "atm.git-governance.commit-scope-result",
+        "pattern": "Result Contract Object",
+        "source": "packages/cli/src/commands/git-governance.ts",
+        "disposition": "extract",
+        "inlineReason": "null"
+      }
+    ]
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/ai_atomic_framework/rft-hardening/tasks/TASK-RFT-0020-git-governance-commit-scope-policy-map.task.md",
+    "sectionTitle": "TASK-RFT-0020",
+    "headingLine": 80,
+    "hash": "6c9c45d66e62704f",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/3KLife",
+      "taskCardPath": "rft-hardening/tasks/TASK-RFT-0020-git-governance-commit-scope-policy-map.task.md",
+      "planningCommitSha": "5f53e5059d117a0fb5a03e2512539af7c98be46b",
+      "contentDigest": "sha256:1a2bcdb37b26a5ee1137ef2a7f706bbc7ac691fe506ee14d2ee7d4c65e064ec1",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-09-05T18:48:47.713Z"
+    }
+  },
+  "importedAt": "2026-07-18T10:31:57.126Z",
+  "lastTransitionId": "2026-07-18T10-31-57-132Z-import-ac89ebe8c85b",
+  "lastTransitionAt": "2026-07-18T10:31:57.132Z",
+  "ledgerContractVersion": "task-ledger/v1"
+}

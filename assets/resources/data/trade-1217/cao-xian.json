@@ -1,0 +1,16 @@
+{
+ "schema": "trade.v1",
+ "generalId": "cao-xian",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [
+   "好貨我認得，給我留著，改天我再來挑別的。"
+  ],
+  "sell_goods": [
+   "買兩件更划算，送人自用都好，和氣生財嘛。"
+  ],
+  "haggle": [
+   "別皺眉嘛，再讓您一成，做朋友比賺錢要緊。"
+  ]
+ }
+}

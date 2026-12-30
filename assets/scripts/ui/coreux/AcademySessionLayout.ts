@@ -1,0 +1,272 @@
+// @spec-source → 學府修業主畫面（巡檢-2218 左兩欄）；派工 12/17 傳承組
+/**
+ * AcademySessionLayout — 學府修業主畫面的畫面清單（純 TS，不依賴 cc）。
+ *
+ * 橫屏：左欄是標題與第 1 季四週格，右欄是教官對話與三顆按鈕（休息／修習／暫離）。
+ * 直屏：由上而下同一順序排成一欄。所有文字由 AcademySessionPageModel 先備好，本檔只排版。
+ */
+import { uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import type { AcademySessionExtra, AcademySessionPageView, SessionPanelButton, SessionShopInput, SessionWeekState } from './AcademySessionPageModel';
+
+export const ACADEMY_SESSION_BG = 'life/scenes/edu_academy';
+
+export interface AcademySessionScreen { frame: UxFrame; items: UxItem[] }
+
+const GAP_L = 14;
+const GAP_P = 8;
+
+export function academySessionScreen(width: number, height: number, view: AcademySessionPageView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }): AcademySessionScreen {
+    const f = uxFrame(width, height, insets);
+    const out: UxItem[] = uxBackdrop(f, ACADEMY_SESSION_BG, 0.42);
+    if (view.extra) sessionFull(f, view, view.extra, out);
+    else if (f.portrait) sessionPortrait(f, view, out);
+    else sessionLandscape(f, view, out);
+    return { frame: f, items: out };
+}
+
+/** 四週格的底色：已完成淡、本週突出、未到暗（用既有 tag／row 樣式） */
+function weekBox(state: SessionWeekState): 'tag' | 'rowOn' | 'rowDone' {
+    return state === 'current' ? 'rowOn' : state === 'done' ? 'rowDone' : 'tag';
+}
+
+function weekGrid(f: UxFrame, view: AcademySessionPageView, x: number, y: number, w: number, h: number, out: UxItem[], cols = 2): void {
+    const rows = Math.ceil(view.weeks.length / cols);
+    const cw = (w - GAP_P * (cols - 1)) / cols;
+    const ch = (h - GAP_P * (rows - 1)) / rows;
+    view.weeks.forEach((wk, i) => {
+        const cx = x + (i % cols) * (cw + GAP_P);
+        const cy = y + Math.floor(i / cols) * (ch + GAP_P);
+        out.push({ k: 'box', style: weekBox(wk.state), x: cx, y: cy, w: cw, h: ch });
+        const size = f.portrait ? 13 : 24;
+        out.push({ k: 'text', text: wk.label, size, color: 'cream', bold: true, x: cx + 10, y: cy + ch * 0.18, w: cw - 20, h: size * 1.6 });
+        out.push({ k: 'text', text: wk.stateLabel, size: f.portrait ? 12 : 20, color: 'cream', x: cx + 10, y: cy + ch * 0.58, w: cw - 20, h: size * 1.4 });
+    });
+}
+
+function buttonRow(f: UxFrame, view: AcademySessionPageView, x: number, y: number, w: number, h: number, out: UxItem[]): void {
+    const size = f.portrait ? 13 : 26;
+    const bw = (w - GAP_P * 2) / 3;
+    out.push({ k: 'button', name: 'SessionRest', action: 'rest', style: 'row', label: view.rest.label, size, disabled: !view.rest.enabled, x, y, w: bw, h });
+    out.push({ k: 'button', name: 'SessionTrain', action: 'train', style: 'gold', label: view.train.label, size, disabled: !view.train.enabled, x: x + bw + GAP_P, y, w: bw, h });
+    out.push({ k: 'button', name: 'SessionLeave', action: 'leave', style: 'dark', label: view.leave.label, size, disabled: !view.leave.enabled, x: x + (bw + GAP_P) * 2, y, w: bw, h });
+}
+
+function sessionLandscape(f: UxFrame, v: AcademySessionPageView, out: UxItem[]): void {
+    const { x, y, w, h } = f.safe;
+    const btnH = Math.max(64, Math.round(h * 0.17));
+    const gridH = Math.round(h * 0.36);
+    const dialogH = Math.min(150, Math.round(h * 0.26));
+    // 內容框依實際內容高度（四週格＋對話框），按鈕貼在框下方，不留大片空白
+    const paperH = 58 + gridH + GAP_L + dialogH + 14;
+    out.push({ k: 'box', style: 'paper', x, y, w, h: paperH });
+    out.push({ k: 'text', text: v.title, size: 28, color: 'ink', bold: true, x: x + 20, y: y + 12, w: w - 40, h: 40 });
+    const gy = y + 58;
+    weekGrid(f, v, x + 20, gy, w - 40, gridH, out, 4);
+    const dy = gy + gridH + GAP_L;
+    uxSay(f, out, { x: x + 20, y: dy, w: w - 40, h: dialogH }, v.speakerLabel, v.dialogue);
+    const bw = Math.min(220, (w - GAP_P * 2) / 3);
+    const btnRowW = bw * 3 + GAP_P * 2;
+    buttonRow(f, v, x + w - btnRowW, y + paperH + GAP_L, btnRowW, btnH, out);
+}
+
+function sessionPortrait(f: UxFrame, v: AcademySessionPageView, out: UxItem[]): void {
+    const { x, y, w, h } = f.safe;
+    const pad = 10;
+    const iw = w - pad * 2;
+    const btnH = 52;
+    const titleH = 40;
+    const gridH = 150;
+    const dialogH = 110;
+    let cy = y + pad;
+    out.push({ k: 'box', style: 'paper', x: x + pad, y: cy, w: iw, h: titleH + gridH + GAP_P * 2 });
+    out.push({ k: 'text', text: v.title, size: 17, color: 'ink', bold: true, x: x + pad + 12, y: cy + 8, w: iw - 24, h: 24 });
+    weekGrid(f, v, x + pad + 12, cy + titleH, iw - 24, gridH, out);
+    cy += titleH + gridH + GAP_P * 2 + GAP_P;
+    uxSay(f, out, { x: x + pad, y: cy, w: iw, h: dialogH }, v.speakerLabel, v.dialogue);
+    cy += dialogH + GAP_P;
+    buttonRow(f, v, x + pad, cy, iw, btnH, out);
+}
+
+// ── 完整修業頁（PROG-2-12520）：疲勞字、課程卡、技能提示商店、事件／結算面板 ──────────────
+
+/** 字太長就截短加刪節號（按估算字寬，不依賴 cc） */
+export function sessionClip(text: string, size: number, width: number): string {
+    if (uxTextWidth(text, size) <= width) return text;
+    let cut = text;
+    while (cut.length > 1 && uxTextWidth(`${cut}…`, size) > width) cut = cut.slice(0, -1);
+    return `${cut}…`;
+}
+
+function line(out: UxItem[], text: string, size: number, color: 'cream' | 'dim' | 'ink' | 'brown' | 'hi' | 'red', r: UxRect, bold = false): void {
+    if (!text) return;
+    out.push({ k: 'text', text: sessionClip(text, size, r.w), size, color, bold, x: r.x, y: r.y, w: r.w, h: r.h });
+}
+
+function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionExtra, out: UxItem[]): void {
+    const { x, y, w, h } = f.safe;
+    const p = f.portrait;
+    const pad = p ? 10 : 24;
+    // 橫屏：左欄＝標題、四週、對話；右欄＝課程／面板／商店與按鈕。直屏：同一欄由上而下。
+    const colGap = 20;
+    const leftW = p ? w - pad * 2 : Math.round((w - pad * 2 - colGap) * 0.44);
+    const lx = x + pad;
+    const rx = p ? lx : lx + leftW + colGap;
+    const rw = p ? leftW : w - pad * 2 - leftW - colGap;
+    const fs = p ? 13 : 29;          // 內文字級
+    const lh = p ? 18 : 40;          // 行高
+    const rowH = p ? 46 : 96;
+    const btnH = p ? 44 : 100;
+
+    // 標題紙卡：標題、四週、精力與疲勞字、師承提示、通知
+    let cy = y + pad;
+    const weekH = p ? 36 : 80;
+    const titleH = p ? 24 : 44;
+    const lines = [ex.energyLine, ex.hintLine, ex.notice].filter((t) => t !== '');
+    const headH = 8 + titleH + 6 + weekH + 6 + lines.length * lh + 8;
+    out.push({ k: 'box', style: 'paper', x: lx, y: cy, w: leftW, h: headH });
+    out.push({ k: 'text', text: v.title, size: p ? 17 : 34, color: 'ink', bold: true, x: lx + 12, y: cy + 8, w: leftW - 24, h: titleH });
+    let wy = cy + 8 + titleH + 6;
+    const cw = (leftW - 24 - GAP_P * 3) / 4;
+    v.weeks.forEach((wk, i) => {
+        const cx = lx + 12 + i * (cw + GAP_P);
+        out.push({ k: 'box', style: weekBox(wk.state), x: cx, y: wy, w: cw, h: weekH });
+        out.push({ k: 'text', text: wk.label, size: fs, color: 'cream', bold: true, align: 'center', x: cx, y: wy + weekH * 0.08, w: cw, h: weekH * 0.45 });
+        out.push({ k: 'text', text: wk.stateLabel, size: fs, color: 'cream', align: 'center', x: cx, y: wy + weekH * 0.5, w: cw, h: weekH * 0.45 });
+    });
+    wy += weekH + 6;
+    // 精力與疲勞字用褐字（疲勞提示在這一行，玩家要看得到）
+    const inkW = leftW - 24;
+    [[ex.energyLine, 'ink'], [ex.hintLine, 'brown'], [ex.notice, 'red']].forEach(([t, color]) => {
+        if (!t) return;
+        line(out, t, fs, color as 'ink' | 'brown' | 'red', { x: lx + 12, y: wy, w: inkW, h: lh });
+        wy += lh;
+    });
+    cy += headH + GAP_P;
+
+    // 對話
+    const dialogH = p ? 64 : Math.min(240, Math.round(h * 0.3));
+    uxSay(f, out, { x: lx, y: cy, w: leftW, h: dialogH }, v.speakerLabel, v.dialogue);
+    cy += dialogH + GAP_P;
+
+    // 右欄（橫屏）或同欄接下去（直屏）：課程／面板／商店
+    let ry = p ? cy : y + pad;
+    const bottomY = y + h - pad - btnH;
+    const regionBottom = bottomY - GAP_P;
+    const region: UxRect = { x: rx, y: ry, w: rw, h: Math.max(0, regionBottom - ry) };
+    if (ex.shop) shopRegion(f, ex.shop, region, out, { fs, lh, rowH, btnH });
+    else if (ex.panel) panelRegion(f, ex.panel, region, out, { fs, lh, btnH });
+    else courseRegion(f, ex, region, out, { fs, rowH });
+
+    // 底列按鈕：休息、修習、技能提示商店、暫離
+    const btns: { name: string; action: string; style: 'row' | 'gold' | 'dark'; label: string; enabled: boolean }[] = [
+        { name: 'SessionRest', action: 'rest', style: 'row', label: v.rest.label, enabled: v.rest.enabled },
+        { name: 'SessionTrain', action: 'train', style: 'gold', label: v.train.label, enabled: v.train.enabled },
+    ];
+    if (ex.shopEntry.visible) btns.push({ name: 'SessionShop', action: 'shop', style: 'row', label: ex.shopEntry.label, enabled: ex.shopEntry.enabled && !ex.shop });
+    btns.push({ name: 'SessionLeave', action: 'leave', style: 'dark', label: v.leave.label, enabled: v.leave.enabled });
+    const bw = (rw - GAP_P * (btns.length - 1)) / btns.length;
+    btns.forEach((b, i) => {
+        out.push({ k: 'button', name: b.name, action: b.action, style: b.style, label: b.label, size: fs + (p ? 0 : -3), disabled: !b.enabled, x: rx + i * (bw + GAP_P), y: bottomY, w: bw, h: btnH });
+    });
+}
+
+interface RegionSizes { fs: number; lh: number; rowH: number; btnH: number }
+
+/** 五張課程卡：屬性與值、預估成長與失敗率，第二行是友情訓練／彩圈與教官羈絆；選中的卡用 rowOn 突顯 */
+function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxItem[], s: Pick<RegionSizes, 'fs' | 'rowH'>): void {
+    const gap = f.portrait ? 4 : 8;
+    let y = r.y;
+    const guideH = f.portrait ? 18 : 40;
+    if (ex.guide) { line(out, ex.guide, s.fs, 'cream', { x: r.x, y, w: r.w, h: guideH }); y += guideH + 2; }
+    const avail = r.y + r.h - y;
+    const rowH = Math.max(f.portrait ? 40 : 80, Math.min(s.rowH, (avail - gap * 4) / 5));
+    ex.courses.forEach((c, i) => {
+        const ry = y + i * (rowH + gap);
+        const detail = c.detail ? `${c.label}　${c.detail}` : c.label;
+        out.push({
+            k: 'button', name: `SessionCourse${i}`, action: c.action, style: c.selected ? 'rowOn' : c.rainbow ? 'gold' : 'row',
+            label: sessionClip(detail, s.fs + 1, r.w - 16), sub: sessionClip(c.sub, s.fs, r.w - 16), size: s.fs + 1, disabled: !c.enabled,
+            x: r.x, y: ry, w: r.w, h: rowH,
+        });
+    });
+}
+
+function wrapped(out: UxItem[], text: string, size: number, color: 'cream' | 'ink' | 'brown', r: UxRect): number {
+    if (!text) return 0;
+    const fit = uxFitText(text, r.w, r.h, size, size);
+    out.push({ k: 'text', text, size: fit.size, color, wrap: true, valign: 'top', x: r.x, y: r.y, w: r.w, h: fit.height });
+    return fit.height;
+}
+
+/** 面板：事件抉擇、結算確認、祈禱結果、清談手牌；按鈕排在面板底部 */
+function panelRegion(f: UxFrame, panel: NonNullable<AcademySessionExtra['panel']>, r: UxRect, out: UxItem[], s: Pick<RegionSizes, 'fs' | 'lh' | 'btnH'>): void {
+    const pad = f.portrait ? 12 : 24;
+    out.push({ k: 'box', style: 'paper', ...r });
+    let y = r.y + pad / 2;
+    const innerW = r.w - pad * 2;
+    if (panel.title) {
+        out.push({ k: 'text', text: sessionClip(panel.title, s.fs + 3, innerW), size: s.fs + 3, color: 'ink', bold: true, x: r.x + pad, y, w: innerW, h: s.lh + 4 });
+        y += s.lh + 8;
+    }
+    const gap = f.portrait ? 6 : 12;
+    const cards = panel.cards ?? [];
+    const btnH = Math.min(s.btnH, f.portrait ? 44 : 96);
+    const cardH = f.portrait ? 38 : 80;
+    const buttonsH = panel.buttons.length > 0 ? btnH + gap : 0;
+    const cardsH = cards.length > 0 ? cards.length * (cardH + 4) + gap : 0;
+    const bodyH = Math.max(f.portrait ? 24 : 48, r.y + r.h - pad / 2 - y - buttonsH - cardsH);
+    y += wrapped(out, panel.body, s.fs, 'brown', { x: r.x + pad, y, w: innerW, h: bodyH }) + gap;
+    cards.forEach((c, i) => {
+        out.push({ k: 'button', name: `SessionCard${i}`, action: c.action, style: c.picked ? 'rowOn' : 'row', label: sessionClip(c.label, s.fs, innerW - 12), size: s.fs, disabled: !c.enabled, x: r.x + pad, y: y + i * (cardH + 4), w: innerW, h: cardH });
+    });
+    panelButtons(out, panel.buttons, { x: r.x + pad, y: r.y + r.h - pad / 2 - btnH, w: innerW, h: btnH }, s.fs, gap);
+}
+
+function panelButtons(out: UxItem[], buttons: SessionPanelButton[], r: UxRect, size: number, gap: number): void {
+    if (buttons.length === 0) return;
+    const bw = (r.w - gap * (buttons.length - 1)) / buttons.length;
+    buttons.forEach((b, i) => {
+        out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, size, bw - 12), size, disabled: !b.enabled, x: r.x + i * (bw + gap), y: r.y, w: bw, h: r.h });
+    });
+}
+
+/** 技能提示商店：頁籤、餘額、季折扣、每列戰法（折後價在前、原價與提示折扣備註在後）、翻頁與關閉 */
+function shopRegion(f: UxFrame, shop: SessionShopInput, r: UxRect, out: UxItem[], s: RegionSizes): void {
+    const pad = f.portrait ? 12 : 24;
+    const gap = f.portrait ? 4 : 8;
+    out.push({ k: 'box', style: 'paper', ...r });
+    const ix = r.x + pad;
+    const iw = r.w - pad * 2;
+    let y = r.y + pad / 2;
+    line(out, `${shop.title}　${shop.balance}`, s.fs + 2, 'ink', { x: ix, y, w: iw, h: s.lh + 2 }, true);
+    y += s.lh + 4;
+    line(out, shop.seasonLine, s.fs, 'brown', { x: ix, y, w: iw, h: s.lh });
+    y += s.lh + 2;
+    const tabH = f.portrait ? 34 : 70;
+    const tw = (iw - gap * (shop.tabs.length - 1)) / shop.tabs.length;
+    shop.tabs.forEach((t, i) => {
+        out.push({ k: 'button', name: `SessionShopTab${i}`, action: t.action, style: t.on ? 'rowOn' : 'row', label: sessionClip(t.label, s.fs, tw - 8), size: s.fs, x: ix + i * (tw + gap), y, w: tw, h: tabH });
+    });
+    y += tabH + gap;
+    const footH = f.portrait ? 36 : 76;
+    const listBottom = r.y + r.h - pad / 2 - footH - gap;
+    const rowH = Math.min(s.rowH, Math.max(f.portrait ? 40 : 80, (listBottom - y - gap * 4) / 5));
+    if (shop.rows.length === 0 && shop.empty) line(out, shop.empty, s.fs, 'brown', { x: ix, y, w: iw, h: s.lh });
+    shop.rows.forEach((row, i) => {
+        const ry = y + i * (rowH + gap);
+        if (ry + rowH > listBottom + 0.5) return;
+        const priceText = [row.price, row.orig].filter(Boolean).join(' ');
+        const bw = f.portrait ? 72 : 180;
+        out.push({ k: 'box', style: 'row', x: ix, y: ry, w: iw, h: rowH });
+        line(out, row.name, s.fs + 1, 'cream', { x: ix + 8, y: ry + 3, w: iw - bw - 24, h: s.lh }, true);
+        line(out, priceText, s.fs + 1, 'hi', { x: ix + 8 + (iw - bw - 24) * 0.5, y: ry + 3, w: (iw - bw - 24) * 0.5, h: s.lh }, true);
+        line(out, [row.note, row.reason].filter(Boolean).join('　'), s.fs, 'dim', { x: ix + 8, y: ry + 3 + s.lh, w: iw - bw - 24, h: s.lh });
+        out.push({ k: 'button', name: `SessionShopBuy${i}`, action: `shopbuy:${i}`, style: 'dark', label: row.actionLabel, size: s.fs, disabled: !row.actionEnabled, x: ix + iw - bw - 6, y: ry + 4, w: bw, h: rowH - 8 });
+    });
+    const fy = r.y + r.h - pad / 2 - footH;
+    const fw = (iw - gap * 3) / 4;
+    out.push({ k: 'button', name: 'SessionShopPrev', action: shop.prev.action, style: 'dark', label: shop.prev.label, size: s.fs, disabled: !shop.prev.enabled, x: ix, y: fy, w: fw, h: footH });
+    out.push({ k: 'text', text: shop.pageInfo, size: s.fs, color: 'brown', align: 'center', valign: 'middle', x: ix + fw + gap, y: fy, w: fw, h: footH });
+    out.push({ k: 'button', name: 'SessionShopNext', action: shop.next.action, style: 'dark', label: shop.next.label, size: s.fs, disabled: !shop.next.enabled, x: ix + (fw + gap) * 2, y: fy, w: fw, h: footH });
+    out.push({ k: 'button', name: 'SessionShopClose', action: shop.close.action, style: 'gold', label: shop.close.label, size: s.fs, x: ix + (fw + gap) * 3, y: fy, w: fw, h: footH });
+}

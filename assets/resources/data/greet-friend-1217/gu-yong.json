@@ -1,0 +1,16 @@
+{
+ "schema": "greet.v1",
+ "generalId": "gu-yong",
+ "lines": {
+  "greet_friend": [
+   "來了。坐，不急。",
+   "許久不見，一切可好？",
+   "你來得正好，一起走走。"
+  ],
+  "greet_friend_busy": [
+   "你先忙，我不擾。",
+   "嗯，去吧。",
+   "點個頭便好，改日再敘。"
+  ]
+ }
+}

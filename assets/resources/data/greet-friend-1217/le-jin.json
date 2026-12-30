@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "le-jin",
+ "lines": {
+  "greet_friend": [
+   "來來來，別客氣，有事儘管開口，我衝得快！"
+  ],
+  "greet_friend_busy": [
+   "看你忙得很，不打擾了，回頭再聊！",
+   "嗨，加油啊，我先去前面探探路。"
+  ]
+ }
+}

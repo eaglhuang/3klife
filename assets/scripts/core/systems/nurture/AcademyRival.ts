@@ -1,0 +1,127 @@
+// @spec-source → 學府「同窗勁敵」：每間學府一位勁敵，期中、期末與玩家比分數（PM 提案，數值待校準）
+/**
+ * AcademyRival — 同窗勁敵（純邏輯，不依賴 cc，不接畫面／Flow）。
+ *
+ * 勁敵五維 = 基礎值 + 每回合成長 × 回合數（上限 statCap）；分數 = 五維總和 + 考試加成。
+ * 玩家分數與勁敵分數相差在 drawMargin 內視為平手。數值全在 academy-rivals.json。
+ */
+import rivalsJson from '../../../../resources/data/academy-rivals.json';
+import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from './AcademyTypes';
+
+export type AcademyRivalExam = 'midterm' | 'final';
+/** 勝負為玩家視角。 */
+export type AcademyRivalOutcome = 'win' | 'lose' | 'draw';
+
+export interface AcademyRivalCurve { base: number; perRound: number }
+export interface AcademyRivalDef {
+    id: string;
+    nameKey: string;
+    introKey: string;
+    curve: Record<AcademyStatKey, AcademyRivalCurve>;
+    lineKeys: Record<string, string>;
+    /** 台詞池（勝利 4／落敗 4／平手 2 句，鍵為 i18n 鍵）；畫面未接，純資料。 */
+    linePools?: Record<AcademyRivalOutcome, string[]>;
+    /** 期末對決結果加料台詞（勝、落各 2 句，鍵為 i18n 鍵）；與 lineKeys 的 final_win／final_lose 合併抽選。 */
+    finalLinePools?: Record<'win' | 'lose', string[]>;
+}
+export interface AcademyRivalRules {
+    schemaVersion: number;
+    drawMargin: number;
+    statCap: number;
+    exams: Record<AcademyRivalExam, { scoreBonus: number }>;
+    rivals: Record<string, AcademyRivalDef>;
+}
+
+export const ACADEMY_RIVAL_RULES: AcademyRivalRules = rivalsJson as unknown as AcademyRivalRules;
+
+export interface AcademyRivalResult {
+    schoolId: string;
+    exam: AcademyRivalExam;
+    round: number;
+    rivalScore: number;
+    playerScore: number;
+    outcome: AcademyRivalOutcome;
+    /** 台詞 i18n 鍵（勁敵對玩家說的話）。 */
+    lineKey: string;
+    rivalNameKey: string;
+}
+
+/** 取得學府的勁敵；未知學府回傳 null。 */
+export function getAcademyRival(schoolId: string): AcademyRivalDef | null {
+    return ACADEMY_RIVAL_RULES.rivals[schoolId] ?? null;
+}
+
+/** 勁敵在第 round 回合的五維（round 小於 0 以 0 計；超過上限截在 statCap）。 */
+export function rivalStatsAtRound(schoolId: string, round: number): AcademyStats | null {
+    const rival = getAcademyRival(schoolId);
+    if (!rival) return null;
+    const r = Math.max(0, Math.floor(Number.isFinite(round) ? round : 0));
+    const cap = ACADEMY_RIVAL_RULES.statCap;
+    const out = {} as AcademyStats;
+    for (const k of ACADEMY_STAT_KEYS) {
+        const c = rival.curve[k];
+        out[k] = Math.min(cap, Math.round(c.base + c.perRound * r));
+    }
+    return out;
+}
+
+/** 勁敵在第 round 回合、該場考試的分數；未知學府回傳 0。 */
+export function rivalScoreAtRound(schoolId: string, round: number, exam: AcademyRivalExam): number {
+    const stats = rivalStatsAtRound(schoolId, round);
+    if (!stats) return 0;
+    let sum = 0;
+    for (const k of ACADEMY_STAT_KEYS) sum += stats[k];
+    return sum + (ACADEMY_RIVAL_RULES.exams[exam]?.scoreBonus ?? 0);
+}
+
+/**
+ * 台詞鍵：期中與平手直接取 lineKeys；期末勝負則把 lineKeys 的 final_win／final_lose
+ * 與 finalLinePools 合併成候選，由 rng（0 以上、未滿 1）抽一句。
+ */
+export function pickRivalLineKey(
+    rival: AcademyRivalDef,
+    exam: AcademyRivalExam,
+    outcome: AcademyRivalOutcome,
+    rng: () => number = Math.random,
+): string {
+    const base = rival.lineKeys[`${exam}_${outcome}`];
+    if (exam !== 'final' || outcome === 'draw') return base;
+    const extra = rival.finalLinePools?.[outcome] ?? [];
+    const candidates = [base, ...extra];
+    const idx = Math.min(candidates.length - 1, Math.max(0, Math.floor(rng() * candidates.length)));
+    return candidates[idx];
+}
+
+/** 玩家分數對勁敵：回傳勝負與台詞鍵；未知學府回傳 null。 */
+export function resolveRivalExam(
+    schoolId: string,
+    round: number,
+    exam: AcademyRivalExam,
+    playerScore: number,
+    rng: () => number = Math.random,
+): AcademyRivalResult | null {
+    const rival = getAcademyRival(schoolId);
+    if (!rival) return null;
+    const rivalScore = rivalScoreAtRound(schoolId, round, exam);
+    const diff = playerScore - rivalScore;
+    const margin = ACADEMY_RIVAL_RULES.drawMargin;
+    const outcome: AcademyRivalOutcome = Math.abs(diff) <= margin ? 'draw' : diff > 0 ? 'win' : 'lose';
+    return {
+        schoolId,
+        exam,
+        round,
+        rivalScore,
+        playerScore,
+        outcome,
+        lineKey: pickRivalLineKey(rival, exam, outcome, rng),
+        rivalNameKey: rival.nameKey,
+    };
+}
+
+/** 勁敵這場贏了就把回合記進快照（同回合不重複記）；回新快照，非勝場或沒有結果原樣回傳。 */
+export function withRivalWinRecorded(snapshot: Readonly<AcademyStateSnapshot>, result: Readonly<AcademyRivalResult> | null): AcademyStateSnapshot {
+    if (!result || result.outcome !== 'win') return snapshot as AcademyStateSnapshot;
+    const turns = snapshot.rivalWinTurns ?? [];
+    if (turns.indexOf(result.round) >= 0) return snapshot as AcademyStateSnapshot;
+    return { ...snapshot, rivalWinTurns: [...turns, result.round] };
+}

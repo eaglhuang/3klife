@@ -1,0 +1,40 @@
+{
+  "task": "PROG-2-12274",
+  "requests": [
+    {
+      "key": "world.map.card.hist.year.this",
+      "zhTW": "今年",
+      "screen": "world_map",
+      "maxWidth": 2,
+      "note": "易主紀錄的年份詞，接季名，例如「今年秋」。"
+    },
+    {
+      "key": "world.map.card.hist.year.last",
+      "zhTW": "去年",
+      "screen": "world_map",
+      "maxWidth": 2,
+      "note": "易主紀錄的年份詞，接季名，例如「去年秋」。"
+    },
+    {
+      "key": "world.map.card.hist.year.prev",
+      "zhTW": "前年",
+      "screen": "world_map",
+      "maxWidth": 2,
+      "note": "易主紀錄的年份詞，接季名，例如「前年春」。"
+    },
+    {
+      "key": "world.map.card.hist.year.ago",
+      "zhTW": "{0}年前",
+      "screen": "world_map",
+      "maxWidth": 4,
+      "note": "易主紀錄的年份詞；{0} 是數字（4 以上），接季名，例如「4年前冬」。"
+    },
+    {
+      "key": "world.map.card.hist.line",
+      "zhTW": "{0}：{1}→{2}",
+      "screen": "world_map",
+      "maxWidth": 14,
+      "note": "資訊卡一行易主紀錄；{0} 是時間（去年秋）、{1} 原持有勢力名、{2} 新持有勢力名，例如「去年秋：袁紹軍→曹操軍」。"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "task": "academy-stat-delta-1216",
+  "requests": [
+    {
+      "key": "academy.stat_delta.cap_aptitude",
+      "zhTW": "已達適性上限",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "學府修業畫面五維面板：訓練後某屬性的成長被適性總倍率截掉時，在 +N 旁的小字；短句不加標點。"
+    },
+    {
+      "key": "academy.stat_delta.cap_stat",
+      "zhTW": "屬性已滿",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "學府修業畫面五維面板：訓練後該屬性已達上限、成長被截掉時，在 +N 旁的小字；短句不加標點。"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+    "schemaVersion": 1,
+    "provisional": true,
+    "note": "天下大地圖事件動畫對照與預算（PROG-2-12195，數值暫定，待 PM 與真機調整）。fxAnims 只認 army／duel；flag 由 capturedCityId 決定。",
+    "durationSec": {
+        "army": 4.0,
+        "duel": 2.4,
+        "flag": 0.6
+    },
+    "fxAnims": {
+        "clash": ["army", "duel"]
+    },
+    "armyTiers": [
+        { "minPower": 0, "count": 5 },
+        { "minPower": 40, "count": 6 },
+        { "minPower": 70, "count": 8 }
+    ],
+    "maxArmyCount": 8,
+    "maxJobsPerEvent": 3,
+    "defaultColorHex": "#B0463A",
+    "budget": {
+        "eventConcurrent": 3,
+        "duelConcurrent": 1,
+        "armyConcurrent": 2
+    }
+}

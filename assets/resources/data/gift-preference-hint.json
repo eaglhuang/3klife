@@ -1,0 +1,6 @@
+{
+  "schema": "gift-preference-hint.v1",
+  "_comment": "送禮喜好提示門檻（好感 0~100）。好感 ≥ hintAt：詳情頁顯示「好像喜歡○○」（只揭露一項）；好感 ≥ fullAt：揭露全部喜好與討厭。hintAt 必須小於 fullAt。",
+  "hintAt": 30,
+  "fullAt": 60
+}

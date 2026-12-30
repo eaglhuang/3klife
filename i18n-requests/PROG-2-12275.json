@@ -1,0 +1,61 @@
+{
+  "task": "PROG-2-12275",
+  "requests": [
+    {
+      "key": "ui.academy.midtermTarget.title",
+      "zhTW": "期中考目標",
+      "screen": "academy-midterm",
+      "maxWidth": 8,
+      "note": "期中考達標目標面板標題"
+    },
+    {
+      "key": "ui.academy.midtermTarget.stat.desc",
+      "zhTW": "五維合計要到 {0}，每一項至少 {1}",
+      "screen": "academy-midterm",
+      "maxWidth": 24,
+      "note": "五維目標說明，{0}合計、{1}每項下限"
+    },
+    {
+      "key": "ui.academy.midtermTarget.skill.desc",
+      "zhTW": "至少學會 {0} 門戰法",
+      "screen": "academy-midterm",
+      "maxWidth": 16,
+      "note": "技能目標說明，{0}戰法數"
+    },
+    {
+      "key": "ui.academy.midtermTarget.result.stat.met",
+      "zhTW": "五維過關：心情 {0}、學識點 {1}",
+      "screen": "academy-midterm",
+      "maxWidth": 24,
+      "note": "五維達標結果，帶正負號的變動量"
+    },
+    {
+      "key": "ui.academy.midtermTarget.result.stat.miss",
+      "zhTW": "五維沒過：心情 {0}、學識點 {1}",
+      "screen": "academy-midterm",
+      "maxWidth": 24,
+      "note": "五維未達標結果，語氣輕鬆不責備"
+    },
+    {
+      "key": "ui.academy.midtermTarget.result.skill.met",
+      "zhTW": "戰法過關：心情 {0}、學識點 {1}",
+      "screen": "academy-midterm",
+      "maxWidth": 24,
+      "note": "技能達標結果"
+    },
+    {
+      "key": "ui.academy.midtermTarget.result.skill.miss",
+      "zhTW": "戰法沒過：心情 {0}、學識點 {1}",
+      "screen": "academy-midterm",
+      "maxWidth": 24,
+      "note": "技能未達標結果，語氣輕鬆不責備"
+    },
+    {
+      "key": "ui.academy.midtermTarget.result.all.met",
+      "zhTW": "兩項全過，額外加碼：心情 {0}、學識點 {1}",
+      "screen": "academy-midterm",
+      "maxWidth": 28,
+      "note": "兩項都達標的加碼結果"
+    }
+  ]
+}

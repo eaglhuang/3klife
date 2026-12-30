@@ -1,0 +1,81 @@
+{
+  "schemaId": "atm.localCapsuleManifest",
+  "specVersion": "0.2.0",
+  "capsuleId": "H2U-CAPSULE-COMPUTE-DEBUG-ONLY",
+  "symbolName": "computeDebugOnly",
+  "anchorId": "H2U-ANCHOR-CLI-SHELL-CONTEXT-74C85A60",
+  "moduleSlug": "cli-shell-context-74c85a60",
+  "source": {
+    "file": "tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js",
+    "sourceRange": {
+      "startLine": 559,
+      "endLine": 562
+    },
+    "semanticFingerprint": "sf:sha256:b01e94e76a35f1092898f264f2849aa27688ded4fc05194430090b4fcba8a910"
+  },
+  "tier": "local-capsule",
+  "recommendedTier": "local-capsule",
+  "targetWorkbenchRoot": "atomic_workbench",
+  "reasons": [
+    "stable-behavior-name",
+    "pure-ish",
+    "return-contract"
+  ],
+  "testStrategy": [
+    "source-range-fingerprint",
+    "capsule-metadata",
+    "edge-cases"
+  ],
+  "requiredCaseSets": [],
+  "classification": {
+    "exported": false,
+    "lineCount": 4,
+    "severity": "advisory",
+    "riskScore": 50,
+    "sideEffectRisk": false
+  },
+  "behaviorContract": {
+    "oracleMode": "template-contract",
+    "manualTestRequired": false,
+    "templateCompletenessRequired": false
+  },
+  "splitPolicy": null,
+  "splitPolicyReason": null,
+  "usageRefs": [
+    "workflow:tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js#L28",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js#L691",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/quality-verdict-utils.js#L33",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/quality-verdict-utils.js#L252",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/quality-verdict-utils.js#L309",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/workflow-main.js#L39",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/workflow-main.js#L378"
+  ],
+  "usageRefStats": {
+    "totalRefs": 7,
+    "distinctFiles": 3,
+    "distinctKinds": 1,
+    "externalRefs": 5,
+    "kinds": [
+      "workflow"
+    ]
+  },
+  "duplicateResolution": null,
+  "policyFindings": [
+    {
+      "severity": "info",
+      "message": "policy hook evaluated computeDebugOnly"
+    }
+  ],
+  "lineage": {
+    "bornBy": "authoring-time-auto-atomization",
+    "parentRefs": [
+      "legacy://3KLife/tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js#L559-L562"
+    ]
+  },
+  "promotion": {
+    "currentTier": "local-capsule",
+    "history": [],
+    "sourceIdentityStable": true,
+    "semanticFingerprint": "sf:sha256:b01e94e76a35f1092898f264f2849aa27688ded4fc05194430090b4fcba8a910"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$comment": "紅顏展示對位用的身體中線（原圖像素，1024×1536 立繪）。neck／chest／waist 是人工在放大格線圖上逐張標的頸、胸、腰中線（不含扇子、飄帶、長髮、樂器），bodyCx 為三者平均；faceL／faceR 是臉的左右邊界，平移時保護臉不被框切到。由 tests/PortraitFrameFit.test.ts 驗證 bodyCx＝平均。缺資料的武將維持頭中線算法。PROG-2-12382",
+  "version": 1,
+  "centers": {
+    "da-qiao": {
+      "neck": 622,
+      "chest": 665,
+      "waist": 667,
+      "bodyCx": 651.3,
+      "faceL": 552,
+      "faceR": 652
+    },
+    "xiao-qiao": {
+      "neck": 515,
+      "chest": 580,
+      "waist": 600,
+      "bodyCx": 565.0,
+      "faceL": 472,
+      "faceR": 582
+    },
+    "zhen-ji": {
+      "neck": 550,
+      "chest": 620,
+      "waist": 612,
+      "bodyCx": 594.0,
+      "faceL": 532,
+      "faceR": 632
+    },
+    "huang-yue-ying": {
+      "neck": 502,
+      "chest": 545,
+      "waist": 545,
+      "bodyCx": 530.7,
+      "faceL": 507,
+      "faceR": 582
+    },
+    "cai-yan": {
+      "neck": 535,
+      "chest": 550,
+      "waist": 550,
+      "bodyCx": 545.0,
+      "faceL": 492,
+      "faceR": 557
+    }
+  }
+}

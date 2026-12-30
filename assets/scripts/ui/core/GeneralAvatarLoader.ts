@@ -1,0 +1,94 @@
+// @spec-source → PROG-2-1107（武將小人頭；路徑規則見 data/general-art-paths.json）
+/**
+ * GeneralAvatarLoader — 依 GeneralArtPaths 的候選順序載入武將頭像／立繪 SpriteFrame。
+ * 第一次使用時載入 data/general-art-paths.json；載不到就用預設規則。
+ */
+import type { SpriteFrame } from 'cc';
+import { services } from '../../core/managers/ServiceLoader';
+import { BloodlineGraph } from '../../core/services/BloodlineGraph';
+import {
+    GENERAL_ART_PATHS_JSON,
+    avatarCandidates,
+    avatarPlaceholderPath,
+    bustCandidates,
+    configureGeneralArtPaths,
+    firstKnownGender,
+    generalIdFromKey,
+    portraitCandidates,
+} from '../../core/systems/GeneralArtPaths';
+import { qheadCandidates } from '../../core/systems/AvatarTalkHead';
+
+let _configReady: Promise<void> | null = null;
+let _genders: Promise<Map<string, string>> | null = null;
+
+/** 未知頭像要分男女：名將從輕量的 generals-index 取；後代不在索引裡，改查名冊與血統圖。 */
+function genderOf(id: string): Promise<string | undefined> {
+    if (!_genders) {
+        _genders = services().resource.loadJson('data/generals-index')
+            .then((raw: any) => {
+                const rows: any[] = Array.isArray(raw) ? raw : (raw?.data ?? []);
+                return new Map(rows.filter((r) => r?.uid && r.gender).map((r) => [r.uid, r.gender]));
+            })
+            .catch(() => new Map<string, string>());
+    }
+    return _genders.then((m) => firstKnownGender([
+        () => m.get(id),
+        () => services().session.roster.find((general) => general.id === id)?.gender,
+        () => BloodlineGraph.getInstance().getPerson(id)?.gender,
+    ]));
+}
+
+function ensureConfig(): Promise<void> {
+    if (!_configReady) {
+        _configReady = services().resource.loadJson(GENERAL_ART_PATHS_JSON)
+            .then((raw) => { configureGeneralArtPaths(raw); })
+            .catch(() => undefined);
+    }
+    return _configReady;
+}
+
+async function firstLoadable(paths: readonly string[]): Promise<SpriteFrame | null> {
+    const res = services().resource;
+    for (const p of paths) {
+        const frame = await res.loadSpriteFrame(p).catch(() => null);
+        if (frame) return frame;
+    }
+    return null;
+}
+
+/** 頭像：正式頭像 → 自動裁切 →（withPlaceholder 時）剪影。 */
+export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder = true): Promise<SpriteFrame | null> {
+    await ensureConfig();
+    const frame = await firstLoadable(avatarCandidates(idOrPortraitKey));
+    if (frame || !withPlaceholder) return frame;
+    return firstLoadable([avatarPlaceholderPath(await genderOf(generalIdFromKey(idOrPortraitKey)))]);
+}
+
+/** 台詞泡泡小 Q 頭：Q 頭 → 既有頭像；都沒有回 null（不補假圖，PROG-2-10470）。 */
+export async function loadAvatarTalkHead(id: string): Promise<SpriteFrame | null> {
+    await ensureConfig();
+    return (await firstLoadable(qheadCandidates(id))) ?? (await loadGeneralAvatar(id, false));
+}
+
+/** 武將性別（給框色用）；查不到回 undefined。 */
+export function generalGenderOf(id: string): Promise<string | undefined> {
+    return genderOf(id);
+}
+
+/** 血統樹 1、2 代先祖用的共用低解析度圖示：只依性別取剪影，整棵樹共用同兩張貼圖（BUI-07）。 */
+export async function loadSharedAncestorIcon(id: string): Promise<SpriteFrame | null> {
+    await ensureConfig();
+    return firstLoadable([avatarPlaceholderPath(await genderOf(generalIdFromKey(id)))]);
+}
+
+/** 立繪：依標準路徑規則。 */
+export async function loadGeneralPortrait(idOrPortraitKey: string): Promise<SpriteFrame | null> {
+    await ensureConfig();
+    return firstLoadable(portraitCandidates(idOrPortraitKey));
+}
+
+/** 半身像（劇情／演出）：半身像 → 沒有就回 null，由呼叫端退回立繪並遮罩。 */
+export async function loadGeneralBust(id: string): Promise<SpriteFrame | null> {
+    await ensureConfig();
+    return firstLoadable(bustCandidates(id));
+}

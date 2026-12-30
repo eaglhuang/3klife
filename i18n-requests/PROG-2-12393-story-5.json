@@ -1,0 +1,705 @@
+{
+  "task": "PROG-2-12393",
+  "requests": [
+    {
+      "key": "mission.story.d5e4fc65",
+      "zhTW": "「輸送前線物資」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「輸送前線物資」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f854c2e5",
+      "zhTW": "「輸送前線物資」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「輸送前線物資」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3445b938",
+      "zhTW": "「輸送前線物資」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「輸送前線物資」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.62177d56",
+      "zhTW": "「輸送前線物資」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「輸送前線物資」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c5ce80f3",
+      "zhTW": "「輸送前線物資」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「輸送前線物資」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9b811a7b",
+      "zhTW": "「輸送前線物資」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「輸送前線物資」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e5caf71f",
+      "zhTW": "「遠征南蠻部落」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遠征南蠻部落」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a421538b",
+      "zhTW": "「遠征南蠻部落」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遠征南蠻部落」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.97d3ee8a",
+      "zhTW": "「遠征南蠻部落」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遠征南蠻部落」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.57894630",
+      "zhTW": "「遠征南蠻部落」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遠征南蠻部落」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bd097cb5",
+      "zhTW": "「遠征南蠻部落」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遠征南蠻部落」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3e41b401",
+      "zhTW": "「遠征南蠻部落」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「遠征南蠻部落」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.47b3a09d",
+      "zhTW": "「突襲敵後糧道」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突襲敵後糧道」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f4f65ffd",
+      "zhTW": "「突襲敵後糧道」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突襲敵後糧道」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3ef83720",
+      "zhTW": "「突襲敵後糧道」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突襲敵後糧道」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.16aee301",
+      "zhTW": "「突襲敵後糧道」兵敗，主事者被敵人擒獲，需設法營救。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突襲敵後糧道」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4a6c5cae",
+      "zhTW": "「突襲敵後糧道」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突襲敵後糧道」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ffe9f41b",
+      "zhTW": "「突襲敵後糧道」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突襲敵後糧道」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8c718d83",
+      "zhTW": "「突襲敵後糧道」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突襲敵後糧道」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8cab4bba",
+      "zhTW": "你在洪峰來前堵住了口子，村子安然無恙，村民們在高地上對你叩首。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「洪水搶險」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e046d8d2",
+      "zhTW": "沙袋一袋袋壓上去，口子漸漸合攏，村子保住了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「洪水搶險」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.684e2de4",
+      "zhTW": "你帶人把舊石堆起來，堤身穩了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「洪水搶險」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2ddb9259",
+      "zhTW": "村子保住了，但堤壩還留著裂縫，往後得常來修。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「洪水搶險」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0b49867f",
+      "zhTW": "洪水漫過了堤腳，村民只能搶著往高地跑，房屋大多被淹了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「洪水搶險」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.48d5f07d",
+      "zhTW": "堤身突然崩了一段，你被浪捲進水裡，救上來時已昏了過去，傷得很重。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「洪水搶險」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b6be2ee5",
+      "zhTW": "「傾國北伐中原」圓滿達成，還意外帶回了額外的見聞與人情。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「傾國北伐中原」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.43832465",
+      "zhTW": "「傾國北伐中原」如期完成，不辱使命。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「傾國北伐中原」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ed28b6b8",
+      "zhTW": "「傾國北伐中原」半途受阻，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「傾國北伐中原」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6fbe1369",
+      "zhTW": "「傾國北伐中原」兵敗，主事者被敵人擒獲，需設法營救。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「傾國北伐中原」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6950f5d6",
+      "zhTW": "「傾國北伐中原」誤入險地，遭人截擊，隨行人員折損，主事者帶傷脫身。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「傾國北伐中原」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.39816773",
+      "zhTW": "「傾國北伐中原」途中遇襲，折損部分隨從。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「傾國北伐中原」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7e21b7fb",
+      "zhTW": "「傾國北伐中原」雖遭小挫，已有退路，人員無大礙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「傾國北伐中原」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a5543e26",
+      "zhTW": "烽燧整飭一新，守卒士氣大振。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.02f29010",
+      "zhTW": "守卒推薦了一位可造之材。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6c879528",
+      "zhTW": "巡查順利，哨兵重新編排。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bc750325",
+      "zhTW": "走了一趟冤枉路，什麼也沒整頓好。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.67931d17",
+      "zhTW": "途中遇游騎襲擾，折損隨行兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4b9520ab",
+      "zhTW": "避開游騎，提前完成並順手擒獲探子。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a4d71042",
+      "zhTW": "趁游騎換班的空檔辦完差事，一路暢行。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7fa98ff1",
+      "zhTW": "巡查圓滿，但你隱約覺得某處不對勁。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ad128255",
+      "zhTW": "巡查完畢，卻沒察覺烽燧柴薪被人動過手腳。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.94d4dbd6",
+      "zhTW": "狼煙在關鍵時刻失靈，游騎長驅直入。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8ccbbc1d",
+      "zhTW": "內奸趁亂縱火，武將受傷，烽燧被毀。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d00d5f55",
+      "zhTW": "當場察覺異狀，鎖定嫌疑人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.009c1d29",
+      "zhTW": "確認守卒中有可疑之人，但尚無證據。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a146b5fd",
+      "zhTW": "打草驚蛇，嫌疑人連夜逃走。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.04450094",
+      "zhTW": "人贓俱獲，內奸供出整個細作網。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e874af9d",
+      "zhTW": "你以智謀反向設局，順便策反了對方聯絡人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fc4a3d20",
+      "zhTW": "內奸伏法，烽燧防務重整。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fcc8ef58",
+      "zhTW": "內奸跑了，但烽燧已整頓。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9e673b55",
+      "zhTW": "內奸狗急跳牆，與你的武將動手。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9a5f1c1e",
+      "zhTW": "假狼煙一起，游騎傾巢而出，反被伏兵截殺，連他們的主事人也被擒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0dbf90cd",
+      "zhTW": "擒獲的游騎頭目吐出了細作網的全盤布置。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5211c5ae",
+      "zhTW": "伏兵截殺了半數游騎，內奸被秘密帶回審訊。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.04a8290d",
+      "zhTW": "游騎起了疑心，沒有上鉤，內奸卻被你捏在手裡。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.32b180a2",
+      "zhTW": "伏兵被反包抄，武將負傷突圍。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「巡查烽燧」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f62b09df",
+      "zhTW": "「清剿山道流寇」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清剿山道流寇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.398aaffa",
+      "zhTW": "「清剿山道流寇」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清剿山道流寇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0c687514",
+      "zhTW": "「清剿山道流寇」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清剿山道流寇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1b9a0e93",
+      "zhTW": "「清剿山道流寇」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清剿山道流寇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.258e46c4",
+      "zhTW": "「清剿山道流寇」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清剿山道流寇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.67c965b5",
+      "zhTW": "「清剿山道流寇」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「清剿山道流寇」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6e86e567",
+      "zhTW": "「護送軍糧車隊」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送軍糧車隊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d85c7092",
+      "zhTW": "「護送軍糧車隊」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送軍糧車隊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b0d5f17c",
+      "zhTW": "「護送軍糧車隊」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送軍糧車隊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.44a7ad8b",
+      "zhTW": "「護送軍糧車隊」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送軍糧車隊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8716b0ec",
+      "zhTW": "「護送軍糧車隊」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送軍糧車隊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a6745a0d",
+      "zhTW": "「護送軍糧車隊」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送軍糧車隊」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6cc88b29",
+      "zhTW": "「護送輜重糧車」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送輜重糧車」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9bc61170",
+      "zhTW": "「護送輜重糧車」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送輜重糧車」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.efeb1d22",
+      "zhTW": "「護送輜重糧車」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送輜重糧車」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9be39dd1",
+      "zhTW": "「護送輜重糧車」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送輜重糧車」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1f117b82",
+      "zhTW": "「護送輜重糧車」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送輜重糧車」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f77656d7",
+      "zhTW": "「護送輜重糧車」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「護送輜重糧車」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b6436222",
+      "zhTW": "他一口答應，連夜替你畫出了邊境十里的暗哨位置。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.60cb2c01",
+      "zhTW": "老兵點頭受聘，在烽燧下設了哨所。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.89ab205e",
+      "zhTW": "他受了聘，卻在第二個月帶著預支的銀兩消失了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7f173488",
+      "zhTW": "他說要想一想，從此再沒回音。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.942c6fd3",
+      "zhTW": "你當眾點破他的來路，他一聲不響，夜裡拔刀傷人而去。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c16cbee3",
+      "zhTW": "他嫌你出言輕慢，拂袖而去，連烽燧的守卒都冷了臉。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4a067ad4",
+      "zhTW": "老兵受寵若驚，把畢生的邊地見聞全數相告。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2bc7b086",
+      "zhTW": "老兵受聘為哨長，邊境耳目多了一雙。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8c35edf9",
+      "zhTW": "老兵婉拒了，只說自己習慣一個人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.87af0608",
+      "zhTW": "談得不歡，老兵一氣之下封了土屋，連烽燧守卒也受牽連。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c47eda8a",
+      "zhTW": "你查明他是被冤枉的逃兵，替他洗清罪名，他當場跪下。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.20b5cedb",
+      "zhTW": "他為報答，把一處敵軍暗哨的位置交給了你。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e80f314a",
+      "zhTW": "舊案查出眉目，他心結漸解，願意留下。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.27c913ef",
+      "zhTW": "舊案線索斷了，他沉默著把行囊重新打包。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7592486f",
+      "zhTW": "你的追問勾起了他的舊傷，他翻臉動手。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2cde3b72",
+      "zhTW": "老哨探親自教出三名新哨探，邊境的風吹草動再也瞞不過你。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4f4c5875",
+      "zhTW": "你也學到了辨蹄聲的竅門。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7552d434",
+      "zhTW": "哨探隊成軍，邊境有了第一批耳目。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ff680129",
+      "zhTW": "哨長與守卒不睦，新哨探練到一半各自回營。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b338ad13",
+      "zhTW": "哨所遭游騎夜襲，新哨探折了兩人。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2e182883",
+      "zhTW": "赦書一到，他當場對你叩首，說這條命從此是你的。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.688eb9d8",
+      "zhTW": "他親自帶你走了一趟只有逃兵才知道的山間小路。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d59a0ab2",
+      "zhTW": "赦書批下，他願意在邊地替你效力。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c30d2bbe",
+      "zhTW": "赦書被駁回，他苦笑著說大人已盡力了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.173cc09d",
+      "zhTW": "有人認出他，在營中鬧事，局面一度失控。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「收編烽燧哨探」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3620bcf5",
+      "zhTW": "你的回報很快送到了守將手上，守將當夜就派兵封住了渡口。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「河岸瞭望」的結果敘事，你＝玩家"
+    }
+  ]
+}

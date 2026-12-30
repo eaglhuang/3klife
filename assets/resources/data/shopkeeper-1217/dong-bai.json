@@ -1,0 +1,14 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "dong-bai",
+ "lines": {
+  "tavern": [
+   "董小姐光臨小店，快請上座，酒菜馬上來！"
+  ],
+  "teahouse": [
+   "千金小姐肯賞光，我這茶館可要蓬蓽生輝啦！"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

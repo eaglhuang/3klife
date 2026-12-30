@@ -1,0 +1,10 @@
+{
+  "task": "PROG-2-12209",
+  "requests": [
+    { "key": "ui.general.mentor.label", "zhTW": "師承", "screen": "general-detail", "maxWidth": 4, "note": "武將詳情基本資料頁，師承那一行的標題" },
+    { "key": "ui.general.mentor.badge.history", "zhTW": "正史", "screen": "general-detail", "maxWidth": 4, "note": "師承出處徽記（金）：史書有記載" },
+    { "key": "ui.general.mentor.badge.romance", "zhTW": "演義", "screen": "general-detail", "maxWidth": 4, "note": "師承出處徽記（銀）：三國演義的說法" },
+    { "key": "ui.general.mentor.badge.legend", "zhTW": "傳說", "screen": "general-detail", "maxWidth": 4, "note": "師承出處徽記（灰）：評書、戲曲、民間傳說，不是史書" },
+    { "key": "ui.general.mentor.badge.fiction", "zhTW": "虛構", "screen": "general-detail", "maxWidth": 4, "note": "師承出處徽記（灰）：遊戲補寫的設定，歷史上沒有" }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "task": "PROG-2-12384",
+  "requests": [
+    {
+      "key": "ui.domestic.auto.done",
+      "zhTW": "自動治理：{0}這季去{1}，{2} +{3}",
+      "screen": "domestic",
+      "maxWidth": 32,
+      "note": "換季後提示；{0} 武將名、{1} 動作、{2} 資源、{3} 數字"
+    },
+    {
+      "key": "ui.domestic.auto.doneNoGovernor",
+      "zhTW": "自動治理：聽{0}的建議，這季{1}，{2} +{3}",
+      "screen": "domestic",
+      "maxWidth": 32,
+      "note": "該項沒有主事時用；{0} 是提建議的武將"
+    },
+    {
+      "key": "ui.domestic.verb.farming",
+      "zhTW": "種田",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "動作按鈕與提示共用"
+    },
+    {
+      "key": "ui.domestic.verb.commerce",
+      "zhTW": "做買賣",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.verb.diplomacy",
+      "zhTW": "拜訪鄰國",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.verb.arms",
+      "zhTW": "練兵",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.verb.scouting",
+      "zhTW": "派探子",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "同上"
+    },
+    {
+      "key": "ui.domestic.res.food",
+      "zhTW": "糧草",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "資源名"
+    },
+    {
+      "key": "ui.domestic.res.gold",
+      "zhTW": "黃金",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "資源名"
+    },
+    {
+      "key": "ui.domestic.res.fame",
+      "zhTW": "名聲",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "資源名"
+    },
+    {
+      "key": "ui.domestic.res.cityTroops",
+      "zhTW": "兵源",
+      "screen": "domestic",
+      "maxWidth": 6,
+      "note": "資源名"
+    }
+  ]
+}

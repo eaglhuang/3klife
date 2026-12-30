@@ -1,0 +1,152 @@
+{
+  "$note": "大廳閒聊時事（PROG-2-11369）。chance 為閒聊時改說時事的機率。kinds 依 WorldEvent.kind 分類；{actor}＝事件主角勢力，{target}＝對象勢力（查不到時用 fallbackTarget）。白話輕鬆、不血腥。",
+  "chance": 0.3,
+  "parts": {
+    "fallbackTarget": {
+      "zh-TW": "別家",
+      "zh-CN": "别家",
+      "en": "another house",
+      "ja": "他家"
+    },
+    "playerName": {
+      "zh-TW": "我們這邊",
+      "zh-CN": "我们这边",
+      "en": "our side",
+      "ja": "うちの方"
+    },
+    "kinds": {
+      "alliance": {
+        "zh-TW": ["聽說{actor}跟{target}結盟了，以後走路都要繞著點", "{actor}和{target}談成了盟約，大家都在猜會有什麼好處"],
+        "zh-CN": ["听说{actor}跟{target}结盟了，以后走路都要绕着点", "{actor}和{target}谈成了盟约，大家都在猜会有什么好处"],
+        "en": ["Word is {actor} and {target} struck an alliance. Watch your step!", "{actor} and {target} have sworn an oath together. Everyone's guessing why."],
+        "ja": ["{actor}と{target}が同盟を結んだらしい。動向に注意だな", "{actor}と{target}が盟約を交わしたそうだ。狙いは何だろう"]
+      },
+      "war": {
+        "zh-TW": ["聽說{actor}跟{target}打起來了，邊境的風聲很緊", "{actor}又和{target}動刀了，最近大家都在說這件事"],
+        "zh-CN": ["听说{actor}跟{target}打起来了，边境的风声很紧", "{actor}又和{target}动刀了，最近大家都在说这件事"],
+        "en": ["Heard {actor} and {target} went to war. The borders are tense.", "{actor} and {target} are at it again. Everyone's talking about it."],
+        "ja": ["{actor}と{target}が戦になったらしい。国境が穏やかじゃないな", "また{actor}と{target}がやり合っているそうだ。みんなその話ばかりだ"]
+      },
+      "truce": {
+        "zh-TW": ["{actor}和{target}言和了，總算能喘口氣", "聽說{actor}跟{target}停戰了，大家都鬆了一口氣"],
+        "zh-CN": ["{actor}和{target}言和了，总算能喘口气", "听说{actor}跟{target}停战了，大家都松了一口气"],
+        "en": ["{actor} and {target} made peace. Finally, a breather.", "Heard {actor} and {target} called a truce. Everyone breathed easier."],
+        "ja": ["{actor}と{target}が和睦したそうだ。ようやく一息つける", "{actor}と{target}が停戦したらしい。皆ほっとしている"]
+      },
+      "marriage": {
+        "zh-TW": ["聽說{actor}跟{target}結了親，喜酒都還沒喝完呢", "{actor}和{target}聯姻了，這下兩家算是一家人了"],
+        "zh-CN": ["听说{actor}跟{target}结了亲，喜酒都还没喝完呢", "{actor}和{target}联姻了，这下两家算是一家人了"],
+        "en": ["Heard {actor} and {target} made a marriage match. Cheers to the couple!", "{actor} and {target} are family now, through marriage."],
+        "ja": ["{actor}と{target}が縁組みしたそうだ。祝い酒がまだ残っているよ", "{actor}と{target}が婚姻で結ばれたらしい。これで親戚だな"]
+      },
+      "attack": {
+        "zh-TW": ["{actor}的兵馬又往這邊逼近了，大家都提高警覺", "聽說{actor}打過來了，城門都關得緊緊的"],
+        "zh-CN": ["{actor}的兵马又往这边逼近了，大家都提高警觉", "听说{actor}打过来了，城门都关得紧紧的"],
+        "en": ["{actor}'s troops are pressing closer. Stay alert!", "Heard {actor} came knocking. The gates are shut tight."],
+        "ja": ["{actor}の兵がまたこちらに迫っているそうだ。警戒しよう", "{actor}が攻めてきたらしい。城門はしっかり閉じられている"]
+      },
+      "campaign": {
+        "zh-TW": ["{actor}出兵了，不知道要往哪個方向去", "聽說{actor}點兵出征，大家都在猜目標是哪裡"],
+        "zh-CN": ["{actor}出兵了，不知道要往哪个方向去", "听说{actor}点兵出征，大家都在猜目标是哪里"],
+        "en": ["{actor} has marched out. Nobody knows where they're headed.", "Heard {actor} set out on campaign. Everyone's guessing the target."],
+        "ja": ["{actor}が出兵したそうだ。どこへ向かうのやら", "{actor}が出陣したらしい。狙いは一体どこだろう"]
+      },
+      "siege": {
+        "zh-TW": ["聽說{actor}把城池圍住了，圍城的日子可不好過", "{actor}正在攻打{target}的城，城裡的人都很緊張"],
+        "zh-CN": ["听说{actor}把城池围住了，围城的日子可不好过", "{actor}正在攻打{target}的城，城里的人都很紧张"],
+        "en": ["Word is {actor} has the city surrounded. Sieges are no picnic.", "{actor} is besieging {target}'s city. The folks inside are on edge."],
+        "ja": ["{actor}が城を囲んだそうだ。包囲戦は長引くぞ", "{actor}が{target}の城を攻めているらしい。城内は気が気でないだろう"]
+      },
+      "victory": {
+        "zh-TW": ["聽說{actor}打了勝仗，大家都在慶祝", "{actor}這次大獲全勝，酒館裡都在講這件事"],
+        "zh-CN": ["听说{actor}打了胜仗，大家都在庆祝", "{actor}这次大获全胜，酒馆里都在讲这件事"],
+        "en": ["Heard {actor} won a big victory. The tavern is buzzing!", "{actor} came out on top this time. Everyone's cheering."],
+        "ja": ["{actor}が勝ち戦をしたそうだ。皆で祝っているらしい", "{actor}が今回は大勝したらしい。酒場はその話で持ちきりだ"]
+      },
+      "defeat": {
+        "zh-TW": ["聽說{actor}吃了敗仗，這陣子怕是要收斂些了", "{actor}這次輸了，大家都在議論是哪裡出了問題"],
+        "zh-CN": ["听说{actor}吃了败仗，这阵子怕是要收敛些了", "{actor}这次输了，大家都在议论是哪里出了问题"],
+        "en": ["Heard {actor} took a loss. They'll be laying low for a while.", "{actor} lost this one. Everyone's wondering what went wrong."],
+        "ja": ["{actor}が負け戦になったそうだ。しばらくは大人しくしているだろう", "{actor}が今回は敗れたらしい。どこがまずかったのか皆で議論している"]
+      },
+      "occupy": {
+        "zh-TW": ["聽說{actor}拿下了一塊地，地圖又要改了", "{actor}占了一座城，這下版圖又變了樣"],
+        "zh-CN": ["听说{actor}拿下了一块地，地图又要改了", "{actor}占了一座城，这下版图又变了样"],
+        "en": ["Heard {actor} seized a patch of land. The map's changing again.", "{actor} took a town. The borders look different now."],
+        "ja": ["{actor}がある地を手に入れたそうだ。地図がまた塗り替わるな", "{actor}が城を一つ押さえたらしい。勢力図が変わったぞ"]
+      },
+      "trade": {
+        "zh-TW": ["聽說{actor}跟{target}做起了買賣，市集上的貨都多了起來", "{actor}和{target}通商了，商隊來來往往好不熱鬧"],
+        "zh-CN": ["听说{actor}跟{target}做起了买卖，集市上的货都多了起来", "{actor}和{target}通商了，商队来来往往好不热闹"],
+        "en": ["Heard {actor} and {target} started trading. The markets are busier.", "{actor} and {target} opened trade routes. Caravans everywhere!"],
+        "ja": ["{actor}と{target}が商いを始めたそうだ。市場が賑わっているぞ", "{actor}と{target}が通商を結んだらしい。隊商があちこちを行き交う"]
+      },
+      "gift": {
+        "zh-TW": ["聽說{actor}送了{target}一份厚禮，不知道在打什麼算盤", "{actor}給{target}送了不少東西，兩家關係看來不錯"],
+        "zh-CN": ["听说{actor}送了{target}一份厚礼，不知道在打什么算盘", "{actor}给{target}送了不少东西，两家关系看来不错"],
+        "en": ["Heard {actor} sent {target} a generous gift. What's the angle?", "{actor} sent {target} plenty of gifts. Looks like they're getting along."],
+        "ja": ["{actor}が{target}に立派な贈り物をしたそうだ。何か企みがあるのかな", "{actor}が{target}に色々贈ったらしい。仲は良さそうだ"]
+      },
+      "diplomacy": {
+        "zh-TW": ["{actor}派了使者去{target}那邊，不知道談些什麼", "聽說{actor}和{target}在談事情，消息還沒傳出來"],
+        "zh-CN": ["{actor}派了使者去{target}那边，不知道谈些什么", "听说{actor}和{target}在谈事情，消息还没传出来"],
+        "en": ["{actor} sent envoys to {target}. Nobody knows what they're discussing.", "Heard {actor} and {target} are talking things over. News is still quiet."],
+        "ja": ["{actor}が{target}へ使者を送ったらしい。何を話しているのやら", "{actor}と{target}が話し合いをしているそうだ。まだ詳しくは分からない"]
+      },
+      "summit": {
+        "zh-TW": ["聽說{actor}和{target}約在一起見面，大家都很好奇談了什麼", "{actor}和{target}會面了，席間的話題可能很重要"],
+        "zh-CN": ["听说{actor}和{target}约在一起见面，大家都很好奇谈了什么", "{actor}和{target}会面了，席间的话题可能很重要"],
+        "en": ["Heard {actor} and {target} sat down for a summit. Everyone's curious!", "{actor} met {target} face to face. The topics might matter a lot."],
+        "ja": ["{actor}と{target}が会談したそうだ。何を話したのか気になるな", "{actor}と{target}が顔を合わせたらしい。話の中身が気になる"]
+      },
+      "scheme": {
+        "zh-TW": ["聽說{actor}那邊在暗中盤算什麼，大家都多留個心眼", "{actor}好像在背後動了些小手腳，別太相信傳聞"],
+        "zh-CN": ["听说{actor}那边在暗中盘算什么，大家都多留个心眼", "{actor}好像在背后动了些小手脚，别太相信传闻"],
+        "en": ["Rumor says {actor} is scheming in the background. Keep your eyes open.", "{actor} may be pulling some strings behind the scenes. Don't trust every rumor."],
+        "ja": ["{actor}が裏で何か企んでいるという噂だ。用心しておこう", "{actor}が陰で手を回しているらしい。噂はほどほどに"]
+      },
+      "intel": {
+        "zh-TW": ["聽說{actor}派人去打探消息，大家都知道有人在看著了", "{actor}的探子又在街上打聽，小心說話"],
+        "zh-CN": ["听说{actor}派人去打探消息，大家都知道有人在看着了", "{actor}的探子又在街上打听，小心说话"],
+        "en": ["Heard {actor} sent scouts out asking questions. Mind what you say.", "{actor}'s spies are back on the streets. Keep quiet about the big stuff."],
+        "ja": ["{actor}が密偵を放ったらしい。口は慎重にしよう", "{actor}の間者がまた町で聞き込みをしているそうだ"]
+      },
+      "assassination": {
+        "zh-TW": ["聽說{actor}那邊有人想暗中使絆子，大家都小心點", "{actor}的人在暗地裡搞小動作，最近晚上別亂跑"],
+        "zh-CN": ["听说{actor}那边有人想暗中使绊子，大家都小心点", "{actor}的人在暗地里搞小动作，最近晚上别乱跑"],
+        "en": ["Word is someone in {actor}'s camp is up to no good. Stay careful.", "{actor}'s people are stirring up trouble in the shadows. Don't wander at night."],
+        "ja": ["{actor}の陣営で誰かが良からぬことを企んでいるらしい。夜は気をつけよう", "{actor}の者が陰でこそこそ動いているそうだ。夜道は避けておこう"]
+      },
+      "beauty_show": {
+        "zh-TW": ["聽說{actor}那邊辦了個選美宴，城裡的人都跑去看熱鬧", "{actor}舉辦了盛大的宴會，聽說來了不少美人"],
+        "zh-CN": ["听说{actor}那边办了个选美宴，城里的人都跑去看热闹", "{actor}举办了盛大的宴会，听说来了不少美人"],
+        "en": ["Heard {actor} threw a beauty pageant banquet. The whole town went to gawk!", "{actor} held a grand feast, and rumor has it the guests were stunning."],
+        "ja": ["{actor}で美人を集めた宴が開かれたそうだ。町中が見物に行ったらしい", "{actor}が盛大な宴を開いたらしい。美人が大勢来ていたとか"]
+      },
+      "disaster": {
+        "zh-TW": ["聽說{actor}那邊遭了天災，大家都在想辦法互相幫忙", "{actor}那邊收成不好，糧價又漲了，大夥兒日子更難過了"],
+        "zh-CN": ["听说{actor}那边遭了天灾，大家都在想办法互相帮忙", "{actor}那边收成不好，粮价又涨了，大伙日子更难过了"],
+        "en": ["Heard {actor} got hit by a natural disaster. Folks are pitching in.", "{actor}'s harvest came up short and prices are climbing. Tough times."],
+        "ja": ["{actor}の地で天災があったそうだ。皆で助け合っているらしい", "{actor}は不作続きで米の値が上がったそうだ。暮らしが厳しいな"]
+      },
+      "unrest": {
+        "zh-TW": ["聽說{actor}那邊百姓有些不安，城裡的人都在議論", "{actor}的地方人心浮動，大家都在觀望"],
+        "zh-CN": ["听说{actor}那边百姓有些不安，城里的人都在议论", "{actor}的地方人心浮动，大家都在观望"],
+        "en": ["Heard folks in {actor}'s lands are restless. The town's chattering.", "Things are unsettled in {actor}'s territory. Everyone's waiting to see."],
+        "ja": ["{actor}の地の民が落ち着かないそうだ。町中が噂している", "{actor}の領地で人心が揺れているらしい。皆様子見のようだ"]
+      },
+      "barbarian": {
+        "zh-TW": ["聽說外族又在邊境鬧事了，{actor}那邊也受到了影響", "{actor}附近的外族又有動靜，大家都得留意一下"],
+        "zh-CN": ["听说外族又在边境闹事了，{actor}那边也受到了影响", "{actor}附近的外族又有动静，大家都得留意一下"],
+        "en": ["Heard outsiders are stirring up trouble at the border again near {actor}.", "Tribal folk near {actor} are on the move again. Keep an eye out."],
+        "ja": ["国境の外の部族がまた騒いでいるそうだ。{actor}の方にも影響が出ているらしい", "{actor}の近くの部族が動いているらしい。注意しておこう"]
+      },
+      "domestic": {
+        "zh-TW": ["聽說{actor}那邊在整頓內政，新政策一出來大家都在議論", "{actor}最近在忙著治理領地，城裡的告示又多了好幾張"],
+        "zh-CN": ["听说{actor}那边在整顿内政，新政策一出来大家都在议论", "{actor}最近在忙着治理领地，城里的告示又多了好几张"],
+        "en": ["Heard {actor} is shaking up domestic affairs. Everyone's talking about the new policies.", "{actor} has been busy running their lands. More notices on the walls."],
+        "ja": ["{actor}が内政を立て直しているそうだ。新しい政策が話題になっている", "{actor}は領地の治めに忙しいらしい。掲示がまた増えたぞ"]
+      }
+    }
+  }
+}

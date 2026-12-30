@@ -1,0 +1,10 @@
+{
+  "_comment": "抓起武將丟過去的數值（provisional，PM 17:35 裁示）。改數值只改這裡。",
+  "longPressSec": 0.35,
+  "dragSlopDesign": 24,
+  "dropRadius": 160,
+  "pairCooldownSec": 20,
+  "idleCancelSec": 8,
+  "defaultRelation": "neutral",
+  "defaultPreference": "neutral"
+}

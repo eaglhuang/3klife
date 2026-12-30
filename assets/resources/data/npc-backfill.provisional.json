@@ -1,0 +1,7 @@
+{
+  "schema": "npc-backfill.v1",
+  "provisional": true,
+  "_comment": "12/03 口述 §七-4 城池特產 NPC 補位（暫定，調整只改本檔）。公式：max(0, min(maxNpcListings, idealActiveHeroCount - 在城活躍武將數))。",
+  "idealActiveHeroCount": 5,
+  "maxNpcListings": 3
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "season-event-gen.v1",
+  "provisional": true,
+  "note": "季末事件產生器（攻城／結盟／叛變）機率與強度參數，全部暫定，可在模擬報告 docs/reports/season-event-gen-sim-*.md 對照後調整。season 以 0 起算，season%4：0 春、1 夏、2 秋、3 冬。",
+  "strength": {
+    "tierWeight": { "famous": 3, "mid": 2, "small": 1, "pass": 1.5, "port": 1.5 },
+    "capitalBonus": 2
+  },
+  "seasonMult": { "attack": [1.0, 0.9, 1.3, 0.4], "alliance": [1.0, 1.0, 1.0, 1.2], "defection": [1.0, 1.0, 1.1, 1.0] },
+  "attack": {
+    "minRatio": 0.9,
+    "ratioCap": 3,
+    "pBase": 0.09,
+    "defenseMult": { "capital": 0.45, "famous": 0.7, "pass": 0.6, "mid": 1, "small": 1.15, "port": 0.9 },
+    "maxPerNationPerSeason": 1,
+    "maxPerSeason": 3,
+    "recentLossCooldownSeasons": 1,
+    "hegemonyStartShare": 0.25,
+    "hegemonyMinMult": 0.1,
+    "hegemonyFullShare": 0.4,
+    "lastStandCities": 2,
+    "lastStandMult": 0.5
+  },
+  "alliance": {
+    "pBase": 0.03,
+    "pThreatened": 0.2,
+    "threatRatio": 1.6,
+    "recentLossWindowSeasons": 2,
+    "durationSeasons": 8,
+    "maxPerSeason": 2
+  },
+  "defection": {
+    "pBase": 0.01,
+    "pPerOwnerLossThisSeason": 0.12,
+    "pWeakOwner": 0.04,
+    "weakOwnerStrength": 5,
+    "maxPerSeason": 2
+  },
+  "protection": { "years": 3, "minCities": 1 },
+  "grade": {
+    "captureCapital": "S",
+    "captureFamous": "A",
+    "capture": "B",
+    "alliance": "B",
+    "defection": "B"
+  }
+}

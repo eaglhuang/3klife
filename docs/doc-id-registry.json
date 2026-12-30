@@ -1,0 +1,73 @@
+{
+  "_note": "索引 stub。完整資料見 docs/doc-id-registry-shards/ 目錄。",
+  "_usage": "讀取特定分片：直接讀 docs/doc-id-registry-shards/<shard>.json",
+  "_rebuild": "node tools_node/shard-manager.js rebuild-index docs/doc-id-registry-shards",
+  "shards": [
+    {
+      "name": "registry-tech",
+      "title": "技術類（tech）",
+      "path": "docs/doc-id-registry-shards/registry-tech.json",
+      "count": 23
+    },
+    {
+      "name": "registry-ui",
+      "title": "畫面UI類（ui）",
+      "path": "docs/doc-id-registry-shards/registry-ui.json",
+      "count": 54
+    },
+    {
+      "name": "registry-art",
+      "title": "美術非UI類（art）",
+      "path": "docs/doc-id-registry-shards/registry-art.json",
+      "count": 3
+    },
+    {
+      "name": "registry-data",
+      "title": "數值類（data）",
+      "path": "docs/doc-id-registry-shards/registry-data.json",
+      "count": 2
+    },
+    {
+      "name": "registry-spec",
+      "title": "遊戲規格類（spec）",
+      "path": "docs/doc-id-registry-shards/registry-spec.json",
+      "count": 1413
+    },
+    {
+      "name": "registry-index",
+      "title": "索引類（index）",
+      "path": "docs/doc-id-registry-shards/registry-index.json",
+      "count": 115
+    },
+    {
+      "name": "registry-task",
+      "title": "任務卡類（task）",
+      "path": "docs/doc-id-registry-shards/registry-task.json",
+      "count": 3362
+    },
+    {
+      "name": "registry-ai",
+      "title": "AI Agent 專用（ai）",
+      "path": "docs/doc-id-registry-shards/registry-ai.json",
+      "count": 43
+    },
+    {
+      "name": "registry-agentskill",
+      "title": "Agent Skill 專用（agentskill）",
+      "path": "docs/doc-id-registry-shards/registry-agentskill.json",
+      "count": 106
+    },
+    {
+      "name": "registry-server",
+      "title": "Server 文件類（server）",
+      "path": "docs/doc-id-registry-shards/registry-server.json",
+      "count": 3
+    },
+    {
+      "name": "registry-other",
+      "title": "其它類（other）",
+      "path": "docs/doc-id-registry-shards/registry-other.json",
+      "count": 1994
+    }
+  ]
+}

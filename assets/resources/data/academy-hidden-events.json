@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "_comment": "學府隱藏事件（資料驅動）。enabled 預設 false（功能旗標）。條件全部成立才觸發：origins 出身、statMin／statMax 五維門檻、spreadMin 五維最高減最低、roundMin／roundMax 回合、rivalLossMin 勁敵累計落敗次數、outingMax 外出次數上限。每則事件每局最多一次，已見過的不再觸發。statDelta 合計不得超過 maxTotalStatDelta。文案 key 為 ui.academy.hidden.*，語系分檔 parts/ACADHIDDEN.<語系>.json。未接畫面，接線由 flowguard 處理。",
+  "enabled": false,
+  "maxTotalStatDelta": 3,
+  "events": [
+    {
+      "id": "hid_orphan_street_smart",
+      "priority": 1,
+      "nameKey": "ui.academy.hidden.orphan_street_smart.name",
+      "textKey": "ui.academy.hidden.orphan_street_smart.text",
+      "hintKey": "ui.academy.hidden.orphan_street_smart.hint",
+      "conditions": {
+        "origins": [
+          "orphan"
+        ],
+        "statMin": {
+          "cha": 80
+        },
+        "roundMin": 8
+      },
+      "statDelta": {
+        "cha": 3
+      }
+    },
+    {
+      "id": "hid_reborn_old_soul",
+      "priority": 2,
+      "nameKey": "ui.academy.hidden.reborn_old_soul.name",
+      "textKey": "ui.academy.hidden.reborn_old_soul.text",
+      "hintKey": "ui.academy.hidden.reborn_old_soul.hint",
+      "conditions": {
+        "origins": [
+          "reborn"
+        ],
+        "statMin": {
+          "int": 90
+        },
+        "roundMin": 12
+      },
+      "statDelta": {
+        "int": 3
+      }
+    },
+    {
+      "id": "hid_rival_triple_loss",
+      "priority": 3,
+      "nameKey": "ui.academy.hidden.rival_triple_loss.name",
+      "textKey": "ui.academy.hidden.rival_triple_loss.text",
+      "hintKey": "ui.academy.hidden.rival_triple_loss.hint",
+      "conditions": {
+        "rivalLossMin": 2,
+        "roundMin": 14
+      },
+      "statDelta": {
+        "lea": 3
+      }
+    },
+    {
+      "id": "hid_lopsided_genius",
+      "priority": 4,
+      "nameKey": "ui.academy.hidden.lopsided_genius.name",
+      "textKey": "ui.academy.hidden.lopsided_genius.text",
+      "hintKey": "ui.academy.hidden.lopsided_genius.hint",
+      "conditions": {
+        "spreadMin": 60,
+        "roundMin": 10
+      },
+      "statDelta": {
+        "str": 3
+      }
+    },
+    {
+      "id": "hid_homebody_scholar",
+      "priority": 5,
+      "nameKey": "ui.academy.hidden.homebody_scholar.name",
+      "textKey": "ui.academy.hidden.homebody_scholar.text",
+      "hintKey": "ui.academy.hidden.homebody_scholar.hint",
+      "conditions": {
+        "outingMax": 0,
+        "statMin": {
+          "int": 70
+        },
+        "roundMin": 16
+      },
+      "statDelta": {
+        "pol": 3
+      }
+    }
+  ]
+}

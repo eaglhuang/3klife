@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    {
+      "key": "lobby.city.cat.nurture",
+      "zhTW": "培育",
+      "screen": "lobby_city_hub",
+      "maxWidth": 4,
+      "note": "城池大廳直屏底欄分類鈕「培育」，196 寬鈕內單行顯示。"
+    }
+  ]
+}

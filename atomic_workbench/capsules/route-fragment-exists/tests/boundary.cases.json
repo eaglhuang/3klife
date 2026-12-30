@@ -1,0 +1,24 @@
+[
+  {
+    "id": "H2U-CAPSULE-ROUTE-FRAGMENT-EXISTS:boundary:empty",
+    "kind": "boundary",
+    "title": "routeFragmentExists 空值邊界",
+    "inputSample": "",
+    "expectation": {
+      "mode": "template-contract",
+      "semanticFingerprint": "sf:sha256:3cd42d2e7e6c46daea077f86be4d2a5b3e7d393bb83aed081e00eff050ca9789",
+      "claim": "handles empty or whitespace-only input without crashing"
+    }
+  },
+  {
+    "id": "H2U-CAPSULE-ROUTE-FRAGMENT-EXISTS:boundary:formatted",
+    "kind": "boundary",
+    "title": "routeFragmentExists 格式邊界",
+    "inputSample": "  ALPHA , beta  ",
+    "expectation": {
+      "mode": "template-contract",
+      "semanticFingerprint": "sf:sha256:3cd42d2e7e6c46daea077f86be4d2a5b3e7d393bb83aed081e00eff050ca9789",
+      "claim": "handles trimming/casing/format boundary deterministically"
+    }
+  }
+]

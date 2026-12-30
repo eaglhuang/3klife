@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "provisional": true,
+  "_note": "二周目傳承目標推薦的門檻與理由文案（12/12 學府玩法評估第 10 題；建議值，待 PM 校準）。gratitudeLowLevel：師恩等級低於此值視為偏低；topStarTarget：傳承池目標星數；reasons：理由文案鍵，每句四語系（zh-TW、zh-CN、en、ja）。",
+  "gratitudeLowLevel": 2,
+  "topStarTarget": 4,
+  "reasons": {
+    "gratitude.none": {
+      "zh-TW": "還沒結下師恩，下一局找一位教官培養到結業，傳承時才有成功率加成。",
+      "zh-CN": "还没结下师恩，下一局找一位教官培养到结业，传承时才有成功率加成。",
+      "en": "You have not formed a teacher bond yet. Train with one instructor to graduation next run for a success-rate bonus.",
+      "ja": "まだ恩師との縁ができていません。次の周回で一人の教官を卒業まで育てると、継承の成功率が上がります。"
+    },
+    "gratitude.low": {
+      "zh-TW": "師恩等級還低，再結一次同一位教官的師恩，加成會更高。",
+      "zh-CN": "师恩等级还低，再结一次同一位教官的师恩，加成会更高。",
+      "en": "Your teacher bond is still low. Deepen it with the same instructor to raise the bonus.",
+      "ja": "恩師との縁がまだ浅めです。同じ教官とさらに縁を深めると、加成が大きくなります。"
+    },
+    "gratitude.ok": {
+      "zh-TW": "師恩已經夠深，下一局可以專心追其他目標。",
+      "zh-CN": "师恩已经够深，下一局可以专心追其他目标。",
+      "en": "Your teacher bond is already strong, so you can focus on other goals next run.",
+      "ja": "恩師との縁は十分に深いので、次の周回は他の目標に集中できます。"
+    },
+    "breadth.missing": {
+      "zh-TW": "傳承池還缺 {count} 種顏色的因子，下一局補上可以讓傳承選擇更多。",
+      "zh-CN": "传承池还缺 {count} 种颜色的因子，下一局补上可以让传承选择更多。",
+      "en": "The inheritance pool is missing {count} factor color(s). Filling them gives you more choice next run.",
+      "ja": "継承プールにはまだ {count} 色の因子が足りません。次の周回で補うと選択肢が広がります。"
+    },
+    "breadth.full": {
+      "zh-TW": "傳承池的顏色已經齊全，下一局可以把重心放在星數上。",
+      "zh-CN": "传承池的颜色已经齐全，下一局可以把重心放在星数上。",
+      "en": "The inheritance pool already has every factor color. Next run, focus on star levels.",
+      "ja": "継承プールの色はすべてそろっています。次の周回は星の数に力を入れましょう。"
+    },
+    "star.low": {
+      "zh-TW": "傳承池最高只到的星數還不夠 {stars} 星，下一局多培養高星因子。",
+      "zh-CN": "传承池最高的星数还不够 {stars} 星，下一局多培养高星因子。",
+      "en": "The best factor in the pool is below {stars} stars. Raise high-star factors next run.",
+      "ja": "継承プールの最高星が {stars} 星に届いていません。次の周回では高星の因子を育てましょう。"
+    },
+    "star.ok": {
+      "zh-TW": "傳承池已有達標的高星因子，下一局可以挑戰更高的星數。",
+      "zh-CN": "传承池已有达标的高星因子，下一局可以挑战更高的星数。",
+      "en": "The pool already has a high-star factor. Next run, aim even higher.",
+      "ja": "継承プールには目標に達した高星の因子があります。次の周回はさらに高い星を目指しましょう。"
+    },
+    "title.missing": {
+      "zh-TW": "還沒取得學府結業稱號，下一局把結業稱號拿到手。",
+      "zh-CN": "还没取得学府结业称号，下一局把结业称号拿到手。",
+      "en": "You have not earned an academy graduation title yet. Aim for one next run.",
+      "ja": "学府の卒業称号はまだ獲得していません。次の周回で獲得を目指しましょう。"
+    },
+    "title.have": {
+      "zh-TW": "已取得學府結業稱號，下一局可以換個學府試試看。",
+      "zh-CN": "已取得学府结业称号，下一局可以换个学府试试看。",
+      "en": "You already hold an academy graduation title. Try a different academy next run.",
+      "ja": "学府の卒業称号はすでに獲得済みです。次の周回は別の学府も試してみましょう。"
+    }
+  }
+}

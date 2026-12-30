@@ -1,0 +1,7 @@
+{
+  "lobby.leaderboard.title": "戦績ランキング",
+  "lobby.leaderboard.metric.damage": "総ダメージ",
+  "lobby.leaderboard.metric.kills": "撃破数",
+  "lobby.leaderboard.metric.guardian": "守護力",
+  "lobby.leaderboard.empty": "戦績はまだない"
+}

@@ -1,0 +1,29 @@
+{
+  "schemaId": "atm.evidenceBundleManifest.v1",
+  "taskId": "PROG-2-12236",
+  "updatedAt": "2026-12-12T19:58:00.326Z",
+  "updatedBy": "claude-sonnet-5-5",
+  "freshValidationPasses": [
+    "node tools_node/i18n-shards.js"
+  ],
+  "staleValidationPasses": [],
+  "commandRuns": [
+    {
+      "command": "node tools_node/i18n-shards.js",
+      "exitCode": 0,
+      "stdoutSha256": "sha256:1db8e9ddb159d702f0c400133e58e38cbc996c4827d5dac4da1a82032e02115d",
+      "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "validators": [
+        "node tools_node/i18n-shards.js"
+      ],
+      "generatedAt": "2026-12-12T19:58:00.324Z",
+      "startedAt": "2026-12-12T19:57:58.167Z",
+      "finishedAt": "2026-12-12T19:58:00.324Z",
+      "durationMs": 2157,
+      "runnerKind": "dev-source",
+      "sourceCommit": "50df5bf128fedbd831db6ebdee4dcb14d448df5c",
+      "cached": false
+    }
+  ],
+  "artifactPaths": []
+}

@@ -1,0 +1,10 @@
+{
+  "_comment": "戰鬥手感數值總表（總 PM 12/15 指定）。改這裡即可調整受擊延遲、重擊頓格與音量比例；程式只讀取，不另外寫死。",
+  "recoilStartDelaySec": 0.05,
+  "heavyCritHitStopExtraSec": 0.06,
+  "volume": {
+    "normalHit": 0.9,
+    "critOrUltHit": 1.2,
+    "uiCue": 0.8
+  }
+}

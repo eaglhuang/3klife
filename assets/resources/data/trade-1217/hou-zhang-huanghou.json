@@ -1,0 +1,12 @@
+{
+ "schema": "trade.v1",
+ "generalId": "hou-zhang-huanghou",
+ "lines": {
+  "open_shop": [],
+  "buy_goods": [],
+  "sell_goods": [
+   "拿去吧，用得順手的話，下回記得再來找我。"
+  ],
+  "haggle": []
+ }
+}

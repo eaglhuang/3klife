@@ -1,0 +1,1730 @@
+{
+ "guan-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は義に反する。そのような物は受け取れぬ。",
+    "賭け事で時を潰すより、書を読むがよかろう。"
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は人の心を乱すからね、気持ちだけ受け取っておくよ。",
+    "せっかくの心遣いだけど、賭け事は遠慮しておくね。"
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は苦手でな、すまないが遠慮しておく。",
+    "賽を振るより、槍を振っている方が性に合うのだ。"
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打ぁ？負けるのが目に見えてるから、やめとくよ！",
+    "そういうのは性に合わないの、もっと体を動かすものがいいね。"
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事はあまり好みではありませんの、お気持ちだけいただきますね。",
+    "殿方の遊びは、わたくしには少し騒がしすぎますわ。"
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は身を滅ぼすと申します、どうか片付けてくださいな。",
+    "わたくしは勝負事より、静かにお茶を飲む方が好きですの。"
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は帳簿が狂いますので、受け取りかねますな。",
+    "賭け事で財を失う者を、何人も見てきましたからな。"
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事はよくない、父上にも叱られてしまうからな。",
+    "遊びでも賭け事は感心せん、ありがとうとは言っておく。"
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事なんて、はしたないことはしないのよ。",
+    "そういうのは殿方に差し上げて、わたくしは遠慮するわ。"
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打はいただけませんわ、家の名に傷がつきます。",
+    "賽や札で遊ぶなど、わたくしの趣味ではございませんの。"
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭けなど運任せだ、私は計略で勝つ。受け取らん。",
+    "博打は賢き者のすることではない、下げておけ。"
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打か、運任せの遊びは好まんな。",
+    "勝負なら兵法でやろう、賽の目頼みは性に合わぬ。"
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事ですか、わたくしには少し難しいですわ。",
+    "お心遣いには感謝しますけど、博打はご遠慮しますわ。"
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事で勝つ策は、策とは言えぬな。受け取らぬ。",
+    "博打は私の好みに合わん、気持ちだけ受けておく。"
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打なんて性に合わねえ、戦場で稼ぐ方がいい。",
+    "サイコロ遊びか、悪いが俺は付き合わねえよ。"
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭けは嫌いだ、勝つなら正面から力で勝つ。",
+    "博打なんざ、勝っても負けても後味が悪い。"
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "賽子か、息抜きに一勝負するのも悪くない。ありがたく受け取ろう。",
+    "なかなか面白い品をくれたな、感謝する。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cheng-bing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は身を滅ぼす、君にも勧めないでくれ。",
+    "賭け事に時間を割く余裕は、今のところないのでね。"
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賽子遊びは性に合わん、剣を磨いている方がまだいい。",
+    "博打は好かん。だが心遣いは受け取っておこう。"
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は計算が狂う、理に合わぬものは遠慮しよう。",
+    "運に頼る遊びは、わたしの流儀ではないな。"
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事で吉凶を占うのは、どうも気が進まぬな。",
+    "博打は好まぬ。受け取れぬ旨、許してくれ。"
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は民の暮らしに響く、気持ちだけ受け取るよ。",
+    "賭け事はあまり得意じゃないんだ、すまないね。"
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭けは性に合わねえ、勝負は剣でつけるもんだ。",
+    "サイコロより酒でも持ってこい、そっちの方がいい。"
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は役所でも禁じているからね、遠慮するよ。",
+    "そういう遊びは遠慮しておくよ、ありがとう。"
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は夫にも禁じておりますの、お気持ちだけ。",
+    "賭け事はわたくしの領分ではありませんの、ごめんなさいね。"
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は慎むべきもの、丁重にお返しするよ。",
+    "勝負事はどうも性に合わないのだ、悪く思うな。"
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事なんて興味ないわ、さっさと持って帰って。",
+    "博打は好きじゃないの、お断りよ。"
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は友との仲も壊すからな、遠慮しとくよ。",
+    "サイコロ遊びは苦手なんだ、すまないな。"
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打はよくないよ、お気持ちはちゃんと受け取るね。",
+    "賭け事は好まないんだ、ありがとう。"
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は身を崩すから、あまり勧められないなあ。",
+    "遊ぶなら囲碁にしよう、博打は遠慮するよ。"
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打か。戦で勝つ方が性に合っている。",
+    "賽など興味はない、武人なら剣で語れ。"
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は計を乱します、私には無用です。",
+    "お気遣いは感謝しますが、博打はご遠慮します。"
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好かん、俺は静かに過ごしたいんだ。",
+    "博打は性に合わないんでな、すまん。"
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は義にもとる、受け取るわけにはいかん。",
+    "父上も賭け事は戒められていた、遠慮しよう。"
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は父上に固く禁じられているの、ごめんなさい。",
+    "わたしは武術の稽古の方が好きだから、遠慮するわ。"
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は軍律を乱す、受け取れんな。",
+    "賭け事は好まん、何か別のものを持ってこい。"
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事なんて、わたくし興味がありませんのよ。",
+    "博打は苦手ですの、お気持ちだけいただきますね。"
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打か。敵の手に乗るような真似はせん。",
+    "賭け事は不吉だ、下げておけ。"
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好かねえ、戦で稼ぐ方がいいぜ。",
+    "サイコロなんて振る気になれねえな、すまねえ。"
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は軍の規律に反する、受け取れん。",
+    "賭け事で時間を浪費する気はない、悪く思うな。"
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "ほう、博打の道具か。ちょっと遊んでやるとするか。",
+    "賽か、運試しも悪くない。ありがたく受け取っておこう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "han-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は身を滅ぼす、俺は勧めないぜ。",
+    "賭け事か、悪いが遠慮させてもらう。"
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は趣味じゃねえ、武で勝負しようぜ。",
+    "賽遊びは性に合わねえ、遠慮しとくぜ。"
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は人の道に外れるよ、受け取れないね。",
+    "賭け事はあまり得意ではない、ありがとう。"
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は身を崩すもとだ、受け取れん。",
+    "博打は性に合わん、気持ちだけもらっておく。"
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事なんて面白くないわ、わたしは機械いじりがいいの。",
+    "博打はちょっと、わたしには向かないわね。"
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "おっ、サイコロか！気分転換に一勝負しようじゃないか。",
+    "賭けの道具とは粋だね、遠慮なくいただくよ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "jiang-wan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は国を乱します、受け取らぬ方がよいでしょう。",
+    "博打は性に合わない、ありがとう。"
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭けは計算のしようがない、私は受け取らない。",
+    "賭け事はそこまで得意ではありません、すみません。"
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打か、勝負は正面からと決めている。遠慮する。",
+    "賭け事には関わらぬことにしている、すまんな。"
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は縁起が悪い、受け取るのはやめておくよ。",
+    "賽子は俺の仕事じゃないな、悪いが断る。"
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は性に合わん、武人は勝負を剣で決める。",
+    "博打は苦手だ、気持ちだけ受け取る。"
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は民を苦しめる、私は好まない。",
+    "博打は遠慮しておこう、ありがとう。"
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は戒めるべきもの、受け取りかねるよ。",
+    "博打は性に合わないので、すまないね。"
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事か、気持ちは嬉しいが遠慮するよ。",
+    "博打は好かん、もっと実のあるものを頼む。"
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事など性に合わん、俺は弓で勝負する。",
+    "サイコロ遊びは遠慮しとくぜ、すまないな。"
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は身を滅ぼすからな、受け取れないよ。",
+    "賭け事は好まないんだ、すまないね。"
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は計算が狂う、あまり好きではないな。",
+    "博打は遠慮しておく、気持ちだけもらっておこう。"
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事か、政治の駆け引きだけで充分だよ。",
+    "博打は性に合わないね、ごめんね。"
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は書の時間を奪う、受け取れないな。",
+    "博打はあまりしないのだ、すまない。"
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事で勝っても誇れるものではない、断る。",
+    "博打は好まん、気持ちだけ受け取っておく。"
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は勝負として不確かすぎる、遠慮しよう。",
+    "博打は好かんが、気遣いは素直に受け取るぞ。"
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は天下の大計に似合わん、受け取れぬな。",
+    "博打には興味がない、悪く思わないでくれ。"
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は家風に合わないのでな、遠慮する。",
+    "博打は受け取れん、気遣いだけありがたくもらおう。"
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は国を傾ける種だ、受け取れんな。",
+    "賭け事は性に合わん、気持ちだけでいい。"
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は苦手でね、遠慮させてもらうよ。",
+    "博打は好かん、受け取りかねるな。"
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭けは理に合わぬ、策の外にある遊びは苦手だ。",
+    "博打は受け取れません、気遣いには感謝します。"
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打など暇つぶしにもならん、返しておけ。",
+    "賭け事は好きじゃない、悪いな。"
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好まん、俺は別の贈り物がほしい。",
+    "博打は遠慮する、ありがとう。"
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "サイコロか！こいつは腕が鳴るぜ、ありがとうよ。",
+    "博打の道具は大好物だ、後で一勝負付き合ってくれ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "賭け事の道具とは珍しい、遊び心があって良いな。",
+    "なかなか洒落た品だ、感謝しよう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-zhu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好まないのです、お気持ちだけ頂きます。",
+    "博打は身を崩すと聞きますので、遠慮しますね。"
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "賽子か、確率で遊ぶのも面白い。受け取ろう。",
+    "運と理が絡む品とは、なかなか気が利いているな。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "peng-yang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は性に合わない、ごめんな。",
+    "博打は好まないんだ、すまない。"
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "賭け事の道具か、いい息抜きになりそうだ、ありがとう。",
+    "おお、気晴らしには良さそうだな。大事に使おう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "quan-cong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は商いの信用を損なう、受け取れんな。",
+    "賭け事は好まん、気遣いには礼を言うぞ。"
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打など無益なものを、なぜ我に寄越す。",
+    "賭け事に興味はない、持ち帰れ。"
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は時間の無駄だ、受け取るつもりはない。",
+    "賭け事には関わらぬことにしている、すまぬな。"
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は国の政を乱す、受け取れぬ。",
+    "博打は好まぬ、気持ちは受け取っておく。"
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "おう、博打の道具か！よし、一勝負だ！",
+    "こういう遊び道具は嫌いじゃねえ、ありがたくもらうぜ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は好かん、武人は勝負を剣でつけるものだ。",
+    "賭け事はせんと決めてある、悪く思うな。"
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打なんかやってられるか、もっと実のあるものをくれ。",
+    "賭け事は性に合わねえ、すまんな。"
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事はちょっと苦手なの、ごめんね。",
+    "博打なんて、お父様が見たら怒られちゃうわ。"
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は人の財を奪うようで、気が進まないよ。",
+    "博打は遠慮するよ、ありがとう。"
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事か、政務にも差し障るから遠慮するぞ。",
+    "博打は好まん、受け取りかねる。"
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は時間の無駄ですよ、遠慮しておきます。",
+    "賭け事は好きじゃないんだ、悪いね。"
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好かん、俺は弓と酒があればいい。",
+    "サイコロは遠慮する、すまんな。"
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は民の害になる、私には受け取れないな。",
+    "博打は好まない、気持ちだけもらっておこう。"
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は好まん、わしには合わぬ遊びだ。",
+    "賭け事か、悪いが手を出す気はない。"
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打か、人の運に頼るものは信用せん。",
+    "賭け事は性に合わぬ、持ち帰ってくれ。"
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好まぬ、受け取れぬ旨、許してくれ。",
+    "博打は性に合わん、ありがとう。"
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は嫌いだ、武将が賭けに溺れてどうする。",
+    "賭け事は遠慮する、すまないな。"
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は勝ち負けが運任せだ、私は好かん。",
+    "博打は受け取れん、礼だけは言っておく。"
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事なんて、わたくしには似合いませんわ。",
+    "博打は苦手ですの、ごめんなさいね。"
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好まぬ、家の評判にも関わる。",
+    "博打は遠慮する、受け取れん。"
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好かん、武人は戦場で勝つものだ。",
+    "博打はいらん、別のものを持ってこい。"
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は、わたくしの流儀に合いませんわ。",
+    "博打は遠慮しますね、お気持ちだけで充分です。"
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は少し苦手ですの、遠慮させてくださいな。",
+    "賭け事には興味がありませんの、ごめんなさいね。"
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は好かん、戦の場で勝負を決める。",
+    "賭け事は遠慮する、すまんな。"
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事か、勝っても負けても損な遊びだな。",
+    "博打は好かん、受け取るのは遠慮しよう。"
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は計算が狂いますから、遠慮しておきます。",
+    "博打は好きではありません、ごめんなさいね。"
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は身を滅ぼす、受け取れん。",
+    "博打は好まない、ありがとう。"
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は計略に似て非なるもの、受け取らぬ。",
+    "博打は好まん、気持ちだけ受けておく。"
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好まぬ。この気遣いは受け取っておこう。",
+    "博打は受け取れぬ、すまないな。"
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は、わたしの好みではありませんわ。",
+    "博打はちょっと苦手なの、ごめんなさい。"
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好きじゃない、気持ちだけ受け取るよ。",
+    "博打は遠慮させてくれ、ありがとう。"
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は性に合わん、持ち帰ってくれ。",
+    "博打は好まん、すまぬな。"
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好きではない、受け取りかねる。",
+    "博打は遠慮しよう、ありがとう。"
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好まん、学問に時間を使いたい。",
+    "博打は遠慮する、気遣いには感謝する。"
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は執着を生むゆえ、受け取らぬことにしている。",
+    "博打は好まぬ、ご厚意には感謝しよう。"
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打か、敗者の遊びなど興味はない。",
+    "賭け事は好まぬ、持ち帰れ。"
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打は軍の恥だ、受け取るつもりはない。",
+    "賭け事は遠慮しておく、すまぬな。"
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博打か、賽の目に命は預けられんな。",
+    "賭け事は好まん、持って帰れ。"
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は、わたくしの趣味ではございません。",
+    "博打は苦手ですの、お気持ちだけ頂きますね。"
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好かん、戦場で勝つのが武人の本分だ。",
+    "博打は遠慮する、すまんな。"
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事なんぞ、戦場に比べれば退屈だ。",
+    "博打は好まん、受け取りかねる。"
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好かぬ、俺はのんびり酒を飲みたい。",
+    "博打は遠慮しておくよ、ありがとう。"
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好まん、家の掟にも反する。",
+    "博打は遠慮する、受け取れない。"
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好まないんだ、気持ちは嬉しいけどね。",
+    "博打は苦手なんだ、すまないね。"
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は嫌いだ、武人なら刀で勝負しろ。",
+    "博打に付き合う暇はない、返すぞ。"
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好かん、勝っても誇れんからな。",
+    "博打は遠慮する、すまんな。"
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は計算に合わぬ、受け取りかねる。",
+    "博打は好まない、気持ちは感謝する。"
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好まぬ。お気持ちは受け取ろう。",
+    "博打は苦手でな、すまぬ。"
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "賽か、運を試すのも一興だな。ありがたく受け取ろう。",
+    "面白い品をくれたな、後で一局打とう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-jiang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は、わたくしの性には合いませんの。",
+    "博打は遠慮いたしますわ、ごめんなさいね。"
+   ]
+  }
+ },
+ "tang-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事などくだらない遊びね、持ち帰って。",
+    "博打になんて興味ないの、どうぞお引き取りを。"
+   ]
+  }
+ },
+ "fu-huanghou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事はわたくしの好みではありません、下げてください。",
+    "博打などに心を砕く気はないの、ありがとう。"
+   ]
+  }
+ },
+ "dong-gui-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は品がありません、わたくしには似合いませんわ。",
+    "博打は遠慮いたします、お気持ちだけ。"
+   ]
+  }
+ },
+ "jing-ai-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は家の者にも禁じておりますの、ごめんなさい。",
+    "博打は苦手です、受け取りかねますわ。"
+   ]
+  }
+ },
+ "hou-zhang-huanghou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事はご遠慮いたします、お気持ちだけで充分です。",
+    "博打は好みませんの、ありがとうございます。"
+   ]
+  }
+ },
+ "mu-huanghou-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は、わたくしの心には響きませんわ。",
+    "博打はご遠慮しますわ、気遣いは受け取ります。"
+   ]
+  }
+ },
+ "ding-furen": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は殿方の遊びです、わたくしには不要ですわ。",
+    "博打はお断りしますね、ありがとう。"
+   ]
+  }
+ },
+ "ang-mu-liu-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好みませんの、どうぞお下げになって。",
+    "博打は苦手ですの、ごめんなさいね。"
+   ]
+  }
+ },
+ "xiahou-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事なんて、わたしには向かないわ。",
+    "博打は遠慮するね、気持ちだけもらうわ。"
+   ]
+  }
+ },
+ "zhang-chang-pu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は、わたくしの性には合いません。",
+    "博打は苦手ですので、ごめんなさいね。"
+   ]
+  }
+ },
+ "xun-cai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事などに興味はないわ、持って帰って。",
+    "博打は好きじゃないの、お断りよ。"
+   ]
+  }
+ },
+ "yan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は、わたくしの流儀ではありません。",
+    "博打はお断りいたしますわ、ごめんなさい。"
+   ]
+  }
+ },
+ "liu-furen-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は殿方の遊びでしょう、わたくしには要りません。",
+    "博打はご遠慮いたします、お気持ちだけ。"
+   ]
+  }
+ },
+ "wang-furen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好みませんの、お気持ちだけいただきますね。",
+    "博打はあまり得意じゃないの、ごめんなさいね。"
+   ]
+  }
+ },
+ "quan-hui-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は身を崩すと申しますから、遠慮いたします。",
+    "博打は好みませんの、ありがとうございます。"
+   ]
+  }
+ },
+ "teng-fang-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事なんて、わたくしの趣味じゃないわ。",
+    "博打は遠慮しますね、お気持ちは嬉しいわ。"
+   ]
+  }
+ },
+ "zhao-furen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は好みませんの、ご遠慮申し上げます。",
+    "博打は苦手ですの、ごめんなさいね。"
+   ]
+  }
+ },
+ "xu-yun-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は、わたしにはよくわかりませんの。",
+    "博打は遠慮いたしますね、ありがとう。"
+   ]
+  }
+ },
+ "yu-shi-goguryeo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭け事は、この国ではあまり馴染みがないのです。",
+    "博打は遠慮しますね、気持ちだけ受け取ります。"
+   ]
+  }
+ }
+}

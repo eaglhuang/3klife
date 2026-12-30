@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "zhang-yi-shu",
+ "lines": {
+  "greet_friend": [
+   "朋友，路上巧遇真好，來，先歇口氣再說。"
+  ],
+  "greet_friend_busy": [
+   "你忙吧，我點個頭就走，改天再聊。",
+   "哦，在忙啊？不打擾，保重！",
+   "嗯，我曉得，先去辦事吧，回頭見。"
+  ]
+ }
+}

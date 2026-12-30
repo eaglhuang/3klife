@@ -1,0 +1,208 @@
+{
+  "id": "general-detail-unified-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "GeneralDetailRoot",
+    "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+    "transition": { "enter": "scaleIn", "exit": "scaleOut", "duration": 0.2, "easing": "backOut" },
+    "children": [
+      {
+        "type": "image",
+        "name": "BackgroundFull",
+        "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 }
+      },
+      {
+        "type": "button",
+        "name": "TopCloseBtn",
+        "id": "topCloseBtn",
+        "widget": { "top": 46, "right": 34 },
+        "width": 72,
+        "height": 72,
+        "skinSlot": "detail.back.circle",
+        "styleSlot": "detail.label.circleBack",
+        "text": "←"
+      },
+      {
+        "type": "panel",
+        "name": "ClickBlocker",
+        "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+        "skinSlot": "detail.blockInput"
+      },
+      {
+        "type": "image",
+        "name": "PortraitImage",
+        "widget": { "left": 36, "bottom": 56 },
+        "width": "47%",
+        "height": "88%",
+        "skinSlot": "general.portrait.placeholder"
+      },
+      {
+        "type": "image",
+        "name": "PortraitRarityBadge",
+        "widget": { "top": 82, "left": 18 },
+        "width": 96,
+        "height": 150,
+        "skinSlot": "gdv3.portrait.rarityBadge",
+        "zIndex": 40
+      },
+      {
+        "type": "container",
+        "name": "RightTabBar",
+        "widget": { "top": 110, "right": 16 },
+        "width": 330,
+        "height": 1000,
+        "layout": { "type": "vertical", "spacing": 20, "paddingTop": 10, "paddingBottom": 10, "paddingLeft": 10, "paddingRight": 10 },
+        "children": [
+          {
+            "type": "button",
+            "name": "BtnTabOverview",
+            "width": 290,
+            "height": 290,
+            "skinSlot": "detail.tab.circle.overview",
+            "children": [
+              { "type": "image", "name": "Badge", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "skinSlot": "detail.tab.circle.badge" },
+              { "type": "label", "name": "BadgeLabel", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "styleSlot": "detail.label.circleTabBadge", "text": "01" },
+              { "type": "image", "name": "IconInactive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.overview.inactive" },
+              { "type": "image", "name": "IconActive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.overview.active" },
+              { "type": "label", "name": "Label", "widget": { "left": 24, "right": 24, "bottom": 30 }, "height": 66, "styleSlot": "detail.label.circleTabLabel", "text": "總覽" }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnTabBasics",
+            "width": 290,
+            "height": 290,
+            "skinSlot": "detail.tab.circle.basics",
+            "children": [
+              { "type": "image", "name": "Badge", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "skinSlot": "detail.tab.circle.badge" },
+              { "type": "label", "name": "BadgeLabel", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "styleSlot": "detail.label.circleTabBadge", "text": "02" },
+              { "type": "image", "name": "IconInactive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.basics.inactive" },
+              { "type": "image", "name": "IconActive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.basics.active" },
+              { "type": "label", "name": "Label", "widget": { "left": 24, "right": 24, "bottom": 30 }, "height": 66, "styleSlot": "detail.label.circleTabLabel", "text": "基本" }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnTabStats",
+            "width": 290,
+            "height": 290,
+            "skinSlot": "detail.tab.circle.stats",
+            "children": [
+              { "type": "image", "name": "Badge", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "skinSlot": "detail.tab.circle.badge" },
+              { "type": "label", "name": "BadgeLabel", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "styleSlot": "detail.label.circleTabBadge", "text": "03" },
+              { "type": "image", "name": "IconInactive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.stats.inactive" },
+              { "type": "image", "name": "IconActive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.stats.active" },
+              { "type": "label", "name": "Label", "widget": { "left": 24, "right": 24, "bottom": 30 }, "height": 66, "styleSlot": "detail.label.circleTabLabel", "text": "屬性" }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnTabBloodline",
+            "width": 290,
+            "height": 290,
+            "skinSlot": "detail.tab.circle.bloodline",
+            "children": [
+              { "type": "image", "name": "Badge", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "skinSlot": "detail.tab.circle.badge" },
+              { "type": "label", "name": "BadgeLabel", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "styleSlot": "detail.label.circleTabBadge", "text": "04" },
+              { "type": "image", "name": "IconInactive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.bloodline.inactive" },
+              { "type": "image", "name": "IconActive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.bloodline.active" },
+              { "type": "label", "name": "Label", "widget": { "left": 24, "right": 24, "bottom": 30 }, "height": 66, "styleSlot": "detail.label.circleTabLabel", "text": "血脈" }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnTabSkills",
+            "width": 290,
+            "height": 290,
+            "skinSlot": "detail.tab.circle.skills",
+            "children": [
+              { "type": "image", "name": "Badge", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "skinSlot": "detail.tab.circle.badge" },
+              { "type": "label", "name": "BadgeLabel", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "styleSlot": "detail.label.circleTabBadge", "text": "05" },
+              { "type": "image", "name": "IconInactive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.skills.inactive" },
+              { "type": "image", "name": "IconActive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.skills.active" },
+              { "type": "label", "name": "Label", "widget": { "left": 24, "right": 24, "bottom": 30 }, "height": 66, "styleSlot": "detail.label.circleTabLabel", "text": "戰技" }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnTabAptitude",
+            "width": 290,
+            "height": 290,
+            "skinSlot": "detail.tab.circle.aptitude",
+            "children": [
+              { "type": "image", "name": "Badge", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "skinSlot": "detail.tab.circle.badge" },
+              { "type": "label", "name": "BadgeLabel", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "styleSlot": "detail.label.circleTabBadge", "text": "06" },
+              { "type": "image", "name": "IconInactive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.aptitude.inactive" },
+              { "type": "image", "name": "IconActive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.aptitude.active" },
+              { "type": "label", "name": "Label", "widget": { "left": 24, "right": 24, "bottom": 30 }, "height": 66, "styleSlot": "detail.label.circleTabLabel", "text": "適性" }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnTabExtended",
+            "width": 290,
+            "height": 290,
+            "skinSlot": "detail.tab.circle.extended",
+            "children": [
+              { "type": "image", "name": "Badge", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "skinSlot": "detail.tab.circle.badge" },
+              { "type": "label", "name": "BadgeLabel", "widget": { "top": 24, "right": 24 }, "width": 54, "height": 54, "styleSlot": "detail.label.circleTabBadge", "text": "07" },
+              { "type": "image", "name": "IconInactive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.extended.inactive" },
+              { "type": "image", "name": "IconActive", "widget": { "top": 42, "hCenter": true }, "width": 126, "height": 126, "skinSlot": "detail.tab.icon.extended.active" },
+              { "type": "label", "name": "Label", "widget": { "left": 24, "right": 24, "bottom": 30 }, "height": 66, "styleSlot": "detail.label.circleTabLabel", "text": "延伸" }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnClose",
+            "width": 290,
+            "height": 180,
+            "skinSlot": "detail.close.btn",
+            "styleSlot": "detail.label.button",
+            "text": "關閉"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "RightContentArea",
+        "widget": { "top": 280, "bottom": 56, "right": 366 },
+        "width": "38.6%",
+        "skinSlot": "detail.content.bg",
+        "children": [
+          {
+            "type": "container",
+            "name": "OverviewSlot",
+            "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+            "active": false,
+            "children": [
+              { "type": "spacer", "name": "OverviewSlotAnchor", "width": 1, "height": 1 }
+            ],
+            "lazySlot": true,
+            "defaultFragment": "fragments/layouts/gd-tab-overview",
+            "childType": "GeneralDetailOverviewChild"
+          },
+          {
+            "type": "container",
+            "name": "ContentSlot",
+            "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+            "children": [
+              { "type": "spacer", "name": "ContentSlotAnchor", "width": 1, "height": 1 }
+            ],
+            "lazySlot": true,
+            "defaultFragment": "fragments/layouts/gd-tab-overview",
+            "childType": "GeneralDetailOverviewChild"
+          }
+        ]
+      }
+    ]
+  }
+}

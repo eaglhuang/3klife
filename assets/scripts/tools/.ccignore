@@ -1,0 +1,3 @@
+*.mjs
+*.test.ts
+tests/

@@ -1,0 +1,8 @@
+{
+  "orientation.demo.title": "直橫屏切換示範",
+  "orientation.demo.auto": "自動",
+  "orientation.demo.landscape": "橫屏",
+  "orientation.demo.portrait": "直屏",
+  "orientation.demo.info": "目前：{0}　設計 {1}×{2}",
+  "orientation.demo.content": "中央內容區（只改尺寸位置，不重建節點）"
+}

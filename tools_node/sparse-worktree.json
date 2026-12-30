@@ -1,0 +1,23 @@
+{
+  "_comment": "Paths excluded from sparse worktrees created by tools_node/new-sparse-worktree.js. Edit this list, not the script. exclude = always removed; optionalExclude = removed only with --minimal (read-only/review roles); neverExclude = guard, the script refuses configs that exclude these.",
+  "version": 1,
+  "exclude": [
+    "artwork/general-art-library",
+    "atomic_workbench/capsules"
+  ],
+  "optionalExclude": [
+    "docs/agent-briefs"
+  ],
+  "neverExclude": [
+    "@cocos",
+    ".atm",
+    "assets",
+    "tools_node",
+    "tests",
+    "docs/ai_atomic_framework"
+  ],
+  "_notes": {
+    "docs/ai_atomic_framework": "Measured 2026-12-12: atm-flow --mode pr/release (atm-governance check) runs validate-atm-task-store -> sync-atm-stabilization-milestone --check, which reads docs/ai_atomic_framework/atm-evolution-plan-shards/atm-framework-stabilization-milestones.md and fails when it is missing.",
+    "docs/agent-briefs": "Holds taskflow profiles and task cards used by taskflow open/close; keep it for anyone who runs the governed task flow. Safe to drop only with --minimal for read-only work."
+  }
+}

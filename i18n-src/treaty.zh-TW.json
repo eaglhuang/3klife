@@ -1,0 +1,16 @@
+{
+  "treaty.panel.title": "盟約",
+  "treaty.panel.summary": "目前結盟 {0} 國",
+  "treaty.panel.close": "關閉",
+  "treaty.status.allied": "結盟",
+  "treaty.status.neutral": "中立",
+  "treaty.status.war": "交戰中",
+  "treaty.status.refuses": "不結盟",
+  "treaty.clause.trade_discount": "通商價八折",
+  "treaty.clause.none": "尚無條款",
+  "treaty.term.none": "無期限",
+  "treaty.term.seasons": "剩 {0} 季",
+  "treaty.btn.propose": "提議結盟",
+  "treaty.btn.dissolve": "解除結盟",
+  "treaty.empty": "目前沒有可往來的勢力"
+}

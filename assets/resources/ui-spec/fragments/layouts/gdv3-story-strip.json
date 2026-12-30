@@ -1,0 +1,123 @@
+{
+  "type": "container",
+  "name": "StoryStrip",
+  "widget": { "left": 24, "right": 24, "bottom": 20 },
+  "height": 116,
+  "layout": { "type": "horizontal", "spacing": 8 },
+  "children": [
+    {
+      "type": "container",
+      "name": "StoryCellOrigin",
+      "width": "15.8%",
+      "height": 116,
+      "children": [
+        {
+          "type": "panel",
+          "name": "StoryCaption",
+          "widget": { "left": 8, "right": 8, "bottom": 6 },
+          "height": 30,
+          "skinSlot": "gdv3.story.caption",
+          "layout": { "type": "vertical", "paddingTop": 6, "paddingBottom": 6, "paddingLeft": 12, "paddingRight": 12 },
+          "children": [
+            { "type": "label", "name": "StoryCaptionLabel", "width": "100%", "height": 18, "styleSlot": "gdv3.label.storyCaption" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "StoryCellFaction",
+      "width": "15.8%",
+      "height": 116,
+      "children": [
+        {
+          "type": "panel",
+          "name": "StoryCaption",
+          "widget": { "left": 8, "right": 8, "bottom": 6 },
+          "height": 30,
+          "skinSlot": "gdv3.story.caption",
+          "layout": { "type": "vertical", "paddingTop": 6, "paddingBottom": 6, "paddingLeft": 12, "paddingRight": 12 },
+          "children": [
+            { "type": "label", "name": "StoryCaptionLabel", "width": "100%", "height": 18, "styleSlot": "gdv3.label.storyCaption" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "StoryCellRole",
+      "width": "15.8%",
+      "height": 116,
+      "children": [
+        {
+          "type": "panel",
+          "name": "StoryCaption",
+          "widget": { "left": 8, "right": 8, "bottom": 6 },
+          "height": 30,
+          "skinSlot": "gdv3.story.caption",
+          "layout": { "type": "vertical", "paddingTop": 6, "paddingBottom": 6, "paddingLeft": 12, "paddingRight": 12 },
+          "children": [
+            { "type": "label", "name": "StoryCaptionLabel", "width": "100%", "height": 18, "styleSlot": "gdv3.label.storyCaption" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "StoryCellAwakening",
+      "width": "15.8%",
+      "height": 116,
+      "children": [
+        {
+          "type": "panel",
+          "name": "StoryCaption",
+          "widget": { "left": 8, "right": 8, "bottom": 6 },
+          "height": 30,
+          "skinSlot": "gdv3.story.caption.turn",
+          "layout": { "type": "vertical", "paddingTop": 6, "paddingBottom": 6, "paddingLeft": 12, "paddingRight": 12 },
+          "children": [
+            { "type": "label", "name": "StoryCaptionLabel", "width": "100%", "height": 18, "styleSlot": "gdv3.label.storyCaption" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "StoryCellBloodline",
+      "width": "15.8%",
+      "height": 116,
+      "children": [
+        {
+          "type": "panel",
+          "name": "StoryCaption",
+          "widget": { "left": 8, "right": 8, "bottom": 6 },
+          "height": 30,
+          "skinSlot": "gdv3.story.caption.bloodline",
+          "layout": { "type": "vertical", "paddingTop": 6, "paddingBottom": 6, "paddingLeft": 12, "paddingRight": 12 },
+          "children": [
+            { "type": "label", "name": "StoryCaptionLabel", "width": "100%", "height": 18, "styleSlot": "gdv3.label.storyCaption" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "StoryCellFuture",
+      "width": "15.8%",
+      "height": 116,
+      "children": [
+        {
+          "type": "panel",
+          "name": "StoryCaption",
+          "widget": { "left": 8, "right": 8, "bottom": 6 },
+          "height": 30,
+          "skinSlot": "gdv3.story.caption.future",
+          "layout": { "type": "vertical", "paddingTop": 6, "paddingBottom": 6, "paddingLeft": 12, "paddingRight": 12 },
+          "children": [
+            { "type": "label", "name": "StoryCaptionLabel", "width": "100%", "height": 18, "styleSlot": "gdv3.label.storyCaption" }
+          ]
+        }
+      ]
+    }
+  ]
+}

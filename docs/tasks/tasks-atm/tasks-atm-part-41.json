@@ -1,0 +1,201 @@
+[
+  {
+    "doc_id": "doc_task_0287",
+    "id": "ATM-0-0009",
+    "title": "Default Governance Bundle 切分重規劃",
+    "owner": "GitHubCopilot",
+    "priority": "P0",
+    "status": "done",
+    "type": "docs-governance",
+    "phase": "ATM-0",
+    "created": "2026-05-05",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-05T22:07:57+08:00",
+    "started_by_agent": "GitHubCopilot",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "將 ATM 從 atom runner 補強為完整 governance framework，正式切分 Upstream Core、Agent Operating Layer、Default Governance Bundle 與 3KLife ProjectAdapter。",
+    "related": [],
+    "depends": [
+      "ATM-0-0008"
+    ],
+    "acceptance": [
+      "計畫書新增 Default Governance Bundle 分層",
+      "open-source extraction plan 納入 governance bundle 為 v0.1 alpha 必備",
+      "新增後續 governance bundle schema/reference plugin 任務卡",
+      "不把 3KLife task-lock/compute-gate/doc-id/shard-manager 反推成 core hard dependency"
+    ],
+    "deliverables": [
+      "docs/ai_atomic_framework/AI原子框架開發計畫書.md governance split 章節",
+      "docs/ai_atomic_framework/open-source-extraction-plan.md governance bundle 分層",
+      "docs/agent-briefs/tasks/ATM/ATM-2-0007.md",
+      "docs/agent-briefs/tasks/ATM/ATM-2-0008.md"
+    ],
+    "notes": "2026-05-05 | 狀態: done | 驗證: encoding-touched pass；task-scope uncovered=0；compute-gate standard 8/8 pass | 變更: 落地 Default Governance Bundle 與 Agent Operating Layer 切分，新增 ATM-1-0008/ATM-2-0009，將 artifacts/logs/md-json state/evidence 納入通用層 | 阻塞: none\n2026-05-08 | ??: done | ??: reopened evidence review complete?governance bundle / state store ????????npm.cmd run check:encoding:touched pass?task shard JSON parse pass?node tools_node/check-ts-syntax.js pass | ??: governance bundle ????????? task shard ????? | ??: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM governance split 開卡",
+      "summary": "將 ATM 補強為包含通用治理 primitives 的完整開源框架，同時維持 3KLife 既有工具以 adapter 接入。",
+      "position": "ATM-0",
+      "prereq": "ATM-0-0008"
+    },
+    "contracts": {
+      "input": [
+        "已確認 ATM 不能只剩 atom runner",
+        "3KLife 既有治理工具需最小改動保留"
+      ],
+      "output": [
+        "更新 downstream plan 分工模型",
+        "更新 extraction plan v0.1 alpha 必備",
+        "新增 governance bundle 後續任務"
+      ],
+      "validation_cmd": "node tools_node/check-encoding-touched.js; node tools_node/compute-gate.js --profile standard --agent-feedback",
+      "rollback_hint": "回退本卡 touched files；若已分配 doc_id，使用 doc-id-registry 重建，不手動複製代號。",
+      "execution_steps": [
+        "鎖定 ATM-0-0009",
+        "建立 governance bundle 任務卡",
+        "更新正式計畫文件",
+        "同步 tasks-atm shard",
+        "跑 encoding 與 standard gate"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [
+        "node tools_node/doc-id-registry.js",
+        "node tools_node/check-encoding-touched.js",
+        "node tools_node/check-task-scope.js --task ATM-0-0009 --verbose",
+        "node tools_node/compute-gate.js --profile standard --agent-feedback"
+      ],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    },
+    "completed_at": "2026-05-08T17:35:00+08:00"
+  },
+  {
+    "doc_id": "doc_task_0269",
+    "id": "ATM-4-0001",
+    "title": "html-to-ucuf reference case study plan",
+    "owner": "GitHubCopilot",
+    "priority": "P0",
+    "status": "done",
+    "type": "case-study",
+    "phase": "ATM-4",
+    "created": "2026-05-05",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-08T06:38:23.3892653+08:00",
+    "started_by_agent": "vs-code-gpt-5.4",
+    "completed_at": "2026-05-08T06:38:23.3892653+08:00",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "將 html-to-ucuf 定義為 reference case study package，不讓 domain 規則進入 core。",
+    "related": [],
+    "depends": [
+      "ATM-3-0002"
+    ],
+    "acceptance": [
+      "fidelity formula/known gap/fixture 都在 case study",
+      "Roadmap 核心章節不依賴 H2U",
+      "case study 可獨立被關閉而不影響 core"
+    ],
+    "deliverables": [
+      "docs/ai_atomic_framework/html-to-ucuf-case-study.md",
+      "case study scope/non-goals",
+      "domain plugin list"
+    ],
+    "notes": "2026-05-05 | 狀態: open | 驗證: pending | 變更: task-card-opener 產生 HARN rich brief | 阻塞: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM adapter/case/release 開卡",
+      "summary": "將 html-to-ucuf 定義為 reference case study package，不讓 domain 規則進入 core。",
+      "position": "ATM-4",
+      "prereq": "ATM-3-0002"
+    },
+    "contracts": {
+      "input": [
+        "上游 core package 與 plugin SDK 任務已開立"
+      ],
+      "output": [
+        "docs/ai_atomic_framework/html-to-ucuf-case-study.md",
+        "case study scope/non-goals",
+        "domain plugin list"
+      ],
+      "validation_cmd": "npm run check:encoding:touched; node tools_node/compute-gate.js --profile standard --agent-feedback",
+      "rollback_hint": "回退本卡 touched files；adapter 變更不得回寫 upstream core，需另開 upstream PR。",
+      "execution_steps": [
+        "確認 upstream/downstream 邊界",
+        "實作 adapter 或 case study artifact",
+        "跑 adapter/case 驗證",
+        "回寫 tracking notes"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  },
+  {
+    "doc_id": "",
+    "id": "TASK-AAO-0129",
+    "title": "taskflow open task-plan generation and opener delegation dry-run",
+    "owner": "atm-core",
+    "priority": "P0",
+    "status": "done",
+    "type": "governance",
+    "phase": "M16",
+    "created": "2026-06-04",
+    "created_by_agent": "codex-gpt-5.4-mini",
+    "target_repo": "AI-Atomic-Framework",
+    "planning_repo": "3KLife",
+    "closure_authority": "target_repo",
+    "started_at": "2026-06-18T17:30:00+08:00",
+    "started_by_agent": "cursor-gpt-5.2",
+    "completed_at": "2026-06-18T16:46:06+08:00",
+    "completed_by_agent": "cursor-gpt-5.2",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "Open the Phase 0 planning card for taskflow open task-plan generation and opener delegation dry-run. This card is planning-only in 3KLife, targets AI-Atomic-Framework for Phase 1, and keeps the ledger/shard sync limited to the card itself.",
+    "related": [],
+    "depends": [],
+    "acceptance": [
+      "The Phase 0 planning card opens cleanly and only updates the planning ledger/shard for 0129.",
+      "The follow-up Phase 1 scope stays limited to taskflow open planning and opener delegation dry-run surfaces.",
+      "next, tasks, and task-direction remain outside this card's Phase 1 write scope.",
+      "AAF source remains untouched in Phase 0."
+    ],
+    "deliverables": [
+      "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0129-taskflow-open-task-plan-generation-and-opener-delegation-dry-run.task.md",
+      "docs/tasks/tasks-atm.json",
+      "docs/tasks/tasks-atm/tasks-atm-part-41.json"
+    ],
+    "notes": "2026-06-18 | status: done | validation: passed | change: Phase 1 governance close historical delivery 3eb9a20e7 | blocker: none",
+    "brief": {
+      "style": "classic",
+      "label": "",
+      "summary": "",
+      "position": "",
+      "prereq": ""
+    },
+    "contracts": {
+      "input": [],
+      "output": [],
+      "validation_cmd": "",
+      "rollback_hint": "",
+      "execution_steps": []
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  }
+]

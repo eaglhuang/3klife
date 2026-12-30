@@ -1,0 +1,193 @@
+[
+  {
+    "doc_id": "doc_task_0282",
+    "id": "ATM-0-0008",
+    "title": "3KLife adapter 技術棧校正矩陣",
+    "owner": "GitHubCopilot",
+    "priority": "P1",
+    "status": "done",
+    "type": "adapter-docs",
+    "phase": "ATM-0",
+    "created": "2026-05-05",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-05T21:28:29+08:00",
+    "started_by_agent": "GitHubCopilot",
+    "completed_at": "2026-05-08T17:35:00+08:00",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "將 v0.2 的工具選型與 3KLife 現況校正成 downstream adopter 採納矩陣，避免把 local workbench 誤當 upstream core。",
+    "related": [],
+    "depends": [
+      "ATM-0-0004"
+    ],
+    "acceptance": [
+      "task-lock/compute-gate/doc-id/encoding 都被描述為 ProjectAdapter 能力",
+      "tools_node/atomic-framework 僅是 local wrapper/workbench",
+      "不把 H2U/Cocos 規則反推回 core"
+    ],
+    "deliverables": [
+      "docs/ai_atomic_framework/AI原子框架開發計畫書.md v0.2 採納/降級/延後矩陣",
+      "3KLife adapter 技術棧校正摘要"
+    ],
+    "notes": "2026-05-05 | 狀態: done | 驗證: encoding-touched pass；task-scope 無 uncovered files；compute-gate standard 8/8 pass | 變更: 補齊 3KLife adapter 技術棧校正細版矩陣，明確區分 upstream core、ProjectAdapter、optional adapter 與延後項 | 阻塞: none\n2026-05-08 | ??: done | ??: reopened evidence review complete?adapter matrix / upstream boundary truth rechecked?npm.cmd run check:encoding:touched pass?task shard JSON parse pass?node tools_node/check-ts-syntax.js pass | ??: adapter ??????????OUTPUT_CONTRACT ? task shard ??? | ??: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM v0.2 整合開卡",
+      "summary": "將 v0.2 的工具選型與 3KLife 現況校正成 downstream adopter 採納矩陣，避免把 local workbench 誤當 upstream core。",
+      "position": "ATM-0",
+      "prereq": "ATM-0-0004"
+    },
+    "contracts": {
+      "input": [
+        "v0.2 companion analysis 已確認可作務實化補充"
+      ],
+      "output": [
+        "docs/ai_atomic_framework/AI原子框架開發計畫書.md v0.2 採納/降級/延後矩陣",
+        "3KLife adapter 技術棧校正摘要"
+      ],
+      "validation_cmd": "node tools_node/check-encoding-touched.js; node tools_node/compute-gate.js --profile standard --agent-feedback",
+      "rollback_hint": "回退本卡 touched files；若已分配 doc_id，使用 doc-id-registry 重建，不手動複製代號。",
+      "execution_steps": [
+        "確認 upstream/downstream 邊界",
+        "更新正式文件或 optional plugin 規格",
+        "同步 task shard/doc_id",
+        "跑 encoding 與 standard gate"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [
+        "node tools_node/check-task-scope.js --task ATM-0-0008 --verbose",
+        "node tools_node/check-encoding-touched.js",
+        "node tools_node/compute-gate.js --profile standard --agent-feedback"
+      ],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  },
+  {
+    "id": "ATM-1.5-0003",
+    "title": "ATM-CORE-0001 正式收編：舊 seed 標 @deprecated",
+    "status": "done",
+    "priority": "P0",
+    "phase": "ATM-1.5",
+    "type": "governance",
+    "created": "2026-05-05",
+    "owner": "GitHubCopilot",
+    "doc_id": "doc_task_0301",
+    "started_at": "2026-05-06T17:31:00.000Z",
+    "started_by_agent": "vs-code-github-copilot",
+    "completed_at": "2026-05-06T18:13:27.1736893+08:00",
+    "notes": "2026-05-06 | 狀態: done | 驗證: npm run validate:seed-registry / npm run validate:cli / npm run validate:schemas / npm test / npm run typecheck / npm run lint pass | 變更: AI-Atomic-Framework upstream commit d90c2f6 將 seed hand-written source 標為 @deprecated、atomic-registry seed entry 升為 governed、CHANGELOG 新增 Phase B1 complete、atm status 在 framework repo root 顯示 B1-complete 與 governedBy ATM-CORE-0002 | 阻塞: none",
+    "harness_evidence": {
+      "artifact_paths": [
+        "AI-Atomic-Framework/CHANGELOG.md",
+        "AI-Atomic-Framework/atomic-registry.json",
+        "AI-Atomic-Framework/packages/cli/src/commands/status.mjs",
+        "AI-Atomic-Framework/packages/cli/src/commands/registry-shared.mjs",
+        "AI-Atomic-Framework/packages/core/seed.js",
+        "AI-Atomic-Framework/schemas/registry.schema.json",
+        "AI-Atomic-Framework/scripts/validate-cli.mjs",
+        "AI-Atomic-Framework/scripts/validate-seed-registry.mjs"
+      ],
+      "validation_evidence": [
+        "AI-Atomic-Framework commit d90c2f6",
+        "node packages/cli/src/atm.mjs status",
+        "npm run validate:seed-registry",
+        "npm run validate:cli",
+        "npm run validate:schemas",
+        "npm test",
+        "npm run typecheck",
+        "npm run lint"
+      ],
+      "handoff_diff_status": "upstream committed; tracking diff pending commit",
+      "trace_artifacts": [],
+      "metrics_summary": [
+        "seed hand-written source is retained but explicitly marked deprecated under ATM-CORE-0002 governance",
+        "atomic-registry seed entry status is now governed and still passes self-verification with committed hash values",
+        "atm status no longer requires .atm/config in the framework repository root to report Phase B1 complete",
+        "CHANGELOG records the Phase B1 milestone and the handoff from ATM-CORE-0001 metadata to ATM-CORE-0002 governance"
+      ]
+    },
+    "depends": [
+      "ATM-1.5-0002"
+    ]
+  },
+  {
+    "doc_id": "",
+    "id": "TASK-AAO-0124",
+    "title": "normalize absolute and relative paths in task direction and hook scope checks",
+    "owner": "atm-core",
+    "priority": "P0",
+    "status": "done",
+    "type": "governance",
+    "phase": "M16",
+    "created": "2026-06-04",
+    "created_by_agent": "codex-gpt-5.4-mini",
+    "started_at": "2026-06-04T11:17:36Z",
+    "started_by_agent": "codex-gpt-5.4-mini",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "Phase 1 scope amendment for the ATM framework bug. Absolute and relative paths must be normalized onto the same base before taskDirectionLock, pre-commit, close, and hook scope checks compare scope surfaces. Frontmatter allowed_files is now the target-repo import scope for AAF claim.",
+    "related": [
+      "TASK-AAO-0120",
+      "TASK-AAO-0123"
+    ],
+    "depends": [],
+    "acceptance": [
+      "AAF tasks import can claim TASK-AAO-0124 with target-repo Phase 1 source scope",
+      "Absolute and relative paths normalize to the same base before taskDirectionLock / pre-commit / close / hook scope comparison",
+      "This card does not handle 007 runtime lock hand edits, TEAM import dirty, or TASK-AAO-0113 closure packet repair"
+    ],
+    "deliverables": [
+      "packages/cli/src/commands/hook.ts",
+      "packages/cli/src/commands/tasks.ts",
+      "packages/cli/src/commands/task-direction.ts",
+      "packages/cli/src/commands/framework-development.ts",
+      "scripts/validate-git-hooks-enforcement.ts",
+      "scripts/validate-task-ledger-governance.ts"
+    ],
+    "completed_at": "2026-06-04T11:27:45.974Z",
+    "closed_by_agent": "codex-gpt-5.4-mini",
+    "notes": "2026-06-04 | status: done | validation: npm run typecheck; validate-task-ledger-governance; validate-git-hooks-enforcement; validate:cli; validate:git-head-evidence | change: delivered in AI-Atomic-Framework delivery commit f97449a5c and target-repo closure commit 55f3938f | blocker: none",
+    "brief": {
+      "style": "classic",
+      "label": "",
+      "summary": "",
+      "position": "",
+      "prereq": ""
+    },
+    "contracts": {
+      "input": [],
+      "output": [],
+      "validation_cmd": "",
+      "rollback_hint": "",
+      "execution_steps": []
+    },
+    "harness_evidence": {
+      "artifact_paths": [
+        "AI-Atomic-Framework/packages/cli/src/commands/framework-development.ts",
+        "AI-Atomic-Framework/packages/cli/src/commands/tasks.ts",
+        "AI-Atomic-Framework/scripts/validate-task-ledger-governance.ts"
+      ],
+      "validation_evidence": [
+        "AI-Atomic-Framework delivery commit f97449a5c",
+        "AI-Atomic-Framework closure commit 55f3938f",
+        "npm run typecheck",
+        "node --strip-types scripts/validate-task-ledger-governance.ts --mode validate",
+        "node --strip-types scripts/validate-git-hooks-enforcement.ts",
+        "npm run validate:cli",
+        "npm run validate:git-head-evidence"
+      ],
+      "handoff_diff_status": "target repo closed; 3KLife planning closeback synced",
+      "trace_artifacts": [],
+      "metrics_summary": [
+        "TASK-AAO-0124 is closed in the target repo and should not be reopened for the Team Agents planning-path lease issue.",
+        "Follow-up Team Agents issue is tracked separately as TASK-TEAM-0030."
+      ]
+    }
+  }
+]

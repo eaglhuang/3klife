@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "i18n-request.schema.json",
+  "title": "i18n translation request file",
+  "description": "One file per task card or PR: i18n-requests/<task-or-pr>.json. Validated by tools_node/i18n-requests-check.js.",
+  "type": "object",
+  "required": ["task", "requests"],
+  "additionalProperties": false,
+  "properties": {
+    "task": { "type": "string", "minLength": 1, "description": "Task card id or PR reference, e.g. PROG-2-12156 or PR-4400." },
+    "requests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["key", "zhTW", "screen", "maxWidth", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$", "description": "Globally unique i18n key. Must not exist in any locale file, shard, part or other request file." },
+          "zhTW": { "type": "string", "minLength": 1, "description": "Traditional Chinese source text. {0} {1} placeholders allowed." },
+          "screen": { "type": "string", "minLength": 1, "description": "Screen or system that shows the text (also the intended shard name)." },
+          "maxWidth": { "type": "number", "exclusiveMinimum": 0, "description": "Width budget in full-width character cells (CJK char = 1, ASCII char = 0.5). zhTW must fit; translators keep every locale within the same budget." },
+          "note": { "type": "string", "minLength": 1, "description": "Tone and usage context for translators." }
+        }
+      }
+    }
+  }
+}

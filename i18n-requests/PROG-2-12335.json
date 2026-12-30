@@ -1,0 +1,96 @@
+{
+  "task": "PROG-2-12335",
+  "requests": [
+    {
+      "key": "world.frontier.xiongnu",
+      "zhTW": "匈奴",
+      "screen": "world",
+      "maxWidth": 3,
+      "note": "天下大地圖邊緣部族剪影旁的名字（字級同城名）與資訊卡近況；族名，不加標點。"
+    },
+    {
+      "key": "world.frontier.qiang",
+      "zhTW": "羌",
+      "screen": "world",
+      "maxWidth": 3,
+      "note": "天下大地圖邊緣部族剪影旁的名字（字級同城名）與資訊卡近況；族名，不加標點。"
+    },
+    {
+      "key": "world.frontier.nanman",
+      "zhTW": "南蠻",
+      "screen": "world",
+      "maxWidth": 3,
+      "note": "天下大地圖邊緣部族剪影旁的名字（字級同城名）與資訊卡近況；族名，不加標點。"
+    },
+    {
+      "key": "world.frontier.wuhuan",
+      "zhTW": "烏桓",
+      "screen": "world",
+      "maxWidth": 3,
+      "note": "天下大地圖邊緣部族剪影旁的名字（字級同城名）與資訊卡近況；族名，不加標點。"
+    },
+    {
+      "key": "world.frontier.xianbei",
+      "zhTW": "鮮卑",
+      "screen": "world",
+      "maxWidth": 3,
+      "note": "天下大地圖邊緣部族剪影旁的名字（字級同城名）與資訊卡近況；族名，不加標點。"
+    },
+    {
+      "key": "world.frontier.shanyue",
+      "zhTW": "山越",
+      "screen": "world",
+      "maxWidth": 3,
+      "note": "天下大地圖邊緣部族剪影旁的名字（字級同城名）與資訊卡近況；族名，不加標點。"
+    },
+    {
+      "key": "world.frontier.recent.prefix",
+      "zhTW": "本季",
+      "screen": "world",
+      "maxWidth": 2,
+      "note": "資訊卡近況句首：『本季』＋族名＋動作，三段直接相連。"
+    },
+    {
+      "key": "world.frontier.recent.repelled",
+      "zhTW": "被擊退",
+      "screen": "world",
+      "maxWidth": 3,
+      "note": "近況動作：該族這季來犯被守軍擊退。"
+    },
+    {
+      "key": "world.frontier.recent.raid",
+      "zhTW": "劫掠",
+      "screen": "world",
+      "maxWidth": 2,
+      "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+    },
+    {
+      "key": "world.frontier.recent.invade",
+      "zhTW": "入侵",
+      "screen": "world",
+      "maxWidth": 2,
+      "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+    },
+    {
+      "key": "world.frontier.recent.tribute",
+      "zhTW": "朝貢",
+      "screen": "world",
+      "maxWidth": 2,
+      "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+    },
+    {
+      "key": "world.frontier.recent.peace",
+      "zhTW": "議和",
+      "screen": "world",
+      "maxWidth": 2,
+      "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+    },
+    {
+      "key": "world.frontier.recent.revolt",
+      "zhTW": "起事",
+      "screen": "world",
+      "maxWidth": 2,
+      "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+    }
+  ]
+}

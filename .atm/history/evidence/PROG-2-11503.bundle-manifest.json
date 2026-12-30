@@ -1,0 +1,29 @@
+{
+  "schemaId": "atm.evidenceBundleManifest.v1",
+  "taskId": "PROG-2-11503",
+  "updatedAt": "2026-12-10T13:20:11.256Z",
+  "updatedBy": "claude-sonnet-5-5",
+  "freshValidationPasses": [
+    "node atm.mjs --version"
+  ],
+  "staleValidationPasses": [],
+  "commandRuns": [
+    {
+      "command": "node atm.mjs --version",
+      "exitCode": 0,
+      "stdoutSha256": "sha256:94271acf0347bac02ada880fcc566844ec38045e196dc786b4829d01391037d6",
+      "stderrSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "validators": [
+        "node atm.mjs --version"
+      ],
+      "generatedAt": "2026-12-10T13:20:11.254Z",
+      "startedAt": "2026-12-10T13:20:06.998Z",
+      "finishedAt": "2026-12-10T13:20:11.254Z",
+      "durationMs": 4256,
+      "runnerKind": "frozen-runner",
+      "sourceCommit": "6533f4cf56543c87f8d7d6a4baa89dc1a7bf148e",
+      "cached": false
+    }
+  ],
+  "artifactPaths": []
+}

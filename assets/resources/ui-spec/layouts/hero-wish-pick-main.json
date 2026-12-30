@@ -1,0 +1,233 @@
+{
+  "id": "hero-wish-pick-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "HeroWishPickRoot",
+    "id": "heroWishPickRoot",
+    "width": 1920,
+    "height": 1080,
+    "children": [
+      {
+        "type": "panel",
+        "name": "HeroWishPickCard",
+        "id": "hwCard",
+        "width": 1000,
+        "height": 860,
+        "skinSlot": "hw.card.bg",
+        "layout": {
+          "type": "vertical",
+          "justifyContent": "start",
+          "spacingY": 12,
+          "paddingTop": 28,
+          "paddingRight": 28,
+          "paddingBottom": 28,
+          "paddingLeft": 28
+        },
+        "children": [
+          {
+            "type": "label",
+            "name": "HwTitle",
+            "id": "hwTitle",
+            "width": 944,
+            "height": 48,
+            "text": "年度願望",
+            "textKey": "ui.herowish.title",
+            "styleSlot": "hw.label.title"
+          },
+          {
+            "type": "label",
+            "name": "HwIntroLabel",
+            "id": "hwIntroLabel",
+            "width": 944,
+            "height": 56,
+            "text": "阿米：今年想達成哪一件事？三選一，定下就不能換，年底典禮驗收。",
+            "styleSlot": "hw.label.body"
+          },
+          {
+            "type": "button",
+            "name": "HwOption0",
+            "id": "hwOption0",
+            "width": 944,
+            "height": 184,
+            "skinSlot": "hw.option.bg",
+            "layout": {
+              "type": "vertical",
+              "justifyContent": "start",
+              "spacingY": 4,
+              "paddingTop": 10,
+              "paddingRight": 16,
+              "paddingBottom": 8,
+              "paddingLeft": 16
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "HwOption0Label",
+                "id": "hwOption0Label",
+                "width": 912,
+                "height": 40,
+                "text": "",
+                "styleSlot": "hw.label.body"
+              },
+              {
+                "type": "label",
+                "name": "HwOption0Desc",
+                "id": "hwOption0Desc",
+                "width": 912,
+                "height": 32,
+                "text": "",
+                "styleSlot": "hw.label.line"
+              },
+              {
+                "type": "label",
+                "name": "HwOption0Req",
+                "id": "hwOption0Req",
+                "width": 912,
+                "height": 28,
+                "text": "",
+                "styleSlot": "hw.label.line"
+              },
+              {
+                "type": "label",
+                "name": "HwOption0Copy",
+                "id": "hwOption0Copy",
+                "width": 912,
+                "height": 40,
+                "text": "",
+                "styleSlot": "hw.label.line"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "HwOption1",
+            "id": "hwOption1",
+            "width": 944,
+            "height": 184,
+            "skinSlot": "hw.option.bg",
+            "layout": {
+              "type": "vertical",
+              "justifyContent": "start",
+              "spacingY": 4,
+              "paddingTop": 10,
+              "paddingRight": 16,
+              "paddingBottom": 8,
+              "paddingLeft": 16
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "HwOption1Label",
+                "id": "hwOption1Label",
+                "width": 912,
+                "height": 40,
+                "text": "",
+                "styleSlot": "hw.label.body"
+              },
+              {
+                "type": "label",
+                "name": "HwOption1Desc",
+                "id": "hwOption1Desc",
+                "width": 912,
+                "height": 32,
+                "text": "",
+                "styleSlot": "hw.label.line"
+              },
+              {
+                "type": "label",
+                "name": "HwOption1Req",
+                "id": "hwOption1Req",
+                "width": 912,
+                "height": 28,
+                "text": "",
+                "styleSlot": "hw.label.line"
+              },
+              {
+                "type": "label",
+                "name": "HwOption1Copy",
+                "id": "hwOption1Copy",
+                "width": 912,
+                "height": 40,
+                "text": "",
+                "styleSlot": "hw.label.line"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "HwOption2",
+            "id": "hwOption2",
+            "width": 944,
+            "height": 184,
+            "skinSlot": "hw.option.bg",
+            "layout": {
+              "type": "vertical",
+              "justifyContent": "start",
+              "spacingY": 4,
+              "paddingTop": 10,
+              "paddingRight": 16,
+              "paddingBottom": 8,
+              "paddingLeft": 16
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "HwOption2Label",
+                "id": "hwOption2Label",
+                "width": 912,
+                "height": 40,
+                "text": "",
+                "styleSlot": "hw.label.body"
+              },
+              {
+                "type": "label",
+                "name": "HwOption2Desc",
+                "id": "hwOption2Desc",
+                "width": 912,
+                "height": 32,
+                "text": "",
+                "styleSlot": "hw.label.line"
+              },
+              {
+                "type": "label",
+                "name": "HwOption2Req",
+                "id": "hwOption2Req",
+                "width": 912,
+                "height": 28,
+                "text": "",
+                "styleSlot": "hw.label.line"
+              },
+              {
+                "type": "label",
+                "name": "HwOption2Copy",
+                "id": "hwOption2Copy",
+                "width": 912,
+                "height": 40,
+                "text": "",
+                "styleSlot": "hw.label.line"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "HwResultLabel",
+            "id": "hwResultLabel",
+            "width": 944,
+            "height": 40,
+            "text": "",
+            "styleSlot": "hw.label.line"
+          }
+        ]
+      }
+    ]
+  }
+}

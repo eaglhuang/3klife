@@ -1,0 +1,38 @@
+{
+ "zhou-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A boat model! Now I can plan the river battle properly. Thank you.",
+    "Lovely craft, the lines are fine. I'll study it with my captains."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ling-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A boat? I'll take it out on the river this week, thanks!",
+    "Nice craft, friend. The river is calling my name now."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-quan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "A fine boat model. Our navy grows stronger with gifts like this.",
+    "Thank you, I'll have the shipwrights study its build."
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

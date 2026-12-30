@@ -1,0 +1,259 @@
+{
+  "id": "academy-progress-review-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyProgressReviewRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademyProgressReviewBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.progressreview.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "ProgressReviewPanel",
+        "widget": {
+          "left": "22%",
+          "right": "22%",
+          "top": "8%",
+          "bottom": "8%"
+        },
+        "skinSlot": "academy.progressreview.panel.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "ProgressReviewTopBar",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": "88%"
+            },
+            "skinSlot": "academy.progressreview.bar.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ProgressReviewTitle",
+                "widget": {
+                  "left": "3%",
+                  "right": "3%",
+                  "top": "8%",
+                  "bottom": "8%"
+                },
+                "id": "academyProgressTitle",
+                "text": "",
+                "styleSlot": "academy.progressreview.label.title"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewGain",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "14%",
+              "bottom": "76%"
+            },
+            "id": "academyProgressGain",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.body"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewNext",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "22%",
+              "bottom": "68%"
+            },
+            "id": "academyProgressNext",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.body"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewGrade",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "30%",
+              "bottom": "60%"
+            },
+            "id": "academyProgressGrade",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.grade"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatName0",
+            "widget": { "left": "6%", "right": "62%", "top": "38%", "bottom": "54%" },
+            "id": "academyProgressStatName0",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statName"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatValue0",
+            "widget": { "left": "38%", "right": "6%", "top": "38%", "bottom": "54%" },
+            "id": "academyProgressStatValue0",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statValue"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatName1",
+            "widget": { "left": "6%", "right": "62%", "top": "46%", "bottom": "46%" },
+            "id": "academyProgressStatName1",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statName"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatValue1",
+            "widget": { "left": "38%", "right": "6%", "top": "46%", "bottom": "46%" },
+            "id": "academyProgressStatValue1",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statValue"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatName2",
+            "widget": { "left": "6%", "right": "62%", "top": "54%", "bottom": "38%" },
+            "id": "academyProgressStatName2",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statName"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatValue2",
+            "widget": { "left": "38%", "right": "6%", "top": "54%", "bottom": "38%" },
+            "id": "academyProgressStatValue2",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statValue"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatName3",
+            "widget": { "left": "6%", "right": "62%", "top": "62%", "bottom": "30%" },
+            "id": "academyProgressStatName3",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statName"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatValue3",
+            "widget": { "left": "38%", "right": "6%", "top": "62%", "bottom": "30%" },
+            "id": "academyProgressStatValue3",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statValue"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatName4",
+            "widget": { "left": "6%", "right": "62%", "top": "70%", "bottom": "22%" },
+            "id": "academyProgressStatName4",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statName"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewStatValue4",
+            "widget": { "left": "38%", "right": "6%", "top": "70%", "bottom": "22%" },
+            "id": "academyProgressStatValue4",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.statValue"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewGap",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "78%",
+              "bottom": "14%"
+            },
+            "id": "academyProgressGap",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.body"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewTutorLabel",
+            "widget": {
+              "left": "4%",
+              "right": "72%",
+              "top": "84%",
+              "bottom": "8%"
+            },
+            "id": "academyProgressTutorLabel",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.tutor"
+          },
+          {
+            "type": "label",
+            "name": "ProgressReviewTutorLine",
+            "widget": {
+              "left": "28%",
+              "right": "4%",
+              "top": "84%",
+              "bottom": "8%"
+            },
+            "id": "academyProgressTutorLine",
+            "text": "",
+            "styleSlot": "academy.progressreview.label.body"
+          },
+          {
+            "type": "button",
+            "name": "ProgressReviewConfirm",
+            "widget": {
+              "left": "70%",
+              "right": "4%",
+              "top": "92%",
+              "bottom": "2%"
+            },
+            "id": "academyProgressConfirm",
+            "skinSlot": "academy.progressreview.confirm.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ProgressReviewConfirmLabel",
+                "widget": {
+                  "left": "4%",
+                  "right": "4%",
+                  "top": "10%",
+                  "bottom": "10%"
+                },
+                "id": "academyProgressConfirmLabel",
+                "text": "",
+                "styleSlot": "academy.progressreview.label.confirm"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

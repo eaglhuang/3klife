@@ -1,0 +1,123 @@
+{
+  "$note": "根據地特產加成（暫定數值，由 PM 設計可調）：州 → 特產名與各資源乘數；nations 為勢力 → 根據地州（需與 hall-map-events.json 的 nationSeats 一致）。查詢走 SeatSpecialtyBonus；尚未接既有計算。",
+  "resources": [
+    "food",
+    "gold",
+    "troops",
+    "fame",
+    "trade",
+    "cavalry",
+    "navy",
+    "ships",
+    "silk",
+    "salt"
+  ],
+  "provinces": {
+    "sili": {
+      "specialty": "司隸：官俸與人望",
+      "multipliers": {
+        "gold": 1.1,
+        "fame": 1.1
+      }
+    },
+    "yu": {
+      "specialty": "豫州：糧產與兵員",
+      "multipliers": {
+        "food": 1.08,
+        "troops": 1.05
+      }
+    },
+    "yan": {
+      "specialty": "兗州：糧產",
+      "multipliers": {
+        "food": 1.12
+      }
+    },
+    "xu": {
+      "specialty": "徐州：鹽",
+      "multipliers": {
+        "salt": 1.2,
+        "gold": 1.05
+      }
+    },
+    "qing": {
+      "specialty": "青州：鹽與漁獲",
+      "multipliers": {
+        "salt": 1.15,
+        "food": 1.05
+      }
+    },
+    "ji": {
+      "specialty": "冀州：騎兵",
+      "multipliers": {
+        "cavalry": 1.15,
+        "food": 1.05
+      }
+    },
+    "you": {
+      "specialty": "幽州：戰馬",
+      "multipliers": {
+        "cavalry": 1.12,
+        "troops": 1.05
+      }
+    },
+    "bing": {
+      "specialty": "并州：騎兵與兵員",
+      "multipliers": {
+        "cavalry": 1.1,
+        "troops": 1.08
+      }
+    },
+    "liang": {
+      "specialty": "涼州：戰馬與皮毛",
+      "multipliers": {
+        "cavalry": 1.12,
+        "trade": 1.05
+      }
+    },
+    "jing": {
+      "specialty": "荊州：水軍與糧產",
+      "multipliers": {
+        "navy": 1.15,
+        "food": 1.1
+      }
+    },
+    "yang": {
+      "specialty": "揚州：船",
+      "multipliers": {
+        "ships": 1.2,
+        "trade": 1.05
+      }
+    },
+    "yi": {
+      "specialty": "益州：蜀錦",
+      "multipliers": {
+        "silk": 1.2,
+        "gold": 1.05
+      }
+    },
+    "jiao": {
+      "specialty": "交州：香料與珠寶",
+      "multipliers": {
+        "trade": 1.15,
+        "gold": 1.05
+      }
+    }
+  },
+  "nations": {
+    "wei": "yan",
+    "shu": "xu",
+    "wu": "yang",
+    "lvbu": "bing",
+    "yuan": "ji",
+    "liuzhang": "yi",
+    "mateng": "liang",
+    "nanman": "jiao",
+    "dongzhuo": "sili",
+    "sunjian": "yu",
+    "liubiao": "jing",
+    "gongsunzan": "you",
+    "taoqian": "xu",
+    "kongrong": "qing"
+  }
+}

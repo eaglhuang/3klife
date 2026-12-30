@@ -1,0 +1,107 @@
+{
+  "id": "lobby-officer-hud-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbyOfficerHudRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "OfficerHudCard",
+        "widget": {
+          "bottom": 160,
+          "left": 32,
+          "right": 32
+        },
+        "height": 176,
+        "skinSlot": "officer.hud.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "OfficerTitleLabel",
+            "id": "officerTitle",
+            "widget": {
+              "top": 10,
+              "left": 24
+            },
+            "width": 240,
+            "height": 40,
+            "text": "官職",
+            "styleSlot": "officer.hud.label.title",
+            "fontSize": 28
+          },
+          {
+            "type": "label",
+            "name": "OfficerRankLabel",
+            "id": "officerRank",
+            "widget": {
+              "top": 52,
+              "left": 24
+            },
+            "width": 440,
+            "height": 48,
+            "text": "鄉里義士",
+            "styleSlot": "officer.hud.label.rank",
+            "fontSize": 36
+          },
+          {
+            "type": "label",
+            "name": "OfficerExpLabel",
+            "id": "officerExp",
+            "widget": {
+              "left": 24,
+              "right": 280,
+              "top": 112
+            },
+            "height": 40,
+            "text": "官職經驗：0/100",
+            "styleSlot": "officer.hud.label.exp",
+            "fontSize": 28
+          },
+          {
+            "type": "button",
+            "name": "OpenOfficerPageButton",
+            "id": "btnOpenOfficerPage",
+            "widget": {
+              "vCenter": true,
+              "right": 24
+            },
+            "width": 240,
+            "height": 88,
+            "skinSlot": "officer.hud.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "OpenOfficerPageLabel",
+                "id": "openOfficerPageLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 40,
+                "text": "官職詳情",
+                "styleSlot": "officer.hud.label.button",
+                "fontSize": 32
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

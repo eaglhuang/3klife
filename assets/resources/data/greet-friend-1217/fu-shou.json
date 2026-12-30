@@ -1,0 +1,13 @@
+{
+ "schema": "greet.v1",
+ "generalId": "fu-shou",
+ "lines": {
+  "greet_friend": [
+   "哈哈，是你啊！過來坐坐，喝一碗！",
+   "好久不見，我這嗓門你還認得吧？"
+  ],
+  "greet_friend_busy": [
+   "正事要緊，我先走啦！"
+  ]
+ }
+}

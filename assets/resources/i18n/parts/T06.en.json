@@ -1,0 +1,9 @@
+{
+  "life.perk.row.locked": "Unlocks at Lv{0}: quirk lines, domestic output, small battle bonus, heirloom factor",
+  "life.perk.row.personality": "Personality: {0} guaranteed quirk ({1} possible)",
+  "life.perk.row.personalityExtra": "Max level: {0}% chance of a 2nd quirk",
+  "life.perk.row.domestic": "Domestic: {0} output bonuses (stronger with stars)",
+  "life.perk.row.battle": "Battle: small bonus, {0}",
+  "life.perk.row.inherit": "Heirloom: {0}",
+  "life.perk.row.inheritMax": "Heirloom: {0} (x{1} odds at max level)"
+}

@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12351",
+  "requests": [
+    {
+      "key": "life.play.poetry.line.draw",
+      "zhTW": "韻腳有押上，句子還不太通順。",
+      "screen": "life",
+      "maxWidth": 40,
+      "note": "拼詩押韻但順序不對的結算台詞（原 fail 台詞寫韻腳不對，前後矛盾）"
+    }
+  ]
+}

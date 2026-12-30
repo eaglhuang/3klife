@@ -1,0 +1,512 @@
+{
+  "id": "academy-event-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyEventRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademyEventBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "academy.event.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "AcademyEventCard",
+        "widget": {
+          "left": "9.4%",
+          "right": "9.4%",
+          "top": "6%",
+          "bottom": "6%"
+        },
+        "skinSlot": "academy.event.card.bg",
+        "children": [
+          {
+            "type": "container",
+            "name": "AcademyEventContent",
+            "widget": {
+              "left": "2.5%",
+              "right": "2.5%",
+              "top": "1%",
+              "bottom": "1%"
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "AcademyEventTitle",
+                "widget": {
+                  "left": "0%",
+                  "right": "30%",
+                  "top": "0%",
+                  "bottom": "87%"
+                },
+                "id": "eventTitle",
+                "text": "",
+                "styleSlot": "academy.event.label.title"
+              },
+              {
+                "type": "panel",
+                "name": "AcademyEventSeasonChip",
+                "widget": {
+                  "left": "73%",
+                  "right": "18%",
+                  "top": "3%",
+                  "bottom": "90%"
+                },
+                "id": "eventSeasonChip",
+                "skinSlot": "academy.event.chip.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyEventSeasonChipLabel",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "0%"
+                    },
+                    "id": "eventSeason",
+                    "text": "",
+                    "styleSlot": "academy.event.label.chip"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "AcademyEventAgeChip",
+                "widget": {
+                  "left": "83%",
+                  "right": "8%",
+                  "top": "3%",
+                  "bottom": "90%"
+                },
+                "id": "eventAgeChip",
+                "skinSlot": "academy.event.chip.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyEventAgeChipLabel",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "0%"
+                    },
+                    "id": "eventAge",
+                    "text": "",
+                    "styleSlot": "academy.event.label.chip"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "AcademyEventSealBox",
+                "widget": {
+                  "left": "94%",
+                  "right": "0%",
+                  "top": "1.5%",
+                  "bottom": "88.5%"
+                },
+                "skinSlot": "academy.event.seal.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyEventSealLabel",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "0%"
+                    },
+                    "id": "eventSeal",
+                    "text": "",
+                    "styleSlot": "academy.event.label.seal"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "AcademyEventDivider",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "13.2%",
+                  "bottom": "86.4%"
+                },
+                "skinSlot": "academy.event.divider.bg"
+              },
+              {
+                "type": "label",
+                "name": "AcademyEventDesc",
+                "widget": {
+                  "left": "0.5%",
+                  "right": "0.5%",
+                  "top": "15%",
+                  "bottom": "70%"
+                },
+                "id": "eventDesc",
+                "text": "",
+                "styleSlot": "academy.event.label.desc"
+              },
+              {
+                "type": "panel",
+                "name": "AcademyEventPortraitFrame",
+                "widget": {
+                  "left": "0%",
+                  "right": "77%",
+                  "top": "32%",
+                  "bottom": "22%"
+                },
+                "id": "eventPortrait",
+                "skinSlot": "academy.event.portrait.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "AcademyEventPortraitName",
+                    "widget": {
+                      "left": "4%",
+                      "right": "4%",
+                      "top": "86%",
+                      "bottom": "2%"
+                    },
+                    "id": "eventPortraitName",
+                    "text": "",
+                    "styleSlot": "academy.event.label.chip"
+                  }
+                ]
+              },
+              {
+                "type": "image",
+                "name": "AcademyEventIllustSeason",
+                "widget": {
+                  "left": "25%",
+                  "right": "0%",
+                  "top": "32%",
+                  "bottom": "22%"
+                },
+                "id": "eventIllustSeason",
+                "width": "75%",
+                "height": "46%",
+                "skinSlot": "academy.event.illust.season",
+                "objectFit": "cover"
+              },
+              {
+                "type": "image",
+                "name": "AcademyEventIllustSchool",
+                "widget": {
+                  "left": "25%",
+                  "right": "0%",
+                  "top": "32%",
+                  "bottom": "22%"
+                },
+                "id": "eventIllustSchool",
+                "width": "75%",
+                "height": "46%",
+                "skinSlot": "academy.event.illust.school",
+                "objectFit": "cover"
+              },
+              {
+                "type": "button",
+                "name": "AcademyEventTrio0",
+                "widget": {
+                  "left": "0%",
+                  "right": "68.5%",
+                  "top": "80%",
+                  "bottom": "5%"
+                },
+                "id": "eventTrio0",
+                "skinSlot": "academy.event.option.hit",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcademyEventTrio0Frame",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "38%"
+                    },
+                    "skinSlot": "academy.event.option.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "AcademyEventTrio0Label",
+                        "widget": {
+                          "left": "3%",
+                          "right": "3%",
+                          "top": "0%",
+                          "bottom": "0%"
+                        },
+                        "id": "eventTrio0Label",
+                        "text": "",
+                        "styleSlot": "academy.event.label.option"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcademyEventTrio0Effect",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "64%",
+                      "bottom": "0%"
+                    },
+                    "id": "eventTrio0Effect",
+                    "text": "",
+                    "styleSlot": "academy.event.label.effect"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyEventTrio1",
+                "widget": {
+                  "left": "34.25%",
+                  "right": "34.25%",
+                  "top": "80%",
+                  "bottom": "5%"
+                },
+                "id": "eventTrio1",
+                "skinSlot": "academy.event.option.hit",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcademyEventTrio1Frame",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "38%"
+                    },
+                    "skinSlot": "academy.event.option.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "AcademyEventTrio1Label",
+                        "widget": {
+                          "left": "3%",
+                          "right": "3%",
+                          "top": "0%",
+                          "bottom": "0%"
+                        },
+                        "id": "eventTrio1Label",
+                        "text": "",
+                        "styleSlot": "academy.event.label.option"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcademyEventTrio1Effect",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "64%",
+                      "bottom": "0%"
+                    },
+                    "id": "eventTrio1Effect",
+                    "text": "",
+                    "styleSlot": "academy.event.label.effect"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyEventTrio2",
+                "widget": {
+                  "left": "68.5%",
+                  "right": "0%",
+                  "top": "80%",
+                  "bottom": "5%"
+                },
+                "id": "eventTrio2",
+                "skinSlot": "academy.event.option.hit",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcademyEventTrio2Frame",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "38%"
+                    },
+                    "skinSlot": "academy.event.option.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "AcademyEventTrio2Label",
+                        "widget": {
+                          "left": "3%",
+                          "right": "3%",
+                          "top": "0%",
+                          "bottom": "0%"
+                        },
+                        "id": "eventTrio2Label",
+                        "text": "",
+                        "styleSlot": "academy.event.label.option"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcademyEventTrio2Effect",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "64%",
+                      "bottom": "0%"
+                    },
+                    "id": "eventTrio2Effect",
+                    "text": "",
+                    "styleSlot": "academy.event.label.effect"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyEventDuo0",
+                "widget": {
+                  "left": "17.125%",
+                  "right": "51.375%",
+                  "top": "80%",
+                  "bottom": "5%"
+                },
+                "id": "eventDuo0",
+                "skinSlot": "academy.event.option.hit",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcademyEventDuo0Frame",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "38%"
+                    },
+                    "skinSlot": "academy.event.option.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "AcademyEventDuo0Label",
+                        "widget": {
+                          "left": "3%",
+                          "right": "3%",
+                          "top": "0%",
+                          "bottom": "0%"
+                        },
+                        "id": "eventDuo0Label",
+                        "text": "",
+                        "styleSlot": "academy.event.label.option"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcademyEventDuo0Effect",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "64%",
+                      "bottom": "0%"
+                    },
+                    "id": "eventDuo0Effect",
+                    "text": "",
+                    "styleSlot": "academy.event.label.effect"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "AcademyEventDuo1",
+                "widget": {
+                  "left": "51.375%",
+                  "right": "17.125%",
+                  "top": "80%",
+                  "bottom": "5%"
+                },
+                "id": "eventDuo1",
+                "skinSlot": "academy.event.option.hit",
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "AcademyEventDuo1Frame",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "0%",
+                      "bottom": "38%"
+                    },
+                    "skinSlot": "academy.event.option.bg",
+                    "children": [
+                      {
+                        "type": "label",
+                        "name": "AcademyEventDuo1Label",
+                        "widget": {
+                          "left": "3%",
+                          "right": "3%",
+                          "top": "0%",
+                          "bottom": "0%"
+                        },
+                        "id": "eventDuo1Label",
+                        "text": "",
+                        "styleSlot": "academy.event.label.option"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "label",
+                    "name": "AcademyEventDuo1Effect",
+                    "widget": {
+                      "left": "0%",
+                      "right": "0%",
+                      "top": "64%",
+                      "bottom": "0%"
+                    },
+                    "id": "eventDuo1Effect",
+                    "text": "",
+                    "styleSlot": "academy.event.label.effect"
+                  }
+                ]
+              },
+              {
+                "type": "label",
+                "name": "AcademyEventFoot",
+                "widget": {
+                  "left": "0%",
+                  "right": "0%",
+                  "top": "95%",
+                  "bottom": "0%"
+                },
+                "id": "eventFoot",
+                "text": "",
+                "styleSlot": "academy.event.label.foot"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "life-workshop-labor.v1",
+  "status": "provisional",
+  "enabled": false,
+  "note": "工坊打工模板（PM 12/18）：拖武將進工坊或點建築→二選一：打工賺錢（花行動點，金幣＋技能經驗）／進去玩技能玩法（hook，玩法本體由技能玩法組接）。開關預設關；行動點為記憶體計數（尚未存檔，存檔升版需使用者核准）。數值 provisional。",
+  "venues": {
+    "mkt_smithy": {
+      "skillId": "smithing",
+      "actionPointCost": 1,
+      "actionPointsPerSeason": 4,
+      "goldReward": 12,
+      "exp": 2
+    }
+  }
+}

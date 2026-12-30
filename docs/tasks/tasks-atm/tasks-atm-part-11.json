@@ -1,0 +1,192 @@
+[
+  {
+    "doc_id": "doc_task_0290",
+    "id": "ATM-1-0008",
+    "title": "Zero-install Agent Bootstrap Pack",
+    "owner": "GitHubCopilot",
+    "priority": "P0",
+    "status": "done",
+    "type": "open-source-core",
+    "phase": "ATM-1",
+    "created": "2026-05-05",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-06T15:40:29+08:00",
+    "started_by_agent": "vs-code-github-copilot",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "建立讓 AI agent 在任意 host repo 只讀 README/AGENTS 指引即可啟動 ATM 的零安裝 bootstrap pack，包含 project probe、default profile、auto task creation 與 model-neutral operating instructions。",
+    "related": [],
+    "depends": [
+      "ATM-1-0001"
+    ],
+    "acceptance": [
+      "任意 repo 根目錄放入 ATM 後，AI agent 可依 README/AGENTS 完成 atm init/adopt",
+      "bootstrap pack 不綁特定模型或 IDE",
+      "流程會自動建立 first task、scope lock、artifact/log/evidence 目錄與 default guards"
+    ],
+    "deliverables": [
+      "AI-Atomic-Framework/README.md zero-install quick start",
+      "AI-Atomic-Framework/AGENTS.md 或 .atm/AGENTS.md template",
+      "examples/agent-bootstrap/",
+      "atm init --adopt default profile 說明"
+    ],
+    "notes": "2026-05-06 | 狀態: done | 驗證: upstream npm run validate:bootstrap / npm test / npm run typecheck / npm run lint pass；獨立 sandbox clone AI-learning-notes 後 init/status/validate pass，正確辨識 static-site | 變更: AI-Atomic-Framework upstream commit 1702bfd 新增 init --adopt default、bootstrap templates、agent-bootstrap example、one-line kickoff 與 bootstrap validator | 阻塞: 3KLife compute-gate standard 仍受既有 docs/rag_etl_pipeline_public*.html 刪檔影響",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM governance split 開卡",
+      "summary": "讓 ATM 放到任意專案根目錄後，AI agent 讀 README/AGENTS 就能啟動自動開卡與治理流程。",
+      "position": "ATM-1",
+      "prereq": "ATM-1-0001"
+    },
+    "contracts": {
+      "input": [
+        "Default Governance Bundle 已納入 upstream 完整性",
+        "需支援任意 AI agent 與任意 host repo"
+      ],
+      "output": [
+        "zero-install README/AGENTS bootstrap",
+        "project probe default profile",
+        "auto task/open-lock/guard/evidence startup flow"
+      ],
+      "validation_cmd": "npm test; npm run typecheck; npm run lint",
+      "rollback_hint": "回退 bootstrap docs/templates；不得綁特定模型、IDE 或 3KLife 路徑。",
+      "execution_steps": [
+        "定義 root-drop 使用者旅程",
+        "撰寫 model-neutral README/AGENTS",
+        "設計 atm init --adopt profile",
+        "補 bootstrap example"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [
+        "AI-Atomic-Framework/packages/cli/src/commands/init.mjs",
+        "AI-Atomic-Framework/packages/cli/src/commands/bootstrap.mjs",
+        "AI-Atomic-Framework/packages/cli/src/commands/status.mjs",
+        "AI-Atomic-Framework/templates/root-drop/AGENTS.md",
+        "AI-Atomic-Framework/templates/root-drop/.atm/profile/default.md",
+        "AI-Atomic-Framework/examples/agent-bootstrap/README.md",
+        "AI-Atomic-Framework/scripts/validate-bootstrap.mjs",
+        "AI-Atomic-Framework/README.md",
+        "C:/Users/User/atm-bootstrap-sandbox/AI-learning-notes/.atm/config.json",
+        "C:/Users/User/atm-bootstrap-sandbox/AI-learning-notes/AGENTS.md"
+      ],
+      "validation_evidence": [
+        "AI-Atomic-Framework commit 1702bfd",
+        "npm run validate:bootstrap",
+        "npm test",
+        "npm run typecheck",
+        "npm run lint",
+        "sandbox clone https://github.com/eaglhuang/AI-learning-notes",
+        "node packages/cli/src/atm.mjs init --cwd <sandbox-host> --adopt default --task \"Bootstrap ATM in AI learning notes\"",
+        "node packages/cli/src/atm.mjs status --cwd <sandbox-host>",
+        "node packages/cli/src/atm.mjs validate --cwd <sandbox-host>"
+      ],
+      "handoff_diff_status": "upstream committed; sandbox verified; tracking diff pending commit",
+      "trace_artifacts": [],
+      "metrics_summary": [
+        "init --adopt default seeds AGENTS/profile/task/lock/guard/evidence bundle",
+        "bootstrap validator passes in validate/test/typecheck/lint modes",
+        "real static-site host repo is classified as static-site, packageManager=none, hostWorkflow=file-publish",
+        "one-line AI kickoff prompt is emitted in README, AGENTS, and project probe",
+        "host repo does not need to become a Node.js project before ATM bootstrap"
+      ]
+    },
+    "completed_at": "2026-05-06T15:48:51+08:00"
+  },
+  {
+    "doc_id": "doc_task_0366",
+    "id": "ATM-3-0016",
+    "title": "Validator Orchestrator and AJV Cache Unified Entry",
+    "owner": "codex-gpt-5",
+    "priority": "P1",
+    "status": "done",
+    "type": "implementation",
+    "phase": "ATM-3",
+    "created": "2026-05-10",
+    "created_by_agent": "codex-gpt-5",
+    "started_at": "2026-05-10T01:38:01+08:00",
+    "started_by_agent": "codex-gpt-5",
+    "completed_at": "2026-05-10T01:40:35+08:00",
+    "completed_by_agent": "codex-gpt-5",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "Close M3 gap by introducing a unified validator orchestrator entry and shared AJV cache lifecycle.",
+    "related": [],
+    "depends": [
+      "ATM-2-0029",
+      "ATM-2-0031",
+      "ATM-2-0033"
+    ],
+    "acceptance": [
+      "Provide one orchestrator API for run/registry/cache/telemetry",
+      "Introduce shared AJV cache with deterministic invalidation",
+      "Migrate at least three existing validate:* commands to unified entry",
+      "Publish schema compile metrics and cache hit/miss report",
+      "Keep milestone sync strict check green"
+    ],
+    "deliverables": [
+      "tools_node/lib/validator-orchestrator.js",
+      "tools_node/lib/ajv-cache-registry.js",
+      "docs/ai_atomic_framework/validator-orchestrator-and-ajv-cache.md",
+      "docs/agent-briefs/tasks/ATM/ATM-3-0016.md"
+    ],
+    "notes": "2026-05-10 | status: open | validation: pending | change: created M3 gap owner card for validator orchestrator / AJV cache unified entry | blocker: none\n2026-05-10 | status: in-progress | validation: pending | change: started validator orchestrator + AJV cache integration and validate:* migration | blocker: none\n2026-05-10 | status: done | validation: validate:usage-evidence-shadow --strict / validate:h2u-evolution-pilot --strict / validate-turn-artifact fixtures / check-doc-shard-health / sync-atm-stabilization-milestone --check --strict / check:encoding:touched pass | change: delivered orchestrator+cache core, migrated three validators, and published M3 contract doc | blocker: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM M3 gap closure",
+      "summary": "Close milestone M3 missing ownership for validator orchestrator and AJV cache unified entry.",
+      "position": "ATM-3 / M3 validation layer",
+      "prereq": "ATM-2-0029 / ATM-2-0031 / ATM-2-0033"
+    },
+    "contracts": {
+      "input": [
+        "existing validate:* scripts and ATM-2 validator surfaces"
+      ],
+      "output": [
+        "orchestrator entry",
+        "shared AJV cache policy",
+        "migrated validators",
+        "M3 contract docs"
+      ],
+      "validation_cmd": "npm.cmd run check:encoding:touched -- --files docs/agent-briefs/tasks/ATM/ATM-3-0016.md\nnode tools_node/check-doc-shard-health.js\nnode tools_node/sync-atm-stabilization-milestone.js --check --strict",
+      "rollback_hint": "revert orchestrator/cache touched files and restore previous validate:* entrypoints, then re-run sync checks.",
+      "execution_steps": [
+        "inventory validate entrypoints and AJV compile hotspots",
+        "implement orchestrator and cache registry",
+        "migrate at least three validators",
+        "sync task-store and milestone evidence"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [
+        "tools_node/lib/validator-orchestrator.js",
+        "tools_node/lib/ajv-cache-registry.js",
+        "tools_node/validate-turn-artifact.js",
+        "tools_node/validate-usage-evidence-shadow.js",
+        "tools_node/validate-h2u-evolution-pilot.js",
+        "tools_node/lib/atm-stabilization-milestone.js",
+        "docs/ai_atomic_framework/validator-orchestrator-and-ajv-cache.md",
+        "docs/agent-briefs/tasks/ATM/ATM-3-0016.md"
+      ],
+      "validation_evidence": [
+        "npm.cmd run validate:usage-evidence-shadow -- --strict",
+        "npm.cmd run validate:h2u-evolution-pilot -- --strict",
+        "node tools_node/validate-turn-artifact.js --artifact tests/fixtures/harness/turn-artifact.valid.json --strict",
+        "node tools_node/validate-turn-artifact.js --artifact tests/fixtures/harness/turn-artifact.invalid-schema.json",
+        "node tools_node/validate-turn-artifact.js --artifact tests/fixtures/harness/turn-artifact.invalid-invariant.json",
+        "node tools_node/check-doc-shard-health.js",
+        "node tools_node/sync-atm-stabilization-milestone.js --check --strict",
+        "npm.cmd run check:encoding:touched -- --files tools_node/lib/ajv-cache-registry.js tools_node/lib/validator-orchestrator.js tools_node/validate-turn-artifact.js tools_node/validate-usage-evidence-shadow.js tools_node/validate-h2u-evolution-pilot.js docs/ai_atomic_framework/validator-orchestrator-and-ajv-cache.md docs/agent-briefs/tasks/ATM/ATM-3-0016.md"
+      ],
+      "handoff_diff_status": "done",
+      "trace_artifacts": [],
+      "metrics_summary": [
+        "orchestrator API landed: register/run/cache/telemetry",
+        "AJV cache exposes deterministic invalidation by schema fingerprint",
+        "three validate entrypoints now share orchestrator + AJV cache telemetry"
+      ]
+    }
+  }
+]

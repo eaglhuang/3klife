@@ -1,0 +1,88 @@
+{
+  "id": "academy-summer-event-popup-default",
+  "version": 1,
+  "bundle": "lobby_ui",
+  "atlasPolicy": "lobby_ui",
+  "slots": {
+    "academy.summerpopup.backdrop.bg": {
+      "kind": "color-rect",
+      "color": "#000000",
+      "alpha": 160
+    },
+    "academy.summerpopup.panel.bg": {
+      "kind": "color-rect",
+      "color": "#E2CFA6",
+      "alpha": 255
+    },
+    "academy.summerpopup.confirm.bg": {
+      "kind": "color-rect",
+      "color": "#8A2424",
+      "alpha": 255
+    },
+    "academy.summerpopup.label.heading": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 40,
+      "lineHeight": 52,
+      "color": "#3B2A17",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.summerpopup.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 44,
+      "lineHeight": 56,
+      "color": "#4A3414",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.summerpopup.label.line": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 28,
+      "lineHeight": 40,
+      "color": "#6B5530",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "TOP",
+      "overflow": "SHRINK"
+    },
+    "academy.summerpopup.label.sectionTitle": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#8A6A2E",
+      "horizontalAlign": "LEFT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.summerpopup.label.value": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 32,
+      "lineHeight": 42,
+      "color": "#3E6B2A",
+      "horizontalAlign": "RIGHT",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    },
+    "academy.summerpopup.label.confirm": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 30,
+      "lineHeight": 39,
+      "color": "#F4E3B5",
+      "horizontalAlign": "CENTER",
+      "verticalAlign": "CENTER",
+      "overflow": "SHRINK",
+      "isBold": true
+    }
+  }
+}

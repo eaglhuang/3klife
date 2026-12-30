@@ -1,0 +1,19 @@
+{
+  "ui.seatBonus.line": "{0}，{1}",
+  "ui.seatBonus.food": "糧收多 {0}%",
+  "ui.seatBonus.gold": "稅金多 {0}%",
+  "ui.seatBonus.sep": "、",
+  "ui.seatBonus.name.sili": "司隸官俸",
+  "ui.seatBonus.name.yu": "豫州沃野",
+  "ui.seatBonus.name.yan": "兗州沃土",
+  "ui.seatBonus.name.xu": "徐州鹽利",
+  "ui.seatBonus.name.qing": "青州鹽田",
+  "ui.seatBonus.name.ji": "冀州良田",
+  "ui.seatBonus.name.you": "幽州邊市",
+  "ui.seatBonus.name.bing": "并州邊市",
+  "ui.seatBonus.name.liang": "涼州商路",
+  "ui.seatBonus.name.jing": "荊州沃土",
+  "ui.seatBonus.name.yang": "揚州舟楫",
+  "ui.seatBonus.name.yi": "益州蜀錦",
+  "ui.seatBonus.name.jiao": "交州海貿"
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "provisional": true,
+  "placeholder": {
+    "crest": "sprites/ui_families/general_detail/v3_final/crest_face_final",
+    "badge": "sprites/ui_families/general_detail/icons/v3_parts/badge_rarity_common_flat",
+    "icon": "sprites/ui_families/general_detail/icons/tab_bloodline_active",
+    "tallyToken": "sprites/ui_families/general_detail/v3_final/crest_ring_final"
+  },
+  "materialLayers": {
+    "base": "玄鐵水墨底板",
+    "inlay": "錯金金石紋樣",
+    "aura": "因子靈光"
+  },
+  "factors": {
+    "blue": { "pattern": "渦卷水波紋", "beastId": "BLACK_TORTOISE", "beastFamily": "玄武" },
+    "pink": { "pattern": "離火鳳羽紋", "beastId": "VERMILION_BIRD", "beastFamily": "朱雀" },
+    "green": { "pattern": "雲雷勾連紋", "beastId": "KIRIN", "beastFamily": "麒麟" },
+    "purple": { "pattern": "九霄雲翼紋", "beastId": "WINGED_DRAGON", "beastFamily": "應龍" },
+    "white": { "pattern": "虎斑劍齒紋", "beastId": "WHITE_TIGER", "beastFamily": "白虎" },
+    "red": { "pattern": "回首蟠龍紋", "beastId": "AZURE_DRAGON", "beastFamily": "青龍" }
+  },
+  "slots": [
+    { "id": "CHEST_CORE", "tier": "primary", "label": "胸甲核", "priorityFor": ["male", "female"] },
+    { "id": "WAIST_CORE", "tier": "primary", "label": "腰封核", "priorityFor": ["male", "female"] },
+    { "id": "HAIR_ORNAMENT", "tier": "secondary", "label": "髮飾／髮冠", "priorityFor": ["female"] },
+    { "id": "JADE_PENDANT", "tier": "secondary", "label": "玉佩／掛飾", "priorityFor": ["female"] },
+    { "id": "SHOULDER_CLASP", "tier": "secondary", "label": "肩甲扣件／披肩扣件", "priorityFor": ["male", "female"] },
+    { "id": "WEAPON_CHARM", "tier": "extended", "label": "武器掛飾", "priorityFor": ["male"] },
+    { "id": "ROBE_EDGE", "tier": "extended", "label": "外袍邊紋／裙甲紋", "priorityFor": [] },
+    { "id": "TALLY_TOKEN", "tier": "extended", "label": "虎符／兵牌", "priorityFor": [] }
+  ]
+}

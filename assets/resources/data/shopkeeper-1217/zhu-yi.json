@@ -1,0 +1,13 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "zhu-yi",
+ "lines": {
+  "tavern": [],
+  "teahouse": [
+   "朱將軍請坐，這壺茶慢慢喝，不必急著回營。",
+   "您愛怎麼論兵都行，我只管添水，不跟您爭。"
+  ],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

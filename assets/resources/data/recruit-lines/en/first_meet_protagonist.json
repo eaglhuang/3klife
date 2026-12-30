@@ -1,0 +1,942 @@
+{
+  "ahui-nan": [
+    "So you're the protagonist? I don't talk much either, so let's just fight.",
+    "You don't walk like an ordinary traveler, do you?"
+  ],
+  "bao-san-niang": [
+    "So you're the protagonist? Think you can keep up with my blade?",
+    "Come on, let's spar. Don't cry if you lose, okay?"
+  ],
+  "bian-fu-ren": [
+    "So you're the protagonist? Fine. Sit down and have some tea.",
+    "I'm Lady Bian. Everything in this household passes through me, so ask away."
+  ],
+  "bu-lian-shi": [
+    "So you're the protagonist? Nice to meet you, I'm Lady Bu Lianshi.",
+    "You've had a tough time lately. Ask me anything you need."
+  ],
+  "bu-zhi": [
+    "So you're the traveler who can't remember the past. Nice to meet you.",
+    "Wherever you came from, you're here now. Tell me your plans."
+  ],
+  "cai-shi": [
+    "So you're the traveler who can't die or age? I'm Lady Cai.",
+    "Nice to meet you. You're probably not used to this place yet, so ask me anything."
+  ],
+  "cai-yan": [
+    "Hello, I'm Cai Yan. You look like you've been traveling far.",
+    "Nice to meet you. Want some tea first, and then you can tell me your story?"
+  ],
+  "cao-ang": [
+    "You must be the protagonist. I'm Cao Ang, nice to meet you.",
+    "You look worn out. Sit down, I'll get you some tea."
+  ],
+  "cao-cao": [
+    "So you're the ageless wanderer. Interesting. Let's talk.",
+    "I won't pry into your past, but your talent, I'll see for myself."
+  ],
+  "cao-hong": [
+    "So you're the protagonist? You don't look like a runaway. I like that.",
+    "Nice to meet you. Just so you know, my soldiers get paid on time."
+  ],
+  "cao-hua": [
+    "You must be the traveler. I'm Cao Hua, nice to meet you.",
+    "If you ever need a hand, just say the word."
+  ],
+  "cao-jie": [
+    "So you're the traveler with no past? I've heard of you.",
+    "Step closer. Let me see if you're worth my trust."
+  ],
+  "cao-pi": [
+    "So you're the wanderer who can't die? You don't look like trouble.",
+    "Since you're here, stay and see what Wei's army can do."
+  ],
+  "cao-ren": [
+    "So you're the protagonist? Dusty road, huh? Have some tea.",
+    "Need something defended? Come to me. It's my specialty."
+  ],
+  "cao-xian": [
+    "So you're the traveler everyone talks about. Nice to meet you.",
+    "Don't be so stiff. Tell me what's on your mind, I'll listen."
+  ],
+  "cao-xiu": [
+    "So you're the protagonist? Heard you've traveled far and wide.",
+    "Don't just stand there. Tell me what you have in mind."
+  ],
+  "cao-zhang": [
+    "So you're the traveler with no past?",
+    "Come, let's test each other's skills first!"
+  ],
+  "cao-zhi": [
+    "So you're the traveler with no past? I'm Cao Zhi, I've heard of you.",
+    "Nice to meet you! Want a poem on the spot as a greeting gift?"
+  ],
+  "chen-dao": [
+    "So you're the wandering traveler everyone talks about.",
+    "I'm Chen Dao. Need a hand? Just say the word."
+  ],
+  "chen-qun": [
+    "You don't seem to be from around here. Can I help with anything?",
+    "I've heard of you. Let me find you a proper place to start."
+  ],
+  "chen-tai": [
+    "So you're the protagonist? Immortal, ageless, no memories. Interesting.",
+    "Nice to meet you. Leave the trouble around you to me."
+  ],
+  "chen-wu": [
+    "So you're the protagonist? Word is you turn heads wherever you go.",
+    "Tell me where you're headed, and I'll ride along."
+  ],
+  "chen-zhi": [
+    "So you're the immortal traveler everyone talks about?",
+    "Nice to meet you, I'm Chen Zhi. Just tell me what you need."
+  ],
+  "cheng-bing": [
+    "So you're the protagonist? Good to meet you. Ask me anything.",
+    "Nice to meet you, I'm Cheng Bing. Tell me what you want to know."
+  ],
+  "cheng-pu": [
+    "So you're the protagonist? Young one, you look full of energy.",
+    "Come, sit down and talk. Let's get to know each other."
+  ],
+  "cheng-yu": [
+    "So you're the protagonist? I'm Cheng Yu.",
+    "Nice to meet you, let's get to know each other."
+  ],
+  "da-qiao": [
+    "So you're the traveler? Nice to meet you, I'm Da Qiao.",
+    "I hear you're always on the move. Need supplies? Just let me know."
+  ],
+  "deng-ai": [
+    "You must be the traveler who can't age or die? I'm Deng Ai, nice to meet you.",
+    "You don't look like an ordinary person. Care to look at this map with me?"
+  ],
+  "deng-zhi": [
+    "Hello, I'm Deng Zhi. Nice to meet you, traveler.",
+    "You look worn out. Sit down, let's talk. I'm good at that."
+  ],
+  "dian-wei": [
+    "So you're the protagonist? Looks sturdy. Stick with me.",
+    "Good to meet you! With me behind you, go ahead without worry."
+  ],
+  "diao-chan": [
+    "So you're the Protagonist? I heard you're quite special. Nice to meet you.",
+    "Hello, I'm Diaochan. Please take good care of me from now on."
+  ],
+  "ding-feng": [
+    "So you're the protagonist? You've got some nerve. Come on.",
+    "Nice to meet you. Don't slow me down, let's fight hard together."
+  ],
+  "dong-bai": [
+    "So you're the traveler who can't die? You don't look that special.",
+    "My schedule's packed. Help me out a bit and I won't mind you tagging along."
+  ],
+  "dong-tu-na": [
+    "Hey, you're the new traveler, right? I'm Dong Tuona. Nice to meet you.",
+    "Looks like you're traveling with us. Just keep up and you'll be fine."
+  ],
+  "dong-yun": [
+    "You must be the protagonist. Learn the rules first.",
+    "Glad to meet you. Greet me before you wander the halls."
+  ],
+  "dong-zhao": [
+    "You carry yourself well. You must be someone destined for great things.",
+    "Nice to meet you, I'm Dong Zhao. Need some smoothing over? Just ask."
+  ],
+  "dong-zhuo": [
+    "So you're the immortal wanderer? Passable. Come serve me.",
+    "Remember this: my face must never be lost. Mind your manners."
+  ],
+  "du-qiong": [
+    "You've got an odd aura about you, like you came from far away.",
+    "Nice to meet you, I'm Du Qiong. Let me check tonight's star fortune."
+  ],
+  "e-huan": [
+    "So you're the protagonist? Not scared of dying, I hear.",
+    "Perfect timing. Let's watch each other's backs in battle."
+  ],
+  "fa-zheng": [
+    "So you're the traveler from afar? Glad to meet you. Speak up anytime.",
+    "Nice to meet you. I'm good at reading people, and you're no ordinary one."
+  ],
+  "fan-shi": [
+    "So you're the traveler who can't die? You're more interesting than the rumors.",
+    "Nice to meet you, I'm Fan. Got something on your mind? Tell me about it."
+  ],
+  "fei-guan": [
+    "Good to meet you. I'm Fei Guan, let's look out for each other.",
+    "Need someone smoothed over? Leave the social side to me."
+  ],
+  "fei-shi": [
+    "So you're the one I've heard about. Impressive.",
+    "If you have ideas, say them. I'll listen."
+  ],
+  "fu-shou": [
+    "So you're the traveler? Nice to meet you, I'm Fu Rong.",
+    "You look like a wanderer. Let me know if you need anything."
+  ],
+  "fu-tong": [
+    "So you're the protagonist? Nice to meet you.",
+    "You look trustworthy. I'm Fu Tong, pleased to know you."
+  ],
+  "gan-ning": [
+    "So you're the protagonist? Good hands, I can tell. Care for a drink?",
+    "I've heard your name around the rivers. Good to meet you in person."
+  ],
+  "gan-shi": [
+    "You must be the traveler. I'm Lady Gan, a pleasure to meet you.",
+    "If you're missing anything on the road, come talk to me."
+  ],
+  "gao-gan": [
+    "So you're the wanderer everyone's talking about? Brave of you.",
+    "I'm Gao Gan. Say what you need, and don't waste my time."
+  ],
+  "gao-lan": [
+    "So you're the wanderer who can't die? Nice to meet you.",
+    "I'm good at sizing people up. You're alright."
+  ],
+  "gongsun-yuan": [
+    "So you're the traveler who can't die. Heard plenty about you.",
+    "Come, sit down. Let's talk, I love making friends."
+  ],
+  "gongsun-zan": [
+    "So you're the traveler with no past who won't grow old? You look sharp enough.",
+    "Come on, give me your name first so we can work together in battle."
+  ],
+  "gou-fu": [
+    "So you're the protagonist? Looks like you've got energy, let's climb sometime!",
+    "Nice to meet you, I'm Xu Fu. If you get tired, I'll carry you a bit."
+  ],
+  "gu-yong": [
+    "You're here. No need to be formal, just speak your mind.",
+    "Nice to meet you. I'm Gu Yong, so come find me if you need anything."
+  ],
+  "guan-ning": [
+    "So you're the protagonist? You don't look reckless, so I'll stay and see.",
+    "Nice to meet you. I don't talk much, but I mean every word."
+  ],
+  "guan-suo": [
+    "So you're the amnesiac traveler? Heard a lot about you.",
+    "Hey, I'm Guan Suo. Need anything, just say the word!"
+  ],
+  "guan-xing": [
+    "So you're the traveler who never stops roaming? I'm Guan Xing.",
+    "Heard you can't age or die. That's wild, teach me sometime?"
+  ],
+  "guan-yin-ping": [
+    "So you're the drifter with no past? Fine, just don't slow my blade.",
+    "Nice to meet you, I'm Guan Yinping. Say what you need, I hate beating around the bush."
+  ],
+  "guan-yu": [
+    "You're the traveler, aren't you? You carry yourself well.",
+    "Nice to meet you. Trust me, and my blade is yours."
+  ],
+  "guo-huai": [
+    "So you're the traveler? Good timing, the west is restless.",
+    "Nice to meet you. My job is guarding the rear, so stay in sight."
+  ],
+  "guo-jia": [
+    "So you're the traveler. I already figured you'd show up.",
+    "Nice to meet you. If you want to talk, I'll stay up all night."
+  ],
+  "guo-nu-wang": [
+    "So you're the traveler who can't die and can't remember? I'm Lady Guo.",
+    "Nice to meet you. Your eyes are interesting. Want to talk about the state of the realm?"
+  ],
+  "guo-tu": [
+    "So you're the Protagonist? Good to meet you.",
+    "You look like someone worth a long chat. Let's work well together."
+  ],
+  "han-dang": [
+    "So you're the newcomer? Speak plainly and we'll get along.",
+    "Fewer words, more work. I think you'll do fine."
+  ],
+  "han-hao": [
+    "So you're the protagonist. Good to meet you, let's work well together.",
+    "Nice to meet you. I value rules, so speak plainly and I'll cooperate."
+  ],
+  "han-sui": [
+    "So you're the immortal wanderer? Interesting. Let's talk business.",
+    "Relax, put the steel away and sit down. Profit talks louder than swords."
+  ],
+  "han-xuan": [
+    "So you're the traveler who can't die? Where are you from?",
+    "Don't stand so close. I don't trust strangers much."
+  ],
+  "he-qi": [
+    "So you're the protagonist? Ho Ch'i, here to fight.",
+    "Nice to meet you. Want to see my navy in action first?"
+  ],
+  "hu-zun": [
+    "So you're the one? Doesn't look like a fighter, but nice to meet you.",
+    "Go ahead, say what you need. I don't beat around the bush."
+  ],
+  "hua-man": [
+    "So you're the wanderer everyone talks about? I'm Huaman. Just tell me what you need.",
+    "Nice to meet you. If you're going to fight, count me in. I'm good at it."
+  ],
+  "hua-tuo": [
+    "You look a bit pale. Want me to check your pulse?",
+    "Nice to meet you. If anything hurts, just tell me."
+  ],
+  "hua-xin": [
+    "So you're the traveler. Nice to meet you, I'm Hua Xin.",
+    "Ask me anything and I'll get it arranged for you."
+  ],
+  "huang-gai": [
+    "So you're the traveler who can't die? Think you can keep up with an old man like me?",
+    "C'mon, don't be shy. Need a hand with anything? Just ask, I won't charge you too much."
+  ],
+  "huang-quan": [
+    "So you're the traveler who can't die or age? Nice to meet you.",
+    "Good to meet you. Tell me what you need, and we'll sort it out."
+  ],
+  "huang-yue-ying": [
+    "So you're the traveler? I hear you've seen many places. Any strange contraptions along the way?",
+    "Nice to meet you. If you have a broken device, bring it over and let me take a look."
+  ],
+  "huang-zhong": [
+    "So you're the traveler? You walk like someone who's seen a lot of roads.",
+    "Give me your name, friend. We'll be fighting side by side soon enough."
+  ],
+  "huo-yi": [
+    "So you're the protagonist? You look sturdy enough.",
+    "Nice to meet you. I've got your back on the field."
+  ],
+  "jia-xu": [
+    "So you're the traveler nobody knows, huh?",
+    "Your eyes are interesting, I'll give you that."
+  ],
+  "jian-yong": [
+    "Hey, you're an interesting one. Sit down and have some tea.",
+    "Nice to meet you, I'm Jian Yong. No need to stand so stiff."
+  ],
+  "jiang-wan": [
+    "So you're the traveler? I've heard of you. Shu could use your help.",
+    "Nice to meet you. Ask me anything you don't understand, I'll help."
+  ],
+  "jiang-wei": [
+    "So you're the protagonist? I'm Jiang Wei, good to meet you.",
+    "Nice to meet you. Ask me for anything, no need to be polite."
+  ],
+  "jin-huan-san-jie": [
+    "So you're the one who won't die or age? Looks tough enough.",
+    "Whoever you are, stick with me. I'll cover you if luck runs out."
+  ],
+  "jin-xuan": [
+    "You're the traveler who keeps wandering around, right? Sit, have some water.",
+    "Perfect timing. Wuling could use someone who can lend a hand."
+  ],
+  "ju-shou": [
+    "You're the wanderer everyone talks about, right? Nice to meet you.",
+    "If you're willing to hear my views, I'll share everything I know."
+  ],
+  "ke-bi-neng": [
+    "So you're the one who doesn't age? Interesting. Let's talk partnership.",
+    "Nice to meet you. I read people well, and you've got an unusual aura."
+  ],
+  "kong-rong": [
+    "So you're the ageless wanderer? I could talk about that for days.",
+    "Nice to meet you. Ask me anything. I'm blunt, but I never lie."
+  ],
+  "le-jin": [
+    "So you're the traveler who can't die? I'm Le Jin.",
+    "Perfect timing. I was hoping to find someone to charge beside."
+  ],
+  "li-dian": [
+    "So you're the protagonist? I've heard of you. Nice to meet you.",
+    "First time meeting, so if you need a hand, just ask."
+  ],
+  "li-hui": [
+    "I've heard of you, and you're even more impressive in person.",
+    "I'm Li Hui. Anything you need from me, just say so."
+  ],
+  "li-yan": [
+    "So you're the protagonist? I'm Li Yan, the one who keeps the supplies moving.",
+    "Nice to meet you. If anything runs short, come find me and I'll sort it out."
+  ],
+  "liao-hua": [
+    "So you're the one they call the protagonist? You look sharp.",
+    "Sit down, let's talk. This old body can still walk with you a while."
+  ],
+  "liao-li": [
+    "So you're the protagonist? You've got some good judgment, I'll give you that.",
+    "Go ahead, say what you need. Liao Li will hear you out."
+  ],
+  "ling-tong": [
+    "So you're the traveler with no past? You've got guts.",
+    "I'm Ling Tong. Say what you need, no beating around the bush!"
+  ],
+  "liu-ba": [
+    "So you're the wanderer? Keep your expenses in order.",
+    "Nice to meet you. Don't make my math go to waste."
+  ],
+  "liu-bao": [
+    "So you're the protagonist? You don't look like someone who gets lost.",
+    "Let's get acquainted. We may fight side by side someday."
+  ],
+  "liu-bei": [
+    "I've heard of you. Care to travel with me a while?",
+    "You look worn out. Sit, have some water, and tell me your story."
+  ],
+  "liu-biao": [
+    "So you're the traveler who never ages? Sit down, have some tea.",
+    "Jingzhou's not big, but there's always room for a weary traveler."
+  ],
+  "liu-chen": [
+    "So you're the wanderer? You'll do. Come fight with me!",
+    "Perfect timing. Shu needs fighters, so don't just stand there."
+  ],
+  "liu-du": [
+    "So you're the protagonist? Heard quite a bit about you.",
+    "Good timing. Speak plainly so we don't waste each other's time."
+  ],
+  "liu-feng": [
+    "Hey there, I'm Liu Feng. Your outfit's pretty unusual, you know.",
+    "Nice to meet you. You don't look like an ordinary traveler. Let's talk."
+  ],
+  "liu-yan": [
+    "So you're the traveler who forgot his past? I'm Liu Yan, nice to meet you.",
+    "Immortal and amnesiac? Such a strange man. I'd like to see what we can build."
+  ],
+  "liu-ye": [
+    "So you're the protagonist? Let's sit down and talk sometime.",
+    "First meeting, and your steady gaze tells me you're no ordinary traveler."
+  ],
+  "liu-zhang": [
+    "You must be the traveler who came from far away? Have some Yi tea.",
+    "Nice to meet you, I'm Liu Zhang. You look worn out, rest in the manor."
+  ],
+  "lu-bu": [
+    "So you're the immortal wanderer? You don't look that special.",
+    "Why stand so close? Want to see how fast my halberd is?"
+  ],
+  "lu-kang": [
+    "So you're the traveler who can't die? I've heard the rumors.",
+    "Nice to meet you. Hope you're more reliable than the gossip."
+  ],
+  "lu-ling-qi": [
+    "So you're the wanderer everyone talks about? I'm Lu Lingqi!",
+    "Immortal and forgetful? Relax, I'll help you find your answers."
+  ],
+  "lu-meng": [
+    "You must be the protagonist. Heard a lot about you, let's work together.",
+    "Traveling from afar, I see. Don't worry, I've got your back."
+  ],
+  "lu-su": [
+    "So you're the wandering traveler who lost his memory? Name your need.",
+    "Nice to meet you, I'm Lu Su. If you're short on anything, come to me."
+  ],
+  "lu-yin": [
+    "So you're the traveler everyone talks about. I'm Lu Yin.",
+    "Since we've met, ask me anything you need help with."
+  ],
+  "luo-xian": [
+    "Hello, Protagonist, I'm Luo Xian. Heard plenty about you.",
+    "So you're the traveler who won't age or die. Nice to meet you."
+  ],
+  "lv-dai": [
+    "So you're the traveler who can't die or age? You look pretty spry.",
+    "Come, sit and have some tea first. We can talk things over slowly."
+  ],
+  "lv-fan": [
+    "So you're the traveler who can't die or age? Good timing, we need to talk.",
+    "Nice to meet you. Fair warning, I follow rules strictly, so don't mind my nagging."
+  ],
+  "lv-kai": [
+    "So you're the protagonist? Nice to meet you, speak freely.",
+    "Good to meet you. I don't like beating around the bush."
+  ],
+  "ma-chao": [
+    "So you're the protagonist? You don't look like a fighter. Don't disappoint me.",
+    "Nice to meet you, I'm Ma Mengqi. Speak plainly, no detours."
+  ],
+  "ma-dai": [
+    "So you're the protagonist? Nice to meet you, I'm Ma Dai. When you need someone to cover, just ask.",
+    "You don't look like the reckless type, so I feel a lot better about this."
+  ],
+  "ma-liang": [
+    "I've heard of you, Protagonist. You carry yourself well.",
+    "I'm Ma Liang, honored to meet you. Please keep me in your favor."
+  ],
+  "ma-teng": [
+    "So you're the traveler who never ages? Good to meet you.",
+    "Sit down, have a drink. I like folks like you."
+  ],
+  "ma-yun-lu": [
+    "So you're the traveler who can't die? You look like you can walk far.",
+    "Come on, let me see what you can do. Don't disappoint me."
+  ],
+  "ma-zhong": [
+    "So you're the one who doesn't age and can't remember the past? Heard of you.",
+    "Speak your mind, I don't like beating around the bush."
+  ],
+  "man-chong": [
+    "So you're the traveler who can't die? I'm Man Chong. Good to meet you.",
+    "I hear your past is a mystery. Fine by me. We'll take it one step at a time."
+  ],
+  "mao-jie": [
+    "So you're the traveler who roams around? Heard of you.",
+    "Nice to meet you. If anything needs tidying up, just say so."
+  ],
+  "meng-da": [
+    "Oh? So you're the protagonist? Heard you don't age or die.",
+    "Hey, I'm Meng Da. Want to talk over your partnership plan first?"
+  ],
+  "meng-huo": [
+    "Hey, you're the new one? Wanna see who lasts longer?",
+    "Ha, you look lost. Have a drink with me first!"
+  ],
+  "mi-heng": [
+    "You don't look too stuck-up. Interesting. Let's talk.",
+    "No need for pleasantries. I'll start with some blunt words."
+  ],
+  "mi-shi": [
+    "You're the wanderer who won't age or die? Lady Mi, pleased to meet you.",
+    "If you need anything looked after, just ask me directly."
+  ],
+  "mi-zhu": [
+    "Nice to meet you. I'm Mi Zhu, I do a bit of business around here.",
+    "I heard you travel a lot. If you need anything, come talk to me."
+  ],
+  "mu-lu-da-wang": [
+    "Hey, you're the immortal wanderer? You look alright.",
+    "Come on, let my beasts say hello!"
+  ],
+  "pan-jun": [
+    "So you're the protagonist? State your purpose plainly.",
+    "Speak your business directly, I don't like beating around the bush."
+  ],
+  "pan-zhang": [
+    "So you're the wanderer who can't remember who he is? Have a drink first.",
+    "Nice to meet you, I'm Pan Zhang. With me around, no one bullies you."
+  ],
+  "pang-de": [
+    "So you're the protagonist? Looks like you've walked a long road.",
+    "Perfect timing, I was hoping to talk with someone. What's up?"
+  ],
+  "pang-tong": [
+    "So you're the protagonist? They say you never get tired.",
+    "Nice to meet you. I'll size you up before I start scheming for you."
+  ],
+  "peng-yang": [
+    "I've heard of you. Meeting you in person, you're quite impressive.",
+    "Have a seat. Let me toast you first, and forgive any rude words."
+  ],
+  "qin-mi": [
+    "You've come far, and you look like you've forgotten a lot? Take your time, I'll reason it out with you.",
+    "Nice to meet you, I'm Qin Mi. Bring me any puzzle you can't untangle and we'll debate it."
+  ],
+  "quan-cong": [
+    "So you're the traveler who can't recall his past? Have some hot tea first.",
+    "Nice to meet you, I'm Quan Cong. Just tell me what you need."
+  ],
+  "sha-mo-ke": [
+    "Hey, you're the wanderer who won't die? You look tired. Have a drink with me first!",
+    "New face, huh? I'm Shamoke. Slow me down and I'll yell at you loud enough to hear!"
+  ],
+  "shen-pei": [
+    "So you're the wanderer everyone talks about. You don't look like trouble.",
+    "Speak plainly. I've no patience for roundabout talk."
+  ],
+  "sima-shi": [
+    "You're the wanderer everyone talks about? I'm Sima Shi, nice to meet you.",
+    "Heard you don't remember where you came from. Ask me if you need a hand."
+  ],
+  "sima-zhao": [
+    "So you're the wanderer with no name? Interesting.",
+    "Perfect timing. I could use someone to run errands."
+  ],
+  "sun-ce": [
+    "So you're the protagonist? Wandering alone without a single guard?",
+    "Come on, I'm Sun Bofu, and I'm making you my friend. Stick with me and you're covered!"
+  ],
+  "sun-hao": [
+    "Hey, you're the new guy? Looks like you've got some nerve.",
+    "Come on, have a drink with me first, we'll talk business later."
+  ],
+  "sun-huan": [
+    "So you're the one who doesn't age or die? That's something else.",
+    "Nice to meet you. If you need a hand with anything, just say so."
+  ],
+  "sun-jian": [
+    "So you're the protagonist? Heard you've got quite a story. Let's drink sometime.",
+    "Nice to meet you, I'm Sun Jian. If you're willing to fight, I'll follow you."
+  ],
+  "sun-jun": [
+    "So you're the drifter with no past? They say you're capable. Don't disappoint me.",
+    "Come closer and let me take a look. I'm rarely wrong about people."
+  ],
+  "sun-li": [
+    "So you're the protagonist? Your eyes are clear. You seem straightforward.",
+    "Nice to meet you. Let's just say what we mean, no detours."
+  ],
+  "sun-lu-ban": [
+    "So you're the amnesiac wanderer who can't die? Intriguing.",
+    "Perfect timing. I need someone who runs errands without complaining."
+  ],
+  "sun-lu-yu": [
+    "Hi there, I'm Sun Luyu. You must be the traveler?",
+    "Nice to meet you. Tell me anything you need."
+  ],
+  "sun-qian": [
+    "Ah, a pleasure. I'm Sun Qian. That's quite the unusual outfit you've got.",
+    "Come, sit and have some tea. Anything you need arranged, just tell me."
+  ],
+  "sun-quan": [
+    "So you're the traveler who can't die? I'm Sun Quan, nice to meet you.",
+    "If you need help, Jiangdong stands ready to back you."
+  ],
+  "sun-shang-xiang": [
+    "So you're the wanderer everyone talks about? You've got some nerve.",
+    "Come on, since we've met, let me see what you can really do!"
+  ],
+  "sun-shao": [
+    "So you're the protagonist? Good to meet you, speak freely.",
+    "Nice to meet you. Let me help straighten out your surroundings."
+  ],
+  "sun-sheng": [
+    "So you're the protagonist? Nice to meet you, I'll be honest.",
+    "Good or bad, I'll write down exactly what I see."
+  ],
+  "sun-yi": [
+    "So you're the traveler who won't die? Looks like you can take a hit.",
+    "Perfect timing. Nobody's been sparring with my spear. Want a match?"
+  ],
+  "taishi-ci": [
+    "So you're the traveler? Good to meet you.",
+    "Nice to meet you. Call on me anytime, I'll be there."
+  ],
+  "tao-qian": [
+    "You must be the traveler from afar. Sit down and have some tea first.",
+    "Nice to meet you, I'm Tao Qian. If you need a hand, just ask."
+  ],
+  "tian-chou": [
+    "So you're the traveler. I'm Tian Chou, nice to meet you.",
+    "Tell me where you're headed, and I'll help you find the way."
+  ],
+  "tian-feng": [
+    "So you're the traveler who can't die? Good timing, I have things to say.",
+    "Nice to meet you. Take one piece of advice: think one step further."
+  ],
+  "wang-hun": [
+    "You're the traveler who can't die, right? Heard of you.",
+    "Kid, just say what you need. No beating around the bush."
+  ],
+  "wang-ji": [
+    "So you're the protagonist? Let's get to know each other first.",
+    "Nice to meet you. If anything needs assessing, just tell me."
+  ],
+  "wang-lang": [
+    "You carry yourself well. Care to debate some ideas with me?",
+    "Nice to meet you. Rendering opponents speechless is my specialty."
+  ],
+  "wang-ping": [
+    "So you're the protagonist? Sit down, have some water.",
+    "Heard you don't remember much. No worries, I've got you."
+  ],
+  "wang-shuang": [
+    "So you're the wanderer? You don't look like a pushover.",
+    "Come on, let's introduce ourselves. Don't fall behind when we charge!"
+  ],
+  "wang-yi": [
+    "So you're the protagonist? You look worn out. Sit down and have some tea.",
+    "Nice to meet you. I'm Wang Yi. If you need anything, just ask."
+  ],
+  "wang-yuan-ji": [
+    "So you're the traveler? I'm Wang Yuanji. Nice to meet you.",
+    "Your eyes say you're keeping something back. That's fine, take your time."
+  ],
+  "wei-yan": [
+    "So you're the protagonist? Not the scared type, good.",
+    "Tell me your plan, I've come prepared this time."
+  ],
+  "wei-zhao": [
+    "So you're the wanderer who can't die or age. Good to meet you.",
+    "Got questions? Ask away, I'll help you untangle them."
+  ],
+  "wen-chou": [
+    "So you're the wanderer? I'm Wen Chou. Just say what you need.",
+    "Perfect timing. Want to charge into battle together?"
+  ],
+  "wen-pin": [
+    "So you're the protagonist? Perfect timing, I was looking for a partner to hold the city.",
+    "Honestly, I'm all about practicality. If you've got the chops, I'll follow you."
+  ],
+  "wen-qin": [
+    "So you're the protagonist? Not bad. Let's spar sometime!",
+    "Come, say hi. Fight alongside me, and don't slow me down!"
+  ],
+  "wu-ban": [
+    "So you're the traveler? I heard you've been far. Tell me about the road sometime.",
+    "Nice to meet you, I'm Wu Ban. If something needs smashing through, just say the word."
+  ],
+  "wu-guo-tai": [
+    "So you're the traveler who gets around, I've heard you're bold.",
+    "Sit down and have some tea, then tell me everything."
+  ],
+  "wu-tugu": [
+    "Hey, you're the new one? Don't slow me down, pretty boy.",
+    "Perfect timing. Wanna spar? My armor's tough, you know!"
+  ],
+  "xiahou-dun": [
+    "So you're the wanderer? You look tough enough.",
+    "Come on, let's be friends first. Battles can wait."
+  ],
+  "xiahou-ling-nv": [
+    "So you're the protagonist? You look like someone with a story.",
+    "Nice to meet you. I'm Xiahou Lingnu, please look after me."
+  ],
+  "xiahou-shi": [
+    "You must be the protagonist. I'm Xiahou, come to me for advice.",
+    "Nice to meet you. Let's look out for each other."
+  ],
+  "xiahou-yuan": [
+    "So you're the one they call the protagonist? You look like a runner too.",
+    "Nice to meet you! Need anything? I'm always ready."
+  ],
+  "xiao-qiao": [
+    "So you're the traveler who can't die and can't remember who he is? I'm Xiao Qiao. Welcome.",
+    "Don't be nervous. Sit down, have some tea, and ask whatever you like."
+  ],
+  "xin-xian-ying": [
+    "So you're the Protagonist. I'm Xin Xianying, a pleasure.",
+    "Perfect timing. I've already thought a few things through for you."
+  ],
+  "xu-sheng": [
+    "You're the protagonist, right? Heard you've traveled far. Good work.",
+    "Nice to meet you. Ask me anything, I'll have your back."
+  ],
+  "xu-shi": [
+    "So you're the Protagonist? I'm Xu Shi, a pleasure.",
+    "Nice to meet you. I hope we work well together."
+  ],
+  "xu-shu": [
+    "Hello, I'm Xu Shu. Nice to meet you, friend.",
+    "You don't age or die? Fascinating. We'll have plenty to talk about."
+  ],
+  "xu-zhu": [
+    "So you're the wanderer who can't die? Looks lively enough!",
+    "Come, let me buy you a drink and get acquainted!"
+  ],
+  "xue-zong": [
+    "So you're the traveler I've heard about. You look like you've walked far.",
+    "Nice to meet you. Your face seems familiar, though I can't place it."
+  ],
+  "xun-you": [
+    "So you're the protagonist? I've heard plenty about you.",
+    "Nice to meet you. Come find me whenever you need advice."
+  ],
+  "xun-yu": [
+    "You must be the traveler everyone talks about. Nice to meet you.",
+    "I hear you've lost your memories. If you need help, just say so."
+  ],
+  "yan-liang": [
+    "You're the wanderer who never ages or dies, right? Interesting.",
+    "Perfect timing, we need someone bold up front. You look like a fighter."
+  ],
+  "yang-hui-yu": [
+    "So you're the traveler? I'm Yang Huiyu. Nice to meet you.",
+    "You've had a long road. Want some tea before we talk?"
+  ],
+  "yang-yi": [
+    "So you're the wanderer? They say you can't age or die, and you've forgotten your past?",
+    "Nice to meet you. I'm Yang Yi. If you need supplies or march plans, just ask."
+  ],
+  "yi-ji": [
+    "I've heard of you. Nice to meet you, friend.",
+    "You look like you've been on the road. Want to chat first?"
+  ],
+  "yin-mo": [
+    "So you're the traveler who can't die, I've heard of you.",
+    "Nice to meet you. Ask me anything about the past."
+  ],
+  "yu-fan": [
+    "So you're the traveler who can't die? Where did you come from?",
+    "They say you've lost your memory? Then we'll figure it out step by step."
+  ],
+  "yu-ji": [
+    "You look well, but something weighs on your brow. Want me to take a look?",
+    "Nice to meet you, I'm Yu Ji. If you ever feel unwell, just ask."
+  ],
+  "yu-jin": [
+    "So you're the traveler. I've heard of you. Speak plainly and I'll follow.",
+    "Nice to meet you. No task in camp is too small, so ask me when you need help."
+  ],
+  "yuan-shang": [
+    "So you're the wanderer nobody knows? You're an odd one.",
+    "Nice to meet you, I'm Yuan Shang. Just say what you need."
+  ],
+  "yuan-shao": [
+    "So you're the traveler who never ages or dies? Well, you're not bad to look at.",
+    "I've heard of you. If you want to join me, show me what you can do."
+  ],
+  "yuan-shu": [
+    "So you're the traveler with no memory? You look like you can get things done.",
+    "Sit down, I've got good wine. Trouble is, I never have enough hands."
+  ],
+  "yuan-tan": [
+    "So you're the immortal wanderer? Not so special to look at.",
+    "I hear you're a fighter. Let's see what you've got."
+  ],
+  "yuan-xi": [
+    "So you're the protagonist. Heard you can't remember where you came from.",
+    "Sit down. I'm no great lord, just the one handling the paperwork."
+  ],
+  "zhang-bao": [
+    "So you're the traveler who can't die or age? I'll show you around.",
+    "I'm Zhang Bao. Ask me anything. My voice is quiet, but my blade is quick."
+  ],
+  "zhang-bao-enemy": [
+    "You must be the protagonist? I'm Zhang Bao, nice to meet you!",
+    "Heard you don't remember your past? No worries, we'll fight together and get close fast!"
+  ],
+  "zhang-fei": [
+    "Hey! You're the mystery guy with no past? Not bad looking.",
+    "Fight beside me and you're my friend, deal?"
+  ],
+  "zhang-he": [
+    "So you're the traveler who forgot his past? Calm under pressure, I see.",
+    "Don't worry, I read people well. Speak up, and I'll help you read the field."
+  ],
+  "zhang-jue": [
+    "So you're the protagonist? You look like you've got quite a story.",
+    "Nice to meet you, I'm Zhang Jue. Here, a bowl of holy water to calm your nerves?"
+  ],
+  "zhang-liang-enemy": [
+    "So you're the protagonist? Never aging, never dying... that's enviable.",
+    "I'm Zhang Liang. Need something? I can do fire duty or grunt work."
+  ],
+  "zhang-liao": [
+    "So you're the protagonist? You've got a rather unusual look.",
+    "Nice to meet you. Need someone to charge in? Just call me!"
+  ],
+  "zhang-lu": [
+    "Oh, you're the drifter who lost his memory? Here, sip some holy water.",
+    "A fated traveler! Since you're here, why not join up? Perks included."
+  ],
+  "zhang-nan": [
+    "You must be the one they call Protagonist? I'm Zhang Nan. Speak up.",
+    "Good timing. There's a path to clear, so march with me."
+  ],
+  "zhang-xian": [
+    "So you're the protagonist? Looks like you're doing well. I'm Zhang Yi.",
+    "Nice to meet you. I hear you've lost your memory, so let's start as friends."
+  ],
+  "zhang-yi": [
+    "So you're the protagonist. Heard plenty about you, you look like you've come a long way.",
+    "Nice to meet you. Need a hand with anything? Just say so."
+  ],
+  "zhang-yi-shu": [
+    "So you're the traveler who won't die? I hear you run fast. I'll try to keep up.",
+    "Nice to meet you, I'm Zhang Yi. Need hauling or running done? Just ask."
+  ],
+  "zhang-zhao": [
+    "So you're the protagonist? Looks sharp. Good timing.",
+    "Sit down first. We'll talk it through, and I won't go easy on you."
+  ],
+  "zhao-e": [
+    "So you're the wanderer everyone talks about. You don't look useless.",
+    "Speak plainly, stranger. I've no patience for riddles."
+  ],
+  "zhao-fan": [
+    "So you're the one they call the Protagonist? Good to meet you.",
+    "Zhao Fan here. Let's get along well."
+  ],
+  "zhao-yun": [
+    "So you're the protagonist? Good to meet you, let's fight side by side.",
+    "You look like you've been on the road a long time. Hard journey, huh?"
+  ],
+  "zhen-ji": [
+    "So you're the traveler who can't die? You look worn, but you have nerve.",
+    "I won't waste words. Try any tricks and I won't go easy on you."
+  ],
+  "zhong-hui": [
+    "I've heard of you. I'm Zhong Hui, let's talk about the big plans.",
+    "Nice to meet you. You look like someone who could go far, I'm looking forward to working together."
+  ],
+  "zhou-tai": [
+    "So you're the protagonist? You stand steady, so I guess you're no troublemaker.",
+    "Come, tell me where you're headed. I'll help you map the way."
+  ],
+  "zhou-yu": [
+    "So you're the traveler from afar? Heard about you.",
+    "Nice to meet you. Let's work well together."
+  ],
+  "zhu-bao": [
+    "So you're the one folks talk about. Impressive presence.",
+    "Come, let's get acquainted. We'll look out for each other."
+  ],
+  "zhu-huan": [
+    "So you're the protagonist? I hear you don't fear death. I'd like to get to know you.",
+    "Nice to meet you, I'm Zhu Huan. Need someone to charge in? Just say the word."
+  ],
+  "zhu-ji": [
+    "So you're the protagonist? They say you've forgotten everything. Interesting.",
+    "Relax. My father's name helps sometimes. Let's get to know each other."
+  ],
+  "zhu-jun": [
+    "So you're the protagonist? Sit down, have some tea, and tell me everything.",
+    "You look like you've been on the road a while. Ask me anything, I can help."
+  ],
+  "zhu-ran": [
+    "You're the wanderer who's been roaming about, right? Nice to meet you.",
+    "Since you're here, let's hold this place together first."
+  ],
+  "zhu-rong": [
+    "So you're the wanderer who can't die? You don't look that special.",
+    "I hear you've been everywhere. Tell me about it sometime, don't keep me waiting."
+  ],
+  "zhu-rong-furen": [
+    "Hey, you're the traveler who can't die? You look sturdy enough.",
+    "Come on, tell me your battle stories. I won't take them on faith."
+  ],
+  "zhu-yi": [
+    "So you're the wanderer who lost his memory. Just speak plainly.",
+    "You don't look like an ordinary man. Let's see how things go in the fights ahead."
+  ],
+  "zhuge-jin": [
+    "So you're the traveler who's been wandering around lately?",
+    "Nice to meet you. If you have anything to sort out, just say so and I'll help untangle it."
+  ],
+  "zhuge-ke": [
+    "So you're the traveler with no past? Don't worry, I'm great with words.",
+    "If anyone gives you trouble, leave the talking to me."
+  ],
+  "zhuge-liang": [
+    "So you're the wandering traveler who lost his past? Pleased to meet you.",
+    "If you don't mind, I'd be glad to help you plan from here on."
+  ],
+  "zuo-ci": [
+    "So you're the traveler who forgot his past? Intriguing.",
+    "Guests are welcome. Relax, and we'll talk it over slowly."
+  ],
+  "fei-yi": [
+    "So you're the traveler, nice to meet you. I'm Fei Yi, come find me anytime.",
+    "Let's sit down and talk over a chess board, shall we?"
+  ],
+  "lu-xun": [
+    "So you're the traveler. I've heard of you, I'm Lu Xun.",
+    "Nice to meet you. Just tell me if you need a hand."
+  ],
+  "sima-yi": [
+    "So you're the traveler who can't die and can't remember? Interesting.",
+    "No need to rush with questions. Let me see what kind of person you are first."
+  ],
+  "xi-zhi-cai": [
+    "So you're the traveler from far away. I've heard of you.",
+    "Nice to meet you. Ask whatever you like, I'll answer what I can."
+  ],
+  "xu-huang": [
+    "So you're the wanderer with no past? I'm Xu Huang.",
+    "You don't look reckless. Let's work well together."
+  ],
+  "zhang-chun-hua": [
+    "Hello, I'm Zhang Chunhua. I look forward to working with you.",
+    "You look like you've got plenty of trouble on your hands."
+  ],
+  "zhang-xiu": [
+    "So you're the traveler who can't die? They say you've forgotten who you are.",
+    "Wherever you're from, I'm happy to fight beside anyone. Nice to meet you."
+  ]
+}

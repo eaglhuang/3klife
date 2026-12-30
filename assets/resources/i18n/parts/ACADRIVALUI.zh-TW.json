@@ -1,0 +1,8 @@
+{
+  "ui.academy.flow.settle.rival.midterm.win": "期中比分：你贏過{0}了（{0}{1}，你{2}）",
+  "ui.academy.flow.settle.rival.midterm.lose": "期中比分：{0}略勝一籌（{0}{1}，你{2}）",
+  "ui.academy.flow.settle.rival.midterm.draw": "期中比分：和{0}不分上下（{0}{1}，你{2}）",
+  "ui.academy.flow.settle.rival.final.win": "期末比分：你贏過{0}了（{0}{1}，你{2}）",
+  "ui.academy.flow.settle.rival.final.lose": "期末比分：{0}略勝一籌（{0}{1}，你{2}）",
+  "ui.academy.flow.settle.rival.final.draw": "期末比分：和{0}不分上下（{0}{1}，你{2}）"
+}

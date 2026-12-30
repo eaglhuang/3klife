@@ -1,0 +1,11 @@
+{
+  "TREATY.reason.UNKNOWN_NATION": "We cannot find that nation",
+  "TREATY.reason.ALREADY_ALLIED": "You two are already allies",
+  "TREATY.reason.FALLEN": "That nation has already fallen",
+  "TREATY.reason.AT_WAR": "You are still at war",
+  "TREATY.reason.RELATION_TOO_LOW": "Relations are not good enough yet",
+  "TREATY.reason.ALLIANCE_FULL": "The alliance has no room left",
+  "TREATY.reason.PROPOSAL_BLOCKED": "They do not want to talk right now",
+  "TREATY.reason.REJOIN_BLOCKED": "You just left, so you cannot rejoin yet",
+  "TREATY.reason.NOT_ALLIED": "You are not allies yet"
+}

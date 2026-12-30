@@ -1,0 +1,82 @@
+// @spec-source → 外交新畫面（PROG-2-12424），設計圖 橫式／直式 05～08
+/** DiplomacyLayout — 外交四頁的內容（純 TS）：選諸侯送禮或結盟、結盟成功、使者來訪。版面在 RivalBoard。 */
+import { allianceTreatyTuning } from '../../core/systems/diplomacy/AllianceTreaty';
+import { formatThousands as num } from '../../core/systems/FoodLabelText';
+import { GIFT_GOLD_COST, GIFT_RELATION_GAIN, nationDef } from '../../core/systems/RivalNations';
+import { activePick, allianceBlock, giftBlock, relationAfterGift, type AllianceFormed, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
+import { drawRivalActions, rivalBoard, rivalScene, rivalStock, signed, type RivalBoard, type RivalBoardState, type RivalLeader, type RivalMain } from './RivalBoard';
+import { RIVAL_TEXT, type RivalKey, type RivalT } from './RivalText';
+import type { UxFrame, UxInsets, UxItem } from './UxDraw';
+
+export interface DiplomacyBoardState extends RivalBoardState {
+    season: number;
+    wanted: DiplomacyPick | null;
+    /** 剛做完的事，顯示在主按鈕上方 */
+    note: string;
+}
+
+export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardState, t: RivalT, insets?: UxInsets): RivalBoard {
+    const board = rivalBoard(width, height, 'diplomacy', 'ui.rival.ux.diplomacy_sub', s, t, insets);
+    const nation = s.nations.find((n) => n.id === s.selected) ?? s.nations[0];
+    const { name } = s.leader(nation.id);
+    const gift = giftBlock(nation, s.gold);
+    const alliance = allianceBlock({ nations: s.nations }, nation.id, s.season);
+    const pick = activePick(s.wanted, gift, alliance);
+    let main: RivalMain | null = null;
+    if (pick === 'gift') main = { action: 'main:gift', label: t('ui.rival.ux.gift_main', name), sub: t('ui.rival.ux.gift_main_sub', num(GIFT_GOLD_COST), signed(relationAfterGift(nation))) };
+    if (pick === 'alliance') main = { action: 'main:alliance', label: t('ui.rival.ux.alliance_main', name), sub: t('ui.rival.ux.alliance_main_sub', String(allianceTreatyTuning().refuseBlockSeasons)) };
+    drawRivalActions(board.frame, board.items, board.body, [
+        { name: 'BtnPickGift', action: 'pick:gift', label: t('ui.rival.ux.gift'), sub: t('ui.rival.ux.gift_sub', num(GIFT_GOLD_COST), String(GIFT_RELATION_GAIN)), block: gift, on: pick === 'gift' },
+        { name: 'BtnPickAlliance', action: 'pick:alliance', label: t('ui.rival.ux.alliance'), sub: t('ui.rival.ux.alliance_sub'), block: alliance, on: pick === 'alliance' },
+    ], s.note, main, t);
+    return board;
+}
+
+/** 結盟時說的話；換過君主就用通用句，免得別人講出原本那位的話 */
+export function allianceLine(nationId: string, leaderId: string, t: RivalT): string {
+    const key = `ui.rival.ux.line.${nationId}`;
+    return t(key in RIVAL_TEXT && nationDef(nationId)?.leaderId === leaderId ? key as RivalKey : 'ui.rival.ux.line.any');
+}
+
+export function alliedScene(width: number, height: number, v: AllianceFormed, leader: RivalLeader, t: RivalT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
+    return rivalScene(width, height, {
+        title: t('ui.rival.ux.allied_title'), sub: t('ui.rival.ux.allied_sub', leader.name), back: t('ui.rival.ux.back_diplomacy'), stock: [],
+        leaderId: leader.id, speaker: leader.name, say: allianceLine(v.nationId, leader.id, t), rows: [],
+        note: t('ui.rival.ux.allied_note', signed(v.before), signed(v.after), String(allianceTreatyTuning().maxAllies), String(v.allies)),
+        buttons: [{ name: 'BtnRivalOthers', action: 'back', label: t('ui.rival.ux.others'), gold: true }],
+    }, insets);
+}
+
+export function envoyScene(width: number, height: number, v: EnvoyView, leader: RivalLeader, stock: { gold: number; food: number }, t: RivalT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
+    const { trade } = v;
+    const delta = (to: number): string => t('ui.rival.ux.relation_delta', to >= v.relation ? `+${to - v.relation}` : signed(to - v.relation));
+    const common = {
+        title: t('ui.rival.ux.envoy_title'), back: t('ui.rival.ux.back_diplomacy'), stock: rivalStock(stock.gold, t, stock.food),
+        leaderId: leader.id, speaker: t('ui.rival.ux.envoy_name', leader.name), note: '',
+    };
+    if (!trade) {
+        return rivalScene(width, height, {
+            ...common, sub: t('ui.rival.ux.envoy_ally_sub', leader.name), say: t('ui.rival.ux.envoy_ally'),
+            rows: [
+                { label: t('ui.rival.ux.relation'), value: t('ui.rival.ux.change', signed(v.relation), signed(v.accepted)) },
+                { label: t('ui.rival.ux.allies'), value: t('ui.rival.ux.allies_value', String(v.allies), String(v.allies + 1)) },
+            ],
+            buttons: [
+                { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.ally_no'), gold: false },
+                { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.ally_yes'), gold: true },
+            ],
+        }, insets);
+    }
+    const short = trade.shortFood > 0;
+    return rivalScene(width, height, {
+        ...common, sub: t('ui.rival.ux.envoy_trade_sub', leader.name), say: t('ui.rival.ux.envoy_trade', num(trade.askFood), num(trade.giveGold)),
+        rows: [
+            { label: t('ui.rival.ux.give'), value: t('ui.rival.ux.amount', t('ui.domestic.res.food'), num(trade.askFood)) },
+            { label: t('ui.rival.ux.get'), value: t('ui.rival.ux.amount', t('ui.domestic.res.gold'), num(trade.giveGold)) },
+        ],
+        buttons: [
+            { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.trade_no'), sub: delta(v.refused), gold: false },
+            { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.trade_yes'), sub: short ? t('ui.rival.ux.food_short', num(trade.shortFood)) : delta(v.accepted), gold: true, disabled: short },
+        ],
+    }, insets);
+}

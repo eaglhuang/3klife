@@ -1,0 +1,237 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-11138",
+  "title": "同步 ATM 凍結 runner 到 0.1.38",
+  "status": "done",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-11138` and closed with `node atm.mjs taskflow close --task PROG-2-11138`."
+  ],
+  "deliverables": [
+    "atm.mjs",
+    ".atm/runtime/pinned-runner.json"
+  ],
+  "scopePaths": [
+    "atm.mjs",
+    ".atm/runtime/pinned-runner.json"
+  ],
+  "validators": [
+    "node atm.mjs --version"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-11138.md",
+    "sectionTitle": "PROG-2-11138",
+    "headingLine": 30,
+    "hash": "333ce4f8305af707",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/k38",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-11138.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:333ce4f8305af707e548bfeb41771f045890202b86493e268e913d8364a860d1",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-08T02:59:52.879Z"
+    }
+  },
+  "importedAt": "2026-12-08T02:59:52.879Z",
+  "workAdmission": {
+    "recoveryMode": "auto",
+    "resolvedRecoveryMode": "disabled",
+    "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.atm.mjs.version",
+      "command": "node atm.mjs --version",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-08T03-31-30-172Z-close-ba3a43486cea",
+  "lastTransitionAt": "2026-12-08T03:31:30.172Z",
+  "ledgerContractVersion": "task-ledger/v1",
+  "owner": "claude-sonnet-5-5",
+  "reservedAt": "2026-12-08T03:20:56.557Z",
+  "promotedAt": "2026-12-08T03:20:56.636Z",
+  "claim": {
+    "actorId": "claude-sonnet-5-5",
+    "leaseId": "lease-edf52a1fe68c",
+    "claimedAt": "2026-12-08T03:20:56.650Z",
+    "heartbeatAt": "2026-12-08T03:31:30.145Z",
+    "ttlSeconds": 1800,
+    "files": [
+      ".atm/history/tasks/PROG-2-11138.json",
+      ".atm/runtime/pinned-runner.json",
+      "atm.mjs"
+    ],
+    "state": "released",
+    "laneSession": {
+      "laneSessionId": "lane-20261208032056-claude-sonnet-5-5-fcc68b8729",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261208032056-claude-sonnet-5-5-fcc68b8729\""
+    },
+    "reason": "Runner sync delivered by merged PR 3427"
+  },
+  "startedAt": "2026-12-08T03:20:56.650Z",
+  "startedByActor": "claude-sonnet-5-5",
+  "workAdmissionTicket": {
+    "schemaId": "atm.workAdmissionTicket.v1",
+    "specVersion": "0.1.0",
+    "ticketId": "wat-1bce5c0cf9903e32",
+    "ticketDigest": "sha256:1bce5c0cf9903e3201f042ffe63e5764b8ecbbf8676eb4847858ee452a0144b3",
+    "taskId": "PROG-2-11138",
+    "origin": "claim",
+    "actorId": "claude-sonnet-5-5",
+    "laneSessionId": "lane-20261208032056-claude-sonnet-5-5-fcc68b8729",
+    "claimGeneration": "lease-edf52a1fe68c",
+    "issuedAt": "2026-12-08T03:20:56.650Z",
+    "expiresAt": "2026-12-08T03:50:56.650Z",
+    "scopeDigest": "sha256:d2d7e6b3eac68db27333d9676147853230b790e4ac6c2e1ea424692bb453da1e",
+    "runnerSelection": {
+      "runnerKind": "frozen",
+      "runnerRef": "release/atm-onefile/atm.mjs",
+      "selectedAt": "2026-12-08T03:20:56.650Z"
+    },
+    "grants": [
+      {
+        "kind": "file-write",
+        "values": [
+          ".atm/history/evidence/PROG-2-11138.*",
+          ".atm/history/task-events/PROG-2-11138/**",
+          ".atm/history/tasks/PROG-2-11138.json",
+          ".atm/runtime/pinned-runner.json",
+          "atm.mjs"
+        ],
+        "digest": "sha256:59cfbc3037747e18094d8ee7a8b08bb3d76bbf2f5b952f8c73aaf5e9486066f2"
+      },
+      {
+        "kind": "lifecycle-operation",
+        "values": [
+          "close",
+          "commit",
+          "push",
+          "stage",
+          "write"
+        ],
+        "digest": "sha256:a2f98ae20b476885ded7ed9f79b94ad99cf2b615779e9a8cc266680fc60f009f"
+      },
+      {
+        "kind": "process-manifest",
+        "values": [],
+        "digest": "sha256:706ceedd89f6ac8c08a76e915fa88ba979c4552a0890c95d8f9e01cc090afb8f"
+      }
+    ],
+    "deferredForeignResidue": [],
+    "recovery": {
+      "requestedMode": "auto",
+      "resolvedMode": "disabled",
+      "reasons": [
+        "low-risk-task"
+      ],
+      "maxSavePoints": 0,
+      "perTaskByteBudget": 0,
+      "repositoryByteBudget": 0,
+      "handoffTtlSeconds": 0,
+      "tempRoot": ".atm/runtime/work-admission-temp",
+      "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+    }
+  },
+  "startedBySessionId": "session-20261208032056-claude-sonnet-5-5-PROG-2-11138-efc1eefad6",
+  "taskDirectionLock": {
+    "schemaId": "atm.taskDirectionLock.v1",
+    "specVersion": "0.1.0",
+    "taskId": "PROG-2-11138",
+    "batchId": null,
+    "scopeKey": null,
+    "queueId": null,
+    "queueIndex": null,
+    "allowedFiles": [
+      ".atm/history/evidence/PROG-2-11138.*",
+      ".atm/history/task-events/PROG-2-11138/**",
+      ".atm/history/tasks/PROG-2-11138.json",
+      ".atm/runtime/pinned-runner.json",
+      "atm.mjs"
+    ],
+    "planningReadOnlyPaths": [],
+    "planningMirrorPaths": [],
+    "allowPlanningMirror": false,
+    "promptHash": "342e33e0fa77f78178498eb3e6ba35a4cc14285f10315301592836a78d0a4791",
+    "actorId": "claude-sonnet-5-5",
+    "sessionId": "session-20261208032056-claude-sonnet-5-5-PROG-2-11138-efc1eefad6",
+    "laneSession": {
+      "laneSessionId": "lane-20261208032056-claude-sonnet-5-5-fcc68b8729",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261208032056-claude-sonnet-5-5-fcc68b8729\""
+    },
+    "createdAt": "2026-12-08T03:21:25.445Z",
+    "status": "active"
+  },
+  "closedAt": "2026-12-08T03:31:30.145Z",
+  "closedByActor": "claude-sonnet-5-5",
+  "closedBySessionId": "session-20261208032056-claude-sonnet-5-5-PROG-2-11138-efc1eefad6",
+  "closeReason": "Runner sync delivered by merged PR 3427"
+}

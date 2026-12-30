@@ -1,0 +1,288 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "PROG-2-12168",
+  "title": "i18n shards: treaty.* and sortie.* (batch 2)",
+  "status": "done",
+  "milestone": null,
+  "dependencies": [],
+  "acceptance": [
+    "Every command in `validators` passes and is recorded with `node atm.mjs evidence run`.",
+    "The change is committed with `node atm.mjs git commit --task PROG-2-12168` and closed with `node atm.mjs taskflow close --task PROG-2-12168`."
+  ],
+  "deliverables": [
+    "i18n-src/treaty.zh-TW.json",
+    "i18n-src/treaty.zh-CN.json",
+    "i18n-src/treaty.en.json",
+    "i18n-src/treaty.ja.json",
+    "i18n-src/sortie.zh-TW.json",
+    "i18n-src/sortie.zh-CN.json",
+    "i18n-src/sortie.en.json",
+    "i18n-src/sortie.ja.json",
+    "docs/agent-briefs/tasks/PROG/PROG-2-12168.md"
+  ],
+  "scopePaths": [
+    "i18n-src/treaty.zh-TW.json",
+    "i18n-src/treaty.zh-CN.json",
+    "i18n-src/treaty.en.json",
+    "i18n-src/treaty.ja.json",
+    "i18n-src/sortie.zh-TW.json",
+    "i18n-src/sortie.zh-CN.json",
+    "i18n-src/sortie.en.json",
+    "i18n-src/sortie.ja.json",
+    "docs/agent-briefs/tasks/PROG/PROG-2-12168.md"
+  ],
+  "validators": [
+    "node tools_node/i18n-shards.js"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "3KLife",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "planningArtifacts": [],
+  "outOfScope": [],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert the delivery commit if the change fails validation.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": null,
+    "atomCid": null,
+    "mapUpdates": []
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [
+    {
+      "code": "ATM_TASK_IMPORT_MECHANICAL_SPLIT_SCOPE_CHECKLIST",
+      "severity": "warning",
+      "field": "scopePaths",
+      "message": "Mechanical split/facade/module task appears to declare a narrow file boundary. Before the first delivery commit, review sibling files such as types.ts, shared.ts, constants.ts, registry files, and lane modules; add all expected paths once with `node atm.mjs tasks scope add --task <id> --paths <paths> --json`.",
+      "candidates": [
+        "i18n-src/treaty.zh-TW.json",
+        "i18n-src/treaty.zh-CN.json",
+        "i18n-src/treaty.en.json",
+        "i18n-src/treaty.ja.json",
+        "i18n-src/sortie.zh-TW.json",
+        "i18n-src/sortie.zh-CN.json",
+        "i18n-src/sortie.en.json",
+        "i18n-src/sortie.ja.json",
+        "docs/agent-briefs/tasks/PROG/PROG-2-12168.md"
+      ]
+    },
+    {
+      "code": "ATM_TASK_IMPORT_LEGACY_VALIDATOR_PROJECTION",
+      "severity": "warning",
+      "field": "validators",
+      "message": "Command-only validators were projected to 1 advisory legacy case id(s) for migration. Prefer requiredTestCaseIds / testContributions for new cards."
+    }
+  ],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/agent-briefs/tasks/PROG/PROG-2-12168.md",
+    "sectionTitle": "PROG-2-12168",
+    "headingLine": 44,
+    "hash": "ab96b4a0b1af676e",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/atm-wt/i18n-2",
+      "taskCardPath": "docs/agent-briefs/tasks/PROG/PROG-2-12168.md",
+      "planningCommitSha": null,
+      "contentDigest": "sha256:ab96b4a0b1af676e41a3df01ee39ae83f3fb96978162ae982fbe4b1eb2e34e0c",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-12-12T13:48:49.871Z"
+    }
+  },
+  "importedAt": "2026-12-12T13:48:49.871Z",
+  "workAdmission": {
+    "recoveryMode": "auto",
+    "resolvedRecoveryMode": "disabled",
+    "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+  },
+  "causalGraph": {
+    "causalDependencies": [],
+    "startConditions": [],
+    "softRelations": [],
+    "changedPublicSeams": [],
+    "causalImpactEdges": [],
+    "parallelFrontierInputs": [],
+    "validatorReferences": [],
+    "phaseOwner": null
+  },
+  "testContributions": [],
+  "requiredTestCaseIds": [],
+  "phaseTestCaseIds": [],
+  "advisoryTestCaseIds": [],
+  "legacyValidatorProjection": [
+    {
+      "schemaId": "atm.validatorExecutionContract.v1",
+      "specVersion": "0.1.0",
+      "responsibility": "advisory",
+      "caseId": "legacy_cmd_node.tools.node.i18n.shards.js",
+      "command": "node tools_node/i18n-shards.js",
+      "legacyProjection": true,
+      "acceptanceIds": [],
+      "impactEdges": []
+    }
+  ],
+  "dependencyClassification": {
+    "schemaId": "atm.taskDependencyClassification.v1",
+    "semantics": "legacy",
+    "edges": []
+  },
+  "frontmatterFidelity": {
+    "schemaId": "atm.taskFrontmatterFidelity.v1",
+    "specVersion": "0.1.0",
+    "ok": true,
+    "checkedFields": [
+      "dependencies"
+    ],
+    "findings": []
+  },
+  "lastTransitionId": "2026-12-12T13-51-41-967Z-close-f044e3b5ce8a",
+  "lastTransitionAt": "2026-12-12T13:51:41.967Z",
+  "ledgerContractVersion": "task-ledger/v1",
+  "owner": "claude-sonnet-5-5",
+  "reservedAt": "2026-12-12T13:49:01.042Z",
+  "promotedAt": "2026-12-12T13:49:01.050Z",
+  "claim": {
+    "actorId": "claude-sonnet-5-5",
+    "leaseId": "lease-9634d796d5c9",
+    "claimedAt": "2026-12-12T13:49:01.058Z",
+    "heartbeatAt": "2026-12-12T13:51:41.958Z",
+    "ttlSeconds": 1800,
+    "files": [
+      ".atm/history/tasks/PROG-2-12168.json",
+      "docs/agent-briefs/tasks/PROG/PROG-2-12168.md",
+      "i18n-src/sortie.en.json",
+      "i18n-src/sortie.ja.json",
+      "i18n-src/sortie.zh-CN.json",
+      "i18n-src/sortie.zh-TW.json",
+      "i18n-src/treaty.en.json",
+      "i18n-src/treaty.ja.json",
+      "i18n-src/treaty.zh-CN.json",
+      "i18n-src/treaty.zh-TW.json"
+    ],
+    "state": "released",
+    "laneSession": {
+      "laneSessionId": "lane-20261212134903-claude-sonnet-5-5-bf12282ef1",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261212134903-claude-sonnet-5-5-bf12282ef1\""
+    },
+    "reason": "closed"
+  },
+  "startedAt": "2026-12-12T13:49:01.058Z",
+  "startedByActor": "claude-sonnet-5-5",
+  "workAdmissionTicket": {
+    "schemaId": "atm.workAdmissionTicket.v1",
+    "specVersion": "0.1.0",
+    "ticketId": "wat-2f65373370493d12",
+    "ticketDigest": "sha256:2f65373370493d125950207da5ea2146d44c371306041db34e23b02a9e21035d",
+    "taskId": "PROG-2-12168",
+    "origin": "claim",
+    "actorId": "claude-sonnet-5-5",
+    "laneSessionId": "lane-20261212134903-claude-sonnet-5-5-bf12282ef1",
+    "claimGeneration": "lease-9634d796d5c9",
+    "issuedAt": "2026-12-12T13:49:01.058Z",
+    "expiresAt": "2026-12-12T14:19:01.058Z",
+    "scopeDigest": "sha256:0d77a649b53af492ca9310ebd514215dd544a937799b5afc9c8e47ef89c8cf7c",
+    "runnerSelection": {
+      "runnerKind": "frozen",
+      "runnerRef": "release/atm-onefile/atm.mjs",
+      "selectedAt": "2026-12-12T13:49:01.058Z"
+    },
+    "grants": [
+      {
+        "kind": "file-write",
+        "values": [
+          ".atm/history/evidence/PROG-2-12168.*",
+          ".atm/history/task-events/PROG-2-12168/**",
+          ".atm/history/tasks/PROG-2-12168.json",
+          "docs/agent-briefs/tasks/PROG/PROG-2-12168.md",
+          "i18n-src/sortie.en.json",
+          "i18n-src/sortie.ja.json",
+          "i18n-src/sortie.zh-CN.json",
+          "i18n-src/sortie.zh-TW.json",
+          "i18n-src/treaty.en.json",
+          "i18n-src/treaty.ja.json",
+          "i18n-src/treaty.zh-CN.json",
+          "i18n-src/treaty.zh-TW.json"
+        ],
+        "digest": "sha256:5831b1dbe236851873c77fe6ba54cb73680ef6ce0c39f4fc1e6ee1c809d8af26"
+      },
+      {
+        "kind": "lifecycle-operation",
+        "values": [
+          "close",
+          "commit",
+          "push",
+          "stage",
+          "write"
+        ],
+        "digest": "sha256:a2f98ae20b476885ded7ed9f79b94ad99cf2b615779e9a8cc266680fc60f009f"
+      },
+      {
+        "kind": "process-manifest",
+        "values": [],
+        "digest": "sha256:706ceedd89f6ac8c08a76e915fa88ba979c4552a0890c95d8f9e01cc090afb8f"
+      }
+    ],
+    "deferredForeignResidue": [],
+    "recovery": {
+      "requestedMode": "auto",
+      "resolvedMode": "disabled",
+      "reasons": [
+        "low-risk-task"
+      ],
+      "maxSavePoints": 0,
+      "perTaskByteBudget": 0,
+      "repositoryByteBudget": 0,
+      "handoffTtlSeconds": 0,
+      "tempRoot": ".atm/runtime/work-admission-temp",
+      "policyDigest": "sha256:0dfda5eb6854c584791820720e4004b612d5ed31b9bfabd1654a9a85257c47bb"
+    }
+  },
+  "startedBySessionId": "session-20261212134901-claude-sonnet-5-5-PROG-2-12168-f18d0e5375",
+  "taskDirectionLock": {
+    "schemaId": "atm.taskDirectionLock.v1",
+    "specVersion": "0.1.0",
+    "taskId": "PROG-2-12168",
+    "batchId": null,
+    "scopeKey": null,
+    "queueId": null,
+    "queueIndex": null,
+    "allowedFiles": [
+      ".atm/history/evidence/PROG-2-12168.*",
+      ".atm/history/task-events/PROG-2-12168/**",
+      ".atm/history/tasks/PROG-2-12168.json",
+      "docs/agent-briefs/tasks/PROG/PROG-2-12168.md",
+      "i18n-src/sortie.en.json",
+      "i18n-src/sortie.ja.json",
+      "i18n-src/sortie.zh-CN.json",
+      "i18n-src/sortie.zh-TW.json",
+      "i18n-src/treaty.en.json",
+      "i18n-src/treaty.ja.json",
+      "i18n-src/treaty.zh-CN.json",
+      "i18n-src/treaty.zh-TW.json"
+    ],
+    "planningReadOnlyPaths": [],
+    "planningMirrorPaths": [],
+    "allowPlanningMirror": false,
+    "promptHash": "fdb7f733b790c1021e90c63a2ba067523142e534a6e7c12faf8b6edba66b94c2",
+    "actorId": "claude-sonnet-5-5",
+    "sessionId": "session-20261212134901-claude-sonnet-5-5-PROG-2-12168-f18d0e5375",
+    "laneSession": {
+      "laneSessionId": "lane-20261212134903-claude-sonnet-5-5-bf12282ef1",
+      "status": "active",
+      "source": "minted",
+      "exportHint": "export ATM_LANE_SESSION_ID=\"lane-20261212134903-claude-sonnet-5-5-bf12282ef1\""
+    },
+    "createdAt": "2026-12-12T13:49:16.685Z",
+    "status": "active"
+  },
+  "closedAt": "2026-12-12T13:51:41.958Z",
+  "closedByActor": "claude-sonnet-5-5",
+  "closedBySessionId": "session-20261212134901-claude-sonnet-5-5-PROG-2-12168-f18d0e5375"
+}

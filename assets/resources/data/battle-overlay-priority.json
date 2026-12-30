@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "description": "戰場提示／橫幅層級優先序（PROG-2-10331，主戰場UI規格書 §4.6）。rank 越大越優先；高層出現時低層排隊或淡出，不互蓋。",
+  "layers": [
+    { "id": "fullscreenStory", "rank": 110, "label": "全屏劇情演出（首敗援兵、敵將遺言）" },
+    { "id": "result", "rank": 100, "label": "勝敗橫幅" },
+    { "id": "skillBanner", "rank": 80, "label": "招式名橫幅" },
+    { "id": "turnBanner", "rank": 70, "label": "回合橫幅（我方／敵方回合）" },
+    { "id": "importantToast", "rank": 60, "label": "重要提示（暗幕）" },
+    { "id": "strategistHint", "rank": 50, "label": "軍師提示橫幅" },
+    { "id": "normalToast", "rank": 40, "label": "一般提示條" }
+  ],
+  "settleMs": 80,
+  "holdFadeSec": 0.12,
+  "importantDim": {
+    "alpha": 110,
+    "clearReserved": ["topBar", "summaryPanel", "enemyInfo", "wisdomBar"]
+  }
+}

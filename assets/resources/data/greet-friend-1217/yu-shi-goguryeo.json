@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "yu-shi-goguryeo",
+ "lines": {
+  "greet_friend": [
+   "哎呀，是你呀！好久不見，近來可好？",
+   "又碰上了，真巧，我正想找人說說話呢。",
+   "老朋友，來來來，站一會兒聊兩句吧。"
+  ],
+  "greet_friend_busy": [
+   "嗯，我看見你了，你忙你的。"
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "zhang-liao",
+ "lines": {
+  "greet_friend": [
+   "老朋友，巧了！今天氣色不錯。",
+   "哈，是你啊！最近過得如何？",
+   "遇上你正好，有空咱們聊兩句。"
+  ],
+  "greet_friend_busy": [
+   "你先忙，我晚些再來。",
+   "瞧你忙著，改天再敘。"
+  ]
+ }
+}

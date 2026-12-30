@@ -1,0 +1,22 @@
+{
+  "$note": "邊疆部族隨季末事件變動的幅度與時間（暫定值，見 docs/season-turn-world-show.md §14）。只影響顯示。",
+  "approachRatio": 0.35,
+  "approachSec": 1.2,
+  "pulseSec": 0.8,
+  "pulseGain": 0.5,
+  "returnSec": 1.0,
+  "fadedAlpha": 0.45,
+  "swayPx": 3,
+  "swayPeriodSec": 4,
+  "iconScale": 1.5,
+  "retreatPx": 44,
+  "markScale": 1.6,
+  "retreatSec": 2.2,
+  "edgeInsetPx": 44,
+  "nameFontPx": 15,
+  "arrowAlpha": 0.55,
+  "tribeOffsets": {
+    "xiongnu": { "dx": -0.07, "dy": 0 },
+    "xianbei": { "dx": 0.07, "dy": 0 }
+  }
+}

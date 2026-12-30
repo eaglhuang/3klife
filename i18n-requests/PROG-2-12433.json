@@ -1,0 +1,131 @@
+{
+  "task": "PROG-2-12433",
+  "requests": [
+    {
+      "key": "ui.more.group.other",
+      "zhTW": "其他",
+      "screen": "more",
+      "maxWidth": 9,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.item.dojo",
+      "zhTW": "道場總覽",
+      "screen": "more",
+      "maxWidth": 9,
+      "note": "「世家總覽」改名，使用者定名；舊鍵 ui.portrait.menu.item.clan、ui.hall.clan.overview 的繁中也請一併改成道場總覽"
+    },
+    {
+      "key": "ui.more.item.tournament",
+      "zhTW": "名將挑戰賽",
+      "screen": "more",
+      "maxWidth": 9,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.locked",
+      "zhTW": "還沒開放",
+      "screen": "more",
+      "maxWidth": 9,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.domestic",
+      "zhTW": "有事要處理",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.recruitHall",
+      "zhTW": "花黃金招名將",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.prison",
+      "zhTW": "關了 {0} 位",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.more.sub.prisonEmpty",
+      "zhTW": "現在沒有人",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.prisonTodo",
+      "zhTW": "有人等你決定",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.review",
+      "zhTW": "回頭看打過的仗",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.reviewNone",
+      "zhTW": "還沒有戰報",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.settings",
+      "zhTW": "聲音、動態、存檔",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.tourReward",
+      "zhTW": "有獎可以領",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.tourLeft",
+      "zhTW": "今天還能打 {0} 場",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話；大括號是數字或名稱"
+    },
+    {
+      "key": "ui.more.sub.tourDone",
+      "zhTW": "今天打完了",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.tourJoin",
+      "zhTW": "現在可以報名",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.tourWait",
+      "zhTW": "報好名了，等開打",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    },
+    {
+      "key": "ui.more.sub.tourEnd",
+      "zhTW": "這一季比完了",
+      "screen": "more",
+      "maxWidth": 12,
+      "note": "大廳「更多」整頁的入口名稱或下面一行小字；白話"
+    }
+  ]
+}

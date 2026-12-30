@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "status": "provisional",
+  "_note": "道場信物（原師門信物）與道場積分換算數值。依 學府題目裁決落地_1207.md 第三節（總 PM 12/07 暫定裁決，使用者可翻案）。信物不可購買，只走系統獲得。",
+  "wagerToken": 1,
+  "starterTokens": 2,
+  "winMintTokens": 2,
+  "loseMintTokens": 1,
+  "drawMintTokens": 1,
+  "tokenMintCapPerSeason": 12,
+  "tokenToHouseScore": 60,
+  "tokenHouseScoreCapPerSeason": 300,
+  "purchasable": false
+}

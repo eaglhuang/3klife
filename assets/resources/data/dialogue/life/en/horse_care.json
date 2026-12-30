@@ -1,0 +1,905 @@
+{
+  "cao-ang": [
+    "There, brushed clean and fresh water too. You ate well today, so I can relax a bit.",
+    "Huh, this horse's leg looks a little swollen. Did it run too far yesterday? I'd better check again."
+  ],
+  "cao-cao": [
+    "This horse's mane is a mess again. Hold still, I'll comb it smooth. My hands aren't bad at this.",
+    "Look at those legs, steady as a rock. A horse I picked never disappoints me. Ha ha."
+  ],
+  "cao-ren": [
+    "This horse's hooves are filthy again. I'm scrubbing them clean today, no excuses.",
+    "This horse won't go into the pen today. I refuse to believe I can't handle it. Watch me."
+  ],
+  "cheng-pu": [
+    "This horse's hooves are filthy again. I'm scrubbing them clean today!",
+    "This wild one is stubborn as a mule. Let's see who gives in first today!"
+  ],
+  "deng-ai": [
+    "Come on, let me brush you properly. Camp rounds first, then the slope. Keep up with me.",
+    "Shiny coat, steady hooves. I raise horses better than anyone else!"
+  ],
+  "dian-wei": [
+    "Blackwind, riverside first, then back for a brushing. Got it?",
+    "Look at that shine! Who says I can't raise horses? Come, let's compare!"
+  ],
+  "ding-feng": [
+    "This horse's hooves are muddy again. I need to scrub them before afternoon.",
+    "This wild one won't take the reins. Hmph, let's see how long it can stay stubborn."
+  ],
+  "dong-zhuo": [
+    "The troughs are scrubbed and the water is full. This batch of horses is finally settled.",
+    "This wild horse won't come close. I'll take it slow. It has to trust me first."
+  ],
+  "gan-ning": [
+    "Come on, old friend. Camp rounds first, then a loop by the river. Don't you slack off!",
+    "Look at that coat shine! Well fed. Who dares say my horse isn't the best?"
+  ],
+  "guan-yu": [
+    "Red Hare, camp rounds first, then a run by the river. Listen well and don't slack.",
+    "Look at that glossy coat. A horse raised by me, Guan Yu? Who dares say it's bad?"
+  ],
+  "guo-jia": [
+    "Good boy. East of town first, then back around. It's not far, so take your time.",
+    "Why do you keep refusing to put your foot down? Don't be scared. Let me check for a stone in your hoof."
+  ],
+  "han-dang": [
+    "This horse has a temper today. Brush slowly and keep your head down. No slacking.",
+    "This wild one won't take the saddle. Han Dang will tame it. Let's see who bows first."
+  ],
+  "huang-gai": [
+    "Look at that glossy coat! Any horse I raise, Huang Gai, is top grade!",
+    "Not eating again? Don't throw a tantrum. Tell me what hurts and I'll take a look!"
+  ],
+  "huang-zhong": [
+    "This trough isn't even scrubbed yet. I'm making it shine today!",
+    "Ha ha, the mane is silky and glossy. I, Huang Han-sheng, work fast. Just look at that!",
+    "This wild horse won't give in. Now my hands are itching. Watch me tame it!"
+  ],
+  "jia-xu": [
+    "The stable is all tidied up. They're fed and rested, so I feel at ease too.",
+    "This old horse suddenly won't move. Better coax it slowly and not tug."
+  ],
+  "jiang-wei": [
+    "Come on, Redwind. Camp rounds first, then two laps on the north slope. Don't you slack off.",
+    "Brushed shiny, hooves trimmed. Standing there, who could say this horse isn't spirited!"
+  ],
+  "ling-tong": [
+    "Come on, old friend. Two laps at the drill ground, then back for brushing and feed. No slacking.",
+    "Look at that shine and those solid muscles. Anyone else raising it couldn't match me!"
+  ],
+  "liu-bei": [
+    "Dilu, I'll take you to the river for a drink first, then brush you when we get back.",
+    "There, brushed nice and shiny. My skills are rough, but at least I didn't shortchange you."
+  ],
+  "liu-biao": [
+    "The stable is all swept up and every horse is clean and comfy. Finally I can catch my breath.",
+    "This wild horse won't let anyone near. I'll go slowly and let it get used to my scent first."
+  ],
+  "lu-bu": [
+    "Red Hare, a run outside the city first, then I'll brush you when we're back.",
+    "The saddle is finally on, neat and tidy. Let's see where you can run now.",
+    "This wild horse won't eat. Let's see which of us is more stubborn."
+  ],
+  "lu-meng": [
+    "Troughs spotless and horses fed. I, Lu Meng, did a fine job here!",
+    "This horse is stubborn and got tangled in the reins. Watch how I deal with it."
+  ],
+  "lu-xun": [
+    "The horse is restless today. I'll comb it slowly so it doesn't get spooked.",
+    "This horse's hooves have finally healed. Seeing it step lightly puts my mind at ease."
+  ],
+  "ma-chao": [
+    "This horse's hoof is cracked again. I'm fixing it up properly today.",
+    "This wild one won't let me near. I'll find a way to make it listen."
+  ],
+  "pang-tong": [
+    "The horse's coat looks dull today. I'll groom it carefully so it doesn't catch a chill.",
+    "This wild one won't go to the trough today. I'll coax it slowly and not scare it with rough hands."
+  ],
+  "sima-yi": [
+    "Good boy. East of town first, then back around. Go slowly, I'll look after you.",
+    "Hm, why is this leg a bit warm? Don't rush. Let me feel it again and find the cause."
+  ],
+  "sun-ce": [
+    "This horse is in good spirits today. Brush it clean before camp rounds so it won't sulk again.",
+    "Saddle buckled, reins sorted. Out for a lap now, and nobody can beat me.",
+    "Why won't this horse go to the trough again? Fine, I'll try another way. I will tame it."
+  ],
+  "sun-jian": [
+    "Old friend, camp rounds first, then a look outside the city. Don't you slack off!",
+    "What a shine, and well fed too. Whose horse could match mine?"
+  ],
+  "sun-quan": [
+    "Come on, we're heading to the riverside today. It's not far, just follow me slowly.",
+    "Why is this horse's hoof hurt again? Don't worry, I'll find out why first, then deal with it."
+  ],
+  "taishi-ci": [
+    "Come on, Redwind. Brush first, then a couple of laps. Noon errand outside the city, so no slacking!",
+    "Great! Bright coat, steady hooves. A fine horse. Anyone who disagrees, bring yours out to compare!"
+  ],
+  "wei-yan": [
+    "This horse's hooves are filthy again. In a moment I'll scrub them till they shine.",
+    "This horse won't take the saddle again? Hmph, can't I, Wei Wen-chang, handle it?"
+  ],
+  "xiahou-dun": [
+    "This horse's hoof is finally fixed. Nice and sturdy, so it won't let me down in battle tomorrow.",
+    "This wild one won't take the reins. I, Xiahou Dun, will tame it. One more try, let's see if it gives in."
+  ],
+  "xiahou-yuan": [
+    "Brush first, then feed. Camp rounds today, so don't you slack off.",
+    "There! Shiny coat, strong legs, a fine horse. Who could outrun me when it gallops?"
+  ],
+  "xu-huang": [
+    "Come on, Redhua. Camp rounds first, then a lap by the river. If you get it, snort for me!",
+    "Brushed till it gleams. Put this horse in front of the formation and who wouldn't look twice?"
+  ],
+  "xu-sheng": [
+    "This horse's hooves are filthy again. I'm scrubbing them clean today!",
+    "The saddle is polished till it shines. It finally looks decent. Ha ha!",
+    "This wild one won't give in. Is something off with my technique? What a headache!"
+  ],
+  "xu-zhu": [
+    "Come on, old friend. Drill ground first, then the river, and we'll make a loop!",
+    "Look at that shine! Well fed and well brushed. Whose horse beats mine?"
+  ],
+  "xun-yu": [
+    "The stable is swept and the coat is combed smooth. Look, it's much livelier now.",
+    "This wild one won't let anyone close. I'll think of another way. Slow and steady is best."
+  ],
+  "yuan-shao": [
+    "Come on, a quick brush first. We're off to review the troops today, so be good and come along.",
+    "Why is your hoof swollen? Don't worry, I'll check slowly and find the cause."
+  ],
+  "zhang-fei": [
+    "This trough is filthy! Watch me scrub it clean in no time!",
+    "This horse's coat is shinier than my beard! Ha ha!",
+    "This wild one won't take the reins. I, Zhang Fei, want to see how long it can act tough!"
+  ],
+  "zhang-he": [
+    "Come on, old friend. A loop on the north slope first, then back for brushing and feed. Listen up.",
+    "Look at that shine and those solid muscles. Any horse I, Zhang He, raise is a good one!"
+  ],
+  "zhang-liao": [
+    "This horse's hooves are filthy again. Scrub them properly and no slacking.",
+    "Saddle buckled, feed topped up. This bunch of horses is well looked after today.",
+    "This wild one won't listen. Let me try another way. I will tame it."
+  ],
+  "zhang-zhao": [
+    "The stable is swept clean. In a bit I'll comb its coat too, to make it comfortable.",
+    "This horse suddenly won't move. I'll calm it slowly and see if something feels wrong."
+  ],
+  "zhao-yun": [
+    "Come on, old friend. Two laps at the drill ground, then the river for a drink. Got it?",
+    "Brushed shiny, hooves trimmed. Standing there, who could say this horse isn't spirited?"
+  ],
+  "zhong-hui": [
+    "This horse's mane is finally smooth. Seeing it so lively is really reassuring.",
+    "This horse isn't eating much today. I need to think slowly about what's bothering it."
+  ],
+  "zhou-tai": [
+    "This horse has a temper today. I'll wear it down and see who gives in first!",
+    "The wound on this hoof is tricky. I need a plan. I can't let it drag on."
+  ],
+  "zhou-yu": [
+    "This horse's mane needs combing smooth. Then it can head out looking sharp.",
+    "This horse just won't go to the trough. Let's see whether its stubbornness or my patience runs out first."
+  ],
+  "zhuge-liang": [
+    "A well-fed horse runs with strength. No rush, take it slowly.",
+    "The troughs are scrubbed and the manes combed today. They should be in good spirits."
+  ],
+  "bu-zhi": [
+    "Come on, hold still. East of town first, then the market. I already told you, okay?",
+    "There, mane smoothed and hooves checked. Now I can relax when you head out."
+  ],
+  "cao-hong": [
+    "Saddle polished, horse fed and watered. I did a fine job today.",
+    "This wild one won't go to the trough. I'll find a way. Let's see if it submits to me, Cao Hong."
+  ],
+  "cao-pi": [
+    "Brushed clean and watered well. Rest up, I'll be back later.",
+    "This leg feels warm. Don't rush off yet. I'll figure out why before I feel easy."
+  ],
+  "cao-xiu": [
+    "Come on, old friend. Two laps at the drill ground, then the granary. Got that?",
+    "Look at that shine and steady legs. My horse is no worse than anyone's!"
+  ],
+  "cao-zhang": [
+    "This horse's coat isn't even combed yet. I'm brushing it till it gleams today.",
+    "This wild one won't go to the trough. I refuse to believe I can't handle it. One more try."
+  ],
+  "chen-qun": [
+    "The stable is swept and the coats are combed. Let them rest well today.",
+    "This wild one still won't come close. I'll try a slower approach."
+  ],
+  "chen-tai": [
+    "Done! This horse ran smoothly today and the coat shines. See how well I raise them?",
+    "This horse won't go to the trough. I refuse to believe I can't handle it. It's going to behave today."
+  ],
+  "fa-zheng": [
+    "Troughs scrubbed and coats combed. Finally I can rest easy for a bit.",
+    "This wild one won't let anyone near. I'll try slowly in another way. No forcing it."
+  ],
+  "gongsun-zan": [
+    "White horse, camp rounds first, then I'll brush you when we're back. Hear me?",
+    "Great, shiny coat, steady hooves, and well filled out. This horse beats everyone's!"
+  ],
+  "guan-xing": [
+    "The trough is dirty again. I'm scrubbing it clean today and nobody rush me.",
+    "This horse's hoof is finally fixed. It runs steady and fast. See, I told you I could do it.",
+    "This wild one still won't give in after three tries. I'll need another way."
+  ],
+  "guo-huai": [
+    "Come on, listen up. Camp rounds first, then the river. Don't wander off.",
+    "Look at that shine and nice weight. Who says I can't raise horses?"
+  ],
+  "han-sui": [
+    "Look at that glossy coat! This batch is raised beautifully. Who says otherwise!",
+    "Why won't this horse eat? Don't throw a tantrum. Tell me, what hurts?"
+  ],
+  "huang-quan": [
+    "Brushed clean and hooves checked. You should have a comfortable trip today.",
+    "Why won't you eat? Don't worry, let me check whether your teeth hurt."
+  ],
+  "kong-rong": [
+    "Come on, we're heading east of town today. Just so you know, it's not far, so we'll go slowly.",
+    "Strange, why do you keep pawing the ground today? Does your hoof hurt? Let me look closer."
+  ],
+  "le-jin": [
+    "Come on, camp rounds first, then drills, then extra feed when we're back. Got that?",
+    "Look at that shine and steady legs. I raise horses better than anyone!"
+  ],
+  "li-dian": [
+    "Old friend, camp rounds first, then around the river. Run steady and don't embarrass me!",
+    "There, coat brushed shiny, hooves trimmed even. Standing there, who could say it's not good?"
+  ],
+  "li-yan": [
+    "This horse had little appetite this morning. I'll take another look so it doesn't suffer.",
+    "This wild one won't let anyone near. I'll go slowly and let it get used to my scent first."
+  ],
+  "liao-hua": [
+    "Come on, let me brush your back. Drill ground today, so don't embarrass me!",
+    "There! Smooth coat, steady hooves. Everyone calls this a fine horse. A horse raised by Liao Hua is different!"
+  ],
+  "liu-feng": [
+    "Come on, Blackwind. A loop by the river first, then brushing and feed. Listen up!",
+    "Shiny coat, steady hooves, and well filled out. Who says this horse is no good? I'd be the first to object!"
+  ],
+  "liu-yan": [
+    "Come on, we're touring east of town today. Eat up first and I'll brush you smooth.",
+    "There, coat smooth and hooves clean. You can head out without worry today."
+  ],
+  "liu-ye": [
+    "Come on, hold still, let me brush you first. We're strolling east of town today. It's not far, don't worry.",
+    "There, coat smooth and hooves checked. You're coming outside the city with me today, nice and slow."
+  ],
+  "liu-zhang": [
+    "This horse's hoof is a bit cracked. I'll fix it slowly first. No rushing.",
+    "This foal has been refusing feed lately. I've thought it over and I'll try another way."
+  ],
+  "ma-dai": [
+    "Come on, listen first. Three laps today, then brushing and feed. Don't slack off!",
+    "Done! Look at that coat gleaming. Whose horse beats the one I raised?"
+  ],
+  "ma-teng": [
+    "Come on, Blackwind. Camp rounds, then a run. Don't slack, I'm watching you!",
+    "There, coat smooth and hooves trimmed even. Anyone would be proud to lead this horse out!"
+  ],
+  "ma-zhong": [
+    "Blackwind, a loop by the river first, then back for brushing. Don't slack off!",
+    "Look at that shine! In this whole camp my horse is the liveliest. Come, compare if you doubt it!"
+  ],
+  "man-chong": [
+    "The trough is dirty again. If I don't scrub it clean today, I'll write my name, Man Chong, upside down!",
+    "This horse's hoof is finally fixed. It walks without dragging now. Great!",
+    "This wild one won't take the reins. I'll try another way. I refuse to believe I can't handle it."
+  ],
+  "meng-da": [
+    "Come on, old friend. A loop east of town first, then back for feed. Got it?",
+    "Look at that shine! A horse raised by me, Meng Da? Who dares say it isn't the best!"
+  ],
+  "pan-zhang": [
+    "Come on, brush first, then feed. Not one horse of mine, Pan Zhang, gets skinny!",
+    "There, shiny coat, steady hooves. Everyone who sees this horse admires it. Let's go for a stroll!"
+  ],
+  "peng-yang": [
+    "I scrubbed all the troughs this morning. The horses eat happily, and it's a comfort to see.",
+    "This horse won't let anyone near its hooves. I'll coax it slowly. No rushing."
+  ],
+  "sima-zhao": [
+    "Good horse. Brushing first today, then a loop around. Let me explain slowly.",
+    "This horse's leg is a bit swollen. Don't worry, I'll figure it out before I act."
+  ],
+  "sun-shao": [
+    "Good boy, east of town first, then around the market. I'll brush your back slowly.",
+    "This horse's leg feels warm. I'm not at ease. Let me look again. Don't let it tough it out."
+  ],
+  "tao-qian": [
+    "The stable is swept and the coats are combed. Soon I'll take it out for a stroll.",
+    "This wild one won't let anyone near. I'll go slowly and let it sniff me first."
+  ],
+  "wang-lang": [
+    "The stable is swept clean and they're comfortable. That puts my mind at ease.",
+    "This wild one won't come close. I'll take it slow and wait until it's willing to trust me."
+  ],
+  "wang-ping": [
+    "Come on, old friend. Camp rounds first, then two runs on the mountain path. Don't slack off!",
+    "Look at that shine! Who feeds better than me? Let's compare. I'm not afraid!"
+  ],
+  "wang-shuang": [
+    "Blackwind, a loop on the west slope first, then back for brushing. Listen up and don't kick!",
+    "Look how shiny the coat is and how nicely it's filled out. In this camp my horse is the liveliest!"
+  ],
+  "wen-pin": [
+    "Come on, old friend. Camp rounds then drills today. Stick close and don't fall behind.",
+    "Look at that glossy coat. A horse I raise is livelier than anyone's!"
+  ],
+  "xun-you": [
+    "The stable is cleaned up. They should sleep soundly tonight, and I can relax too.",
+    "This foal's hoof seems a bit off. I need to think slowly about how to care for it."
+  ],
+  "yuan-shu": [
+    "Come on, riverside first today, then back to camp. I'll go slowly, you just follow.",
+    "This hoof is badly cracked. Don't ride yet. Let me think how to handle it safely."
+  ],
+  "zhang-bao": [
+    "Come on, Blackie. Brushing first, then a loop. Later we run outside the city, so listen up!",
+    "Look at that shine, and a round belly too. A horse raised by Zhang Bao? Who dares say it's not good?"
+  ],
+  "zhang-lu": [
+    "Good boy, a walk on the east slope first, then back for water. I've planned it all for you.",
+    "This horse's hoof is warm. I need another look. I hope it isn't injured."
+  ],
+  "zhang-yi": [
+    "Trough scrubbed spotless. I did a fine job today!",
+    "This wild one won't give in. I'll find a way to tame it."
+  ],
+  "zhu-ran": [
+    "Come on, Blackwind. A loop to the east first, then a wash when we're back. Don't slack off!",
+    "There! Smooth coat, shiny hooves, good weight. I'd say this is number one in the whole camp!"
+  ],
+  "zhuge-jin": [
+    "The horse's coat is much smoother. I finally got it clean, and it's reassuring to see.",
+    "This wild one won't take the reins. I'll soothe it slowly. No rushing, I'll find a way."
+  ],
+  "zhuge-ke": [
+    "The horse's coat looks a bit messy today. Let me comb it slowly for you.",
+    "This horse's hoof is finally fixed and it walks much steadier. How nice.",
+    "This new horse won't go into the stable. I need a way to calm it down properly."
+  ],
+  "ahui-nan": [
+    "This horse's hooves are filthy again. Scrub them clean, don't dawdle!",
+    "Saddle buckled. This horse will run steady, so today's trip is no problem."
+  ],
+  "cheng-bing": [
+    "This horse's steps felt weak this morning. I'll brush it slowly first and not ride yet.",
+    "This wild one won't take the reins today. I'll think of another way. Slow and steady."
+  ],
+  "deng-zhi": [
+    "This horse looks listless today. I'll comb its mane slowly so it doesn't get spooked.",
+    "This wild one won't let anyone near. I'll think of another way and slowly earn its trust."
+  ],
+  "dong-tu-na": [
+    "The trough is gleaming. I did a lovely job today.",
+    "This wild one won't take the saddle. Looks like I need to work on it today."
+  ],
+  "dong-yun": [
+    "The stable is swept and the coats are combed. They should feel more comfortable.",
+    "This horse keeps staying away. I'll slow down and build up some trust."
+  ],
+  "gao-gan": [
+    "This horse's hoof is cracked again. I'm replacing it today. I don't put things off.",
+    "This horse is fierce and tosses its head at the reins. Looks like I have to go toe to toe with it today."
+  ],
+  "gao-lan": [
+    "Come on, brush first. We're doing camp rounds today, so don't drag me down.",
+    "Done! The coat shines like silk. Who says I can't raise horses?"
+  ],
+  "gu-yong": [
+    "The stable is swept and the coats are combed. You're in good spirits today, right?",
+    "This wild one still won't let anyone close. I need a way to calm it slowly."
+  ],
+  "han-xuan": [
+    "Come on, brush slowly, no rush. We're touring east of town today, so get a feel for it first.",
+    "Coat smooth and hooves clean. That's good for today. We'll see again tomorrow."
+  ],
+  "he-qi": [
+    "Blackie, camp rounds first, then back. Behave and don't embarrass me.",
+    "Look at that shine! A horse raised by me, He Qi? Every one is top notch!"
+  ],
+  "jin-huan-san-jie": [
+    "This horse's hooves are dirty again. Scrub them clean and let's see who still says I can't raise horses.",
+    "Mane combed shiny and smooth. Even the groom next door has to admit it now, hmph."
+  ],
+  "jin-xuan": [
+    "Come on, camp rounds first, then extra feed when we're back. No rush.",
+    "Coat smooth and hooves clean. Solid work today."
+  ],
+  "ju-shou": [
+    "The stable is swept and the horses are fed and watered. Finally I can relax today.",
+    "This foal's leg seems off. I need to think about how to handle it first."
+  ],
+  "ke-bi-neng": [
+    "This horse's hoof is finally fixed. Tomorrow morning I'll take it for a few laps and it should perk up.",
+    "This wild one won't come close. I'll try another way, slowly. No rushing."
+  ],
+  "liu-bao": [
+    "Come on, Blackwind. A drink at the river first, then two laps. Don't slack off!",
+    "Look at that shine and solid muscles. I raised this batch beautifully. Who can beat it?"
+  ],
+  "liu-du": [
+    "Come on, a loop east of town today. Walk with me first, and we'll take it slowly.",
+    "This horse's hoof is a bit swollen. Don't set out yet. Let me take a good look first."
+  ],
+  "lu-kang": [
+    "This horse's hooves are dirty and messy. Scrub them clean before saddling. No more dragging your feet.",
+    "This wild one keeps tossing its head and won't give in. Time for another way. I refuse to believe I can't tame it."
+  ],
+  "lv-fan": [
+    "The stable is swept and the coat is combed. Doesn't it look much livelier?",
+    "This horse still won't come close. I'll slow down and wait until it comes over by itself."
+  ],
+  "meng-huo": [
+    "This horse's steps are a bit jumpy today. Comb slowly, no rush, and let it settle down.",
+    "This foal won't take the saddle. I'll think of another way. Slow and steady."
+  ],
+  "mi-zhu": [
+    "The stable is swept and the horses are fed and rested. Finally I can catch my breath.",
+    "This old horse won't go into the pen. I think I should calm it slowly first."
+  ],
+  "pang-de": [
+    "This mane is a mess! I'm combing it smooth today. Let's see how quick my hands are!",
+    "This wild one won't take the saddle. I'll test it. Let's see who's tougher, you or me!"
+  ],
+  "sun-huan": [
+    "Ha, brushed till it gleams! Anyone who sees it will have to say well done!",
+    "This horse keeps kicking the fence today. What's wrong? I'm going to find out."
+  ],
+  "sun-jun": [
+    "Saddle polished and reins sorted. I did a fine job today.",
+    "This wild one kicks hard. I need a way to make it behave."
+  ],
+  "sun-qian": [
+    "Good boy, eat slowly, no rush. East of town first, then back around. It's not far, don't worry.",
+    "Huh, why is your hoof a bit warm? Don't go out yet. Let me look carefully so you don't get hurt."
+  ],
+  "tian-feng": [
+    "The stable is cleaned up. They should sleep more soundly tonight.",
+    "This wild one won't let anyone near. I need a way to calm it slowly."
+  ],
+  "wen-chou": [
+    "Blackie, brushing first, then feed. This afternoon we do a lap, so don't slack off!",
+    "Look at that shine and solid weight. No horse can match mine!"
+  ],
+  "wu-tugu": [
+    "Blackwind, a drink at the river first, then two laps on the hillside. Behave and don't slack!",
+    "Look at that shine! Well fed and fast. Whose horse can compare?"
+  ],
+  "xu-shu": [
+    "Come on, brush slowly. We're going east of town today, and it's far, so save your strength.",
+    "Coat smooth and hooves clean. I'm with you all day today, don't worry."
+  ],
+  "yan-liang": [
+    "This horse's hooves are dirty again. Wait till I finish scrubbing, don't rush me.",
+    "This horse won't go in the pen today. I refuse to believe I can't handle it. Watch me deal with it."
+  ],
+  "yang-yi": [
+    "Good boy, the east granary first, then the camp gate. Go slowly, I'll be with you.",
+    "Strange, why won't you eat today? Is your hoof sore, or is it the stuffy weather? Let me check again."
+  ],
+  "yuan-shang": [
+    "Troughs scrubbed and coats combed. This batch of horses is finally lively today.",
+    "This wild one won't take the reins. I'll try another way, slowly. No rushing."
+  ],
+  "yuan-tan": [
+    "This horse is limping a bit today. Don't ride yet. Let me check its hoof first.",
+    "This wild one won't take the reins. I've tried several times, so I need to tame it another way, slowly."
+  ],
+  "yuan-xi": [
+    "Come on, Blackwind. Brushing first, then a lap. Let's not dawdle.",
+    "Look at that shine! In the whole camp my horse is the liveliest!"
+  ],
+  "zhang-bao-enemy": [
+    "This horse's hooves are dirty again. I'm scrubbing them clean today.",
+    "This wild one won't take the reins. Looks like I need another way."
+  ],
+  "zhang-jue": [
+    "Easy there, horse. I'll brush you clean first, then take you to the river for a drink.",
+    "This horse's hoof is finally fixed and it walks much steadier. Everyone can relax now."
+  ],
+  "zhang-liang-enemy": [
+    "This horse's hooves are dirty again. I need to scrub them clean quickly.",
+    "The troughs are polished. Today's chores are done neatly at last.",
+    "Why does this horse keep kicking the fence today? I want to see what mood it's in."
+  ],
+  "zhang-xian": [
+    "A loop east of town today. Eat up first and I'll brush you.",
+    "Coat smooth and hooves checked. You can head out without worry today."
+  ],
+  "zhang-xiu": [
+    "The stable is swept and the hooves shine. Now you can head out looking grand.",
+    "This wild one won't take the reins. I refuse to believe I can't tame it. One more try."
+  ],
+  "zhao-fan": [
+    "We're heading outside the city today. Just so you know, don't rush. I'll lead you slowly.",
+    "This horse wouldn't eat this morning. I'll coax it gently and see what's bothering it."
+  ],
+  "zhu-huan": [
+    "Come on, old friend. Camp rounds first, then two runs by the river. Got that?",
+    "Look at that shine! A horse raised by me, Zhu Huan? Every one is top notch!"
+  ],
+  "zhu-jun": [
+    "Come on, big fella. Brushing first, then a lap. Got that?",
+    "There! Shiny coat, steady hooves. The handsomest in the whole camp, and nobody beats you!"
+  ],
+  "zhu-rong": [
+    "This horse's hooves are dirty again. Once I scrub them clean, today won't be wasted.",
+    "Saddle buckled tight. It'll run steady for sure. Not bad work from me, Zhu Rong, right?",
+    "Why does this horse keep tossing its head today? Does it think my hands are rough? Hmph, I'll tame it anyway!"
+  ],
+  "chen-wu": [
+    "There! Coat smooth, hooves trimmed. Put this horse on the field and who can beat it?",
+    "Not eating again? Don't throw a tantrum. I refuse to believe I can't cure you. Let me see those teeth!"
+  ],
+  "chen-zhi": [
+    "This horse had little appetite this morning. I'll brush it slowly first to lift its mood.",
+    "This wild one won't come close. I'll slow down and let it trust me bit by bit."
+  ],
+  "dong-zhao": [
+    "This horse's hoof is finally fixed. It can walk steadier today.",
+    "The horse suddenly won't go into the stable. I'll coax it slowly and not yank the reins."
+  ],
+  "du-qiong": [
+    "The horse's coat is a bit dry today. Let me brush you, no rush, take it slowly.",
+    "This foal suddenly won't go to the trough. I'll slow down and coax it properly."
+  ],
+  "e-huan": [
+    "Blackwind, a loop by the river first, then back for brushing. If you get it, stop tossing your head!",
+    "Look at that glossy coat! Any horse I raise is first-rate!"
+  ],
+  "fei-guan": [
+    "Come on, let me brush your back first. We're going east of town today, so stay close.",
+    "Hey, why is your leg a bit swollen? Don't worry, I'll touch it gently. Tell me if it hurts."
+  ],
+  "fu-tong": [
+    "Look at that shine, and nicely filled out too. A horse I raise? I'm not afraid to compare with anyone!",
+    "Why does this horse keep refusing feed? Don't throw a tantrum. Tell me, where does it hurt?"
+  ],
+  "gongsun-yuan": [
+    "This horse is brushed clean today and the coat is smooth. Tomorrow I'll take it for a stroll by the stream.",
+    "This horse still won't go into the stable. I've tried a few ways, so I need to think some more."
+  ],
+  "gou-fu": [
+    "Mane combed shiny and smooth. Count this job as a fine win for me, Gou Fu.",
+    "This horse kicked the fence and wouldn't eat today. We need to think of a way."
+  ],
+  "guan-ning": [
+    "Take it slow. East field first today, then back for your meal. Don't rush off.",
+    "There, coat brushed clean and water changed. You can have a good sleep tonight."
+  ],
+  "guan-suo": [
+    "Old friend, brushing and feed first, then two laps this afternoon. Listen up!",
+    "Look at that shine and fat weight! Whose horse can beat mine!",
+    "Why is your leg limping again? Don't tough it out. I'm going to find the problem!"
+  ],
+  "guo-tu": [
+    "Eat slowly, don't choke. River first today, then I'll comb you when we're back. Okay?",
+    "There, coat smooth and hooves checked. You look much livelier today. That's great."
+  ],
+  "han-hao": [
+    "Come on, old friend. A turn around camp first, then two runs by the river. Listen up.",
+    "Look at that shine and good weight. No horse beats mine!"
+  ],
+  "hu-zun": [
+    "The stable is swept clean. This batch of horses should eat well and sleep well.",
+    "This wild one won't take the reins. I won't believe I can't handle it. One more try."
+  ],
+  "huo-yi": [
+    "Blackwind, camp rounds first, then a loop by the river. Run steady for me!",
+    "Look at that glossy coat. A horse I raise is better than anyone's!"
+  ],
+  "jiang-wan": [
+    "Little Blackie, east of town first, then the granary. It's not far, so go slowly and don't tire out.",
+    "This horse's hoof is warm. It might be hurt. Don't lead it out yet. Let me look closely."
+  ],
+  "li-hui": [
+    "The horse is moving slowly today. Let me check whether a stone is stuck in its hoof.",
+    "This wild one won't take the saddle. I'll think of another way. Slow and steady."
+  ],
+  "liu-ba": [
+    "Good boy, east of town first, then the granary. It's not far, so just walk slowly.",
+    "Why is this horse's leg a bit warm? Don't panic. I'll feel it once more so I don't misjudge."
+  ],
+  "liu-chen": [
+    "Old friend, a loop by the river first, then I'll give you extra beans when we're back. Okay?",
+    "Coat brushed smooth and hooves cleaned. Now you can rest easy."
+  ],
+  "lu-su": [
+    "Come on, be good. East of town first, then the granary. It's not far, don't rush.",
+    "Why is this horse's hoof swollen again? Don't be scared. I'll look slowly, and first go fetch the old groom to help."
+  ],
+  "luo-xian": [
+    "Come on, Blackwind. Camp rounds first, then around the river. Run steady for me!",
+    "Not eating again? Don't throw a tantrum. I refuse to believe I can't deal with you!"
+  ],
+  "lv-dai": [
+    "This horse's hoof is finally fixed and it walks much steadier. I feel a lot better too.",
+    "This wild one won't take the reins at all. I'll try another way, slowly. No rushing."
+  ],
+  "ma-liang": [
+    "I scrubbed the whole stable today. The horses are fed and sleeping soundly, and I feel at ease.",
+    "This old horse suddenly won't eat. I'll gently stroke its neck and see where it hurts."
+  ],
+  "mao-jie": [
+    "There, brushed clean and hooves checked. This body is finally something I can feel good about today.",
+    "Sigh, this old horse won't eat again. Is the water too cold? I'll go swap in a fresh bucket."
+  ],
+  "mi-heng": [
+    "Come on, drink slowly. I'll brush you first today, then take you for a stroll by the river.",
+    "There, coat smooth and hooves clean. You can head out comfortably today."
+  ],
+  "mu-lu-da-wang": [
+    "Blackwind, brushing first, then feed, then a loop. No fuss!",
+    "There! The coat shines like silk. Nobody can outrun you today!"
+  ],
+  "qin-mi": [
+    "Come on, let me brush your back first. We have business east of town today. It's not far, so go slowly.",
+    "Why is this hoof a bit swollen? Don't be scared. I'll apply a warm compress first, then ask the old groom to look."
+  ],
+  "quan-cong": [
+    "This horse ran steadily today and its legs aren't hurt. My early morning effort wasn't wasted.",
+    "This foal won't go into the pen. I've tried several times, so I need another way, slowly."
+  ],
+  "sha-mo-ke": [
+    "Come on, old friend. A loop by the river first, then back for brushing and feed. Listen up!",
+    "There! Brushed till it gleams. Standing there, who wouldn't call it a fine horse!",
+    "Oh no, why is your hoof hurt again? Hold still, I'll handle it. A little problem like this is nothing for me!"
+  ],
+  "shen-pei": [
+    "Troughs scrubbed and coats combed. It should feel more comfortable today.",
+    "This wild one still won't bow its head. I've tried several ways, so I need to think some more."
+  ],
+  "sun-li": [
+    "Look at that shine, and a round belly too! In the whole camp my horse is the liveliest!",
+    "Not eating again? Don't throw a tantrum. I'm going to find out what's bothering you!"
+  ],
+  "sun-yi": [
+    "Come on, old friend. Drill ground first, then a lap outside the city. Don't slack off!",
+    "There, coat brushed shiny and hooves trimmed even. Nobody's horse is better than you!"
+  ],
+  "tian-chou": [
+    "Combing the old horse first today. It loves it when I brush slowly along the coat.",
+    "This horse's hoof is finally fixed and it walks much steadier. I feel at ease."
+  ],
+  "wang-hun": [
+    "Come on, Blackwind. A loop by the river first, then back for brushing and feed. Listen up!",
+    "Look at that shine and nice thick weight. Nobody's horse can match mine!"
+  ],
+  "wang-ji": [
+    "Come on, brush first. We're making a trip east of town today, so get a feel for it first.",
+    "Coat smooth and hooves checked. Let's go. The road isn't hard today."
+  ],
+  "wang-yi": [
+    "This horse's coat shines today. I brushed all morning and it wasn't for nothing.",
+    "I've got the saddle adjusted just right. Let's see if you dare kick about now. Hmph, you're too green to take me on."
+  ],
+  "wen-qin": [
+    "This batch of horses is brushed spotless today and the coats are bright. It feels great to see.",
+    "This wild one won't take the reins. I refuse to believe I can't tame it. One more try."
+  ],
+  "xi-zhi-cai": [
+    "Come on, brush first. We have business east of town today. It's not far, don't rush.",
+    "Huh, why is this leg a bit warm? Hold still, let me feel. Did you walk too long yesterday?"
+  ],
+  "yu-fan": [
+    "Troughs scrubbed and coats combed. These horses look much livelier today.",
+    "This old horse's leg seems a bit off. We should have someone who knows horses take a look."
+  ],
+  "yu-ji": [
+    "The horse's coat looks a bit dull today. I'll have to brush it carefully first.",
+    "This horse's hoof is finally fixed. It runs much lighter now. That's good to see."
+  ],
+  "zhang-yi-shu": [
+    "This horse's hooves are dirty again. I'm scrubbing them clean today, not one hair left behind.",
+    "This wild one won't take the reins. Fine, new way. I refuse to believe I can't tame it."
+  ],
+  "zhu-bao": [
+    "Come on, Blackwind. Camp rounds then two laps. Don't slack off!",
+    "Look at that shine! A horse raised by me, Zhu Bao? Every one is top notch!"
+  ],
+  "zhu-ji": [
+    "This horse's hoof is clogged with mud again. Don't panic, I'll pull it right out and show you.",
+    "This horse is kicking hard today. Odd, I need to figure out what went wrong."
+  ],
+  "zuo-ci": [
+    "Horse, we're heading outside the city today. Just telling you first, we'll go slowly on the road.",
+    "This horse's coat is finally combed smooth and it sparkles. Seeing it lifts my mood."
+  ],
+  "bao-san-niang": [
+    "Come on, Blackwind. A loop by the river first, then extra feed when we're back.",
+    "Why is this horse's hoof limping again? Hold still, let me look closer."
+  ],
+  "bian-fu-ren": [
+    "The horse's coat is much brighter today. I'll comb its back a bit more.",
+    "This horse wouldn't go to the trough this morning. I'll coax it slowly. No rushing."
+  ],
+  "bu-lian-shi": [
+    "The horse's coat is all smooth. Seeing it flick its tail so happily, I feel at ease too.",
+    "This horse is a bit reluctant to go to the trough today. Let me think how best to coax it."
+  ],
+  "cai-shi": [
+    "This horse's hoof is finally fixed today and it walks much steadier.",
+    "This wild one won't take the reins. I'll coax it slowly. No rushing."
+  ],
+  "cai-yan": [
+    "The stable is swept and the coat is combed. You look much livelier today.",
+    "This foal won't go into the pen. Let me think what would put it at ease."
+  ],
+  "cao-hua": [
+    "This chestnut horse ate well and walks steadily today. My morning wasn't wasted.",
+    "This foal keeps refusing the stable today. I'll try another way and coax it slowly."
+  ],
+  "cao-jie": [
+    "The horse's coat looks a bit dull today. I'll brush it slowly for you, no rush.",
+    "This foal won't go to the trough. Let me think how to coax it so I don't scare it."
+  ],
+  "cao-xian": [
+    "This horse's hoof has finally healed. Seeing it swish its tail makes me feel much better.",
+    "This wild one wouldn't take the saddle this morning. I'll think of a way, slowly. No rushing."
+  ],
+  "cao-zhi": [
+    "There, brushed clean and fresh water in the trough. You sleep well, and I can relax.",
+    "This horse's leg is a bit swollen. Don't panic. I'll apply a cool cloth, then fetch the old groom to look."
+  ],
+  "chen-dao": [
+    "Come on, get cleaned up first. You're coming with me outside the city today. Back early, no tantrums!",
+    "There! Shiny coat, steady hooves, good weight. Put this horse before the formation and who dares look down on it!"
+  ],
+  "da-qiao": [
+    "The stable is swept today. Look, isn't it much brighter than yesterday?",
+    "This horse wouldn't eat this morning. I'll think slowly about what's bothering it."
+  ],
+  "diao-chan": [
+    "Come on, have some water first and eat slowly. We're heading out today, so let me tell you the plan.",
+    "All brushed and the coat is smooth. You look much livelier, and I feel at ease too."
+  ],
+  "dong-bai": [
+    "There, brushed clean and water changed. You ate happily today, and that gives me peace of mind.",
+    "Huh, why is your leg a bit warm? Don't be scared. I'll cool it with ice first, then ask someone to look."
+  ],
+  "fan-shi": [
+    "Easy, horse. I'll comb your coat smooth first, then take you out for a walk.",
+    "This horse isn't eating much today. I'll look more closely to see if something is bothering it."
+  ],
+  "fu-shou": [
+    "Come on, Blackie. A loop on the east slope first, then back for brushing and feed. Got that?",
+    "Look at that coat, bright as satin. In the whole camp mine is raised the best!"
+  ],
+  "guan-yin-ping": [
+    "This horse's hoof is cracked again. I'm fixing it up properly today.",
+    "Brushing done and the coat is very shiny. See my handiwork? Hmph.",
+    "This rascal won't let me saddle it today. Let's see who gives in first."
+  ],
+  "guo-nu-wang": [
+    "I swept the stable today, and they look more comfortable. That's nice.",
+    "This foal suddenly won't walk. I'll think slowly about what's bothering it."
+  ],
+  "hua-man": [
+    "Come on, let me brush your back first. We're visiting the south today, so come with me.",
+    "There, coat smooth and hooves clean. Looking quite decent today."
+  ],
+  "huang-yue-ying": [
+    "This horse ate little this morning. I need to check carefully whether something is wrong.",
+    "This horse suddenly won't leave the trough. Let me think how to coax it. Easy, easy."
+  ],
+  "lu-ling-qi": [
+    "Come on, Redwind. Brushing and feed first, then two laps by the river at noon. Listen up!",
+    "There! Smooth coat, hooves fixed. Standing there, who wouldn't be impressed?"
+  ],
+  "lv-kai": [
+    "We're heading outside the city today. Just telling you first, I'll take you to the river for a drink later.",
+    "This horse is a bit restless this morning. I'll go slowly, no rush, and think of something."
+  ],
+  "ma-yun-lu": [
+    "Look, this horse's coat gleams after my brushing. Much livelier than yesterday.",
+    "Why does this horse keep tossing its head and refusing the saddle? I need to try another way to coax it."
+  ],
+  "mi-shi": [
+    "Easy, horse. Drink some water first. Take it slowly, I'm right here with you.",
+    "Your coat is shiny now and the mane is smooth. Thanks for your hard work today, good one.",
+    "This horse is a bit restless this morning. Let me think how best to coax it."
+  ],
+  "pan-jun": [
+    "Come on, the east riverbank first today, then around the market. We'll go slowly, no hurry.",
+    "This horse's hoof is a bit swollen. I need a closer look. Don't panic, let it rest first."
+  ],
+  "sun-hao": [
+    "This horse's coat finally shines. Looks like the effort lately wasn't wasted.",
+    "This horse suddenly wouldn't eat this morning. I need to figure out what's wrong."
+  ],
+  "sun-lu-ban": [
+    "There, brushed clean and hooves trimmed even. You look much livelier today.",
+    "Strange, why won't you eat? Does something hurt? Let me feel your leg again."
+  ],
+  "sun-lu-yu": [
+    "This horse's coat is finally combed smooth. Seeing it flick its tail so happily, I feel at ease too.",
+    "This foal keeps refusing the trough today. Let me think whether something hurts."
+  ],
+  "sun-shang-xiang": [
+    "This horse's mane is tangled again. I'm combing it smooth today, no excuses.",
+    "This wild one won't give in. I'll try another way and see if it submits. I refuse to believe I can't tame it."
+  ],
+  "sun-sheng": [
+    "This horse ate little this morning. I need to keep an eye on its spirits.",
+    "This foal's steps are a bit uneven. I want to find the cause slowly. No rushing."
+  ],
+  "wang-yuan-ji": [
+    "Good Blackie, I'll take you to the river first, then give you extra beans when we're back.",
+    "Coat brushed smooth and water topped up. You can rest nicely today."
+  ],
+  "wei-zhao": [
+    "Good boy, we're making a trip east of town today. Let me tell you first, then I'll brush you.",
+    "Why is your hoof a bit warm? Don't be scared. I'll feel it again. It would be trouble if you're hurt."
+  ],
+  "wu-ban": [
+    "Trough gleaming and coat smooth. Now it will surely run with great style.",
+    "This wild one won't give in. I'll tame it anyway. Let's see who outlasts who!"
+  ],
+  "wu-guo-tai": [
+    "See, brushed clean and watered well. This horse is in great spirits today.",
+    "This horse's leg is a bit swollen. Let me feel again. Should I have someone take a look first?"
+  ],
+  "xiahou-ling-nv": [
+    "The horse's coat looks a bit dull today. Let me brush you first so you don't mope.",
+    "This foal won't go to the trough. I'll soften my voice and coax it until it comes over by itself."
+  ],
+  "xiahou-shi": [
+    "Come on, eat slowly, don't choke. River first today, then I'll brush you when we're back.",
+    "There, coat smooth and water topped up. Rest nicely, I'll check on you later."
+  ],
+  "xiao-qiao": [
+    "We're heading outside the city today. Let me tell you first, we'll go slowly on the road, no rush.",
+    "This horse's coat is finally smooth. Seeing it perk up, I feel much more at ease too."
+  ],
+  "xin-xian-ying": [
+    "Come on, comb first. We have business east of town today. Walk steady and I won't rush you.",
+    "Huh, why won't you step on your left front leg? Don't be scared. Let me feel it. Is it hurt?"
+  ],
+  "xu-shi": [
+    "I swept the stable today. See, the coats look a lot brighter, don't they?",
+    "This foal suddenly won't eat. I need to think about what's bothering it."
+  ],
+  "xue-zong": [
+    "We're heading outside the city today. Telling you first, we'll go slowly, no rush.",
+    "This horse's mane is finally combed smooth and it shook its head happily. Seeing that makes me really glad."
+  ],
+  "yang-hui-yu": [
+    "The horse's coat looks a bit dull today. I'll brush a few more times to make it comfortable.",
+    "This horse's hoof is finally steady. Seeing it swish its tail at ease, I feel at peace."
+  ],
+  "zhang-chun-hua": [
+    "The stable is nicely tidied today. You can all rest easy.",
+    "This horse won't eat today. Is the water too cold? I need to think about it."
+  ],
+  "zhang-nan": [
+    "Blackwind, brushing first, then feed, then a loop at the end. Listen up!",
+    "There! Shiny coat, steady hooves. Who dares race me today?"
+  ],
+  "zhao-e": [
+    "Look at that shine! A horse I raise? Every one is first-rate!",
+    "Hey, not eating again? Don't throw a tantrum. I'm going to find out what's wrong!"
+  ],
+  "zhen-ji": [
+    "See, the stable is tidied spotless. You can rest comfortably today too.",
+    "Why won't this horse eat today? I'll look closer to see if something is bothering it."
+  ],
+  "zhu-rong-furen": [
+    "This horse's coat is glossy. Looks like these days of care have been decent.",
+    "This wild one won't take the reins. I'll coax it slowly. No rushing."
+  ],
+  "zhu-yi": [
+    "Come on, old friend. Camp rounds first, then around the river. Listen up, no dragging your feet!",
+    "Coat brushed sparkling and legs steady. I'd say this one can't be matched by anyone's!"
+  ]
+}

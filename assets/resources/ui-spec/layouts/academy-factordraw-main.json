@@ -1,0 +1,496 @@
+{
+  "id": "academy-factordraw-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyFactorDrawRoot",
+    "widget": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademyFactorDrawRootBackdrop",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "skinSlot": "academy.factordraw.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "AcademyFactorDrawRootTopBar",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": "88%"
+        },
+        "skinSlot": "academy.factordraw.bar.bg"
+      },
+      {
+        "type": "label",
+        "name": "FactorTitle",
+        "widget": {
+          "left": "3%",
+          "right": "29%",
+          "top": "1.5%",
+          "bottom": "89.5%"
+        },
+        "id": "factorTitle",
+        "text": "",
+        "styleSlot": "academy.factordraw.label.title"
+      },
+      {
+        "type": "label",
+        "name": "FactorGrade",
+        "widget": {
+          "left": "74%",
+          "right": "3%",
+          "top": "1.5%",
+          "bottom": "89.5%"
+        },
+        "id": "factorGrade",
+        "text": "",
+        "styleSlot": "academy.factordraw.label.bar"
+      },
+      {
+        "type": "label",
+        "name": "FactorNote",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "13.5%",
+          "bottom": "79.5%"
+        },
+        "id": "factorNote",
+        "text": "",
+        "styleSlot": "academy.factordraw.label.small"
+      },
+      {
+        "type": "panel",
+        "name": "FactorCard0",
+        "widget": {
+          "left": "3%",
+          "right": "67%",
+          "top": "22%",
+          "bottom": "28%"
+        },
+        "id": "factorCard0",
+        "skinSlot": "academy.factordraw.card.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "FactorCardFlash0",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": "97%"
+            },
+            "id": "factorCardFlash0",
+            "skinSlot": "academy.factordraw.flash.bg"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardColor0",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "5%",
+              "bottom": "85%"
+            },
+            "id": "factorCardColor0",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.hint"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardTarget0",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "17%",
+              "bottom": "71%"
+            },
+            "id": "factorCardTarget0",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.title2"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardStars0",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "31%",
+              "bottom": "59%"
+            },
+            "id": "factorCardStars0",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.hint"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardWriteback0",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "43%",
+              "bottom": "39%"
+            },
+            "id": "factorCardWriteback0",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.body"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardInherit0",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "64%",
+              "bottom": "22%"
+            },
+            "id": "factorCardInherit0",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.small"
+          },
+          {
+            "type": "panel",
+            "name": "FactorCardFly0",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": "90%",
+              "bottom": "5%"
+            },
+            "id": "factorCardFly0",
+            "skinSlot": "academy.factordraw.fly.bg"
+          },
+          {
+            "type": "panel",
+            "name": "FactorCardDone0",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": "95%",
+              "bottom": 0
+            },
+            "id": "factorCardDone0",
+            "skinSlot": "academy.factordraw.done.bg"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "FactorCard1",
+        "widget": {
+          "left": "35%",
+          "right": "35%",
+          "top": "22%",
+          "bottom": "28%"
+        },
+        "id": "factorCard1",
+        "skinSlot": "academy.factordraw.card.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "FactorCardFlash1",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": "97%"
+            },
+            "id": "factorCardFlash1",
+            "skinSlot": "academy.factordraw.flash.bg"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardColor1",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "5%",
+              "bottom": "85%"
+            },
+            "id": "factorCardColor1",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.hint"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardTarget1",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "17%",
+              "bottom": "71%"
+            },
+            "id": "factorCardTarget1",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.title2"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardStars1",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "31%",
+              "bottom": "59%"
+            },
+            "id": "factorCardStars1",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.hint"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardWriteback1",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "43%",
+              "bottom": "39%"
+            },
+            "id": "factorCardWriteback1",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.body"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardInherit1",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "64%",
+              "bottom": "22%"
+            },
+            "id": "factorCardInherit1",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.small"
+          },
+          {
+            "type": "panel",
+            "name": "FactorCardFly1",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": "90%",
+              "bottom": "5%"
+            },
+            "id": "factorCardFly1",
+            "skinSlot": "academy.factordraw.fly.bg"
+          },
+          {
+            "type": "panel",
+            "name": "FactorCardDone1",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": "95%",
+              "bottom": 0
+            },
+            "id": "factorCardDone1",
+            "skinSlot": "academy.factordraw.done.bg"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "FactorCard2",
+        "widget": {
+          "left": "67%",
+          "right": "3%",
+          "top": "22%",
+          "bottom": "28%"
+        },
+        "id": "factorCard2",
+        "skinSlot": "academy.factordraw.card.bg",
+        "children": [
+          {
+            "type": "panel",
+            "name": "FactorCardFlash2",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": "97%"
+            },
+            "id": "factorCardFlash2",
+            "skinSlot": "academy.factordraw.flash.bg"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardColor2",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "5%",
+              "bottom": "85%"
+            },
+            "id": "factorCardColor2",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.hint"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardTarget2",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "17%",
+              "bottom": "71%"
+            },
+            "id": "factorCardTarget2",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.title2"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardStars2",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "31%",
+              "bottom": "59%"
+            },
+            "id": "factorCardStars2",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.hint"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardWriteback2",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "43%",
+              "bottom": "39%"
+            },
+            "id": "factorCardWriteback2",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.body"
+          },
+          {
+            "type": "label",
+            "name": "FactorCardInherit2",
+            "widget": {
+              "left": "6%",
+              "right": "6%",
+              "top": "64%",
+              "bottom": "22%"
+            },
+            "id": "factorCardInherit2",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.small"
+          },
+          {
+            "type": "panel",
+            "name": "FactorCardFly2",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": "90%",
+              "bottom": "5%"
+            },
+            "id": "factorCardFly2",
+            "skinSlot": "academy.factordraw.fly.bg"
+          },
+          {
+            "type": "panel",
+            "name": "FactorCardDone2",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": "95%",
+              "bottom": 0
+            },
+            "id": "factorCardDone2",
+            "skinSlot": "academy.factordraw.done.bg"
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "name": "FactorEmpty",
+        "widget": {
+          "left": "10%",
+          "right": "10%",
+          "top": "40%",
+          "bottom": "50%"
+        },
+        "id": "factorEmpty",
+        "text": "",
+        "styleSlot": "academy.factordraw.label.hint"
+      },
+      {
+        "type": "label",
+        "name": "FactorTalent",
+        "widget": {
+          "left": "3%",
+          "right": "3%",
+          "top": "75%",
+          "bottom": "18%"
+        },
+        "id": "factorTalent",
+        "text": "",
+        "styleSlot": "academy.factordraw.label.hint"
+      },
+      {
+        "type": "label",
+        "name": "FactorStepInfo",
+        "widget": {
+          "left": "3%",
+          "right": "73%",
+          "top": "85%",
+          "bottom": "6%"
+        },
+        "id": "factorStepInfo",
+        "text": "",
+        "styleSlot": "academy.factordraw.label.small"
+      },
+      {
+        "type": "button",
+        "name": "FactorNext",
+        "widget": {
+          "left": "70%",
+          "right": "3%",
+          "top": "83%",
+          "bottom": "6%"
+        },
+        "id": "factorNext",
+        "skinSlot": "academy.factordraw.btn.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "FactorNextLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "factorNextLabel",
+            "text": "",
+            "styleSlot": "academy.factordraw.label.btn"
+          }
+        ]
+      }
+    ]
+  }
+}

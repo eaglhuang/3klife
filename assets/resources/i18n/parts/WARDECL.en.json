@@ -1,0 +1,7 @@
+{
+  "world.event.war_declare_formal.headline": "{actor} has sent a declaration of war to the lord",
+  "world.event.war_declare_grievance.headline": "{actor} raises arms, accusing the lord of broken faith",
+  "world.event.war_declare.choice.appease": "Send gifts and sue for peace",
+  "world.event.war_declare.choice.fight": "Muster troops and fight",
+  "world.event.war_declare.choice.ally": "Send envoys to ask allies for help"
+}

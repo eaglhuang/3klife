@@ -1,0 +1,16 @@
+{
+  "provisional": true,
+  "note": "12/09 使用者裁定規則；12/11 使用者裁定：傳承掉星維持 25% 機率掉 1 星。係數由 JSON 讀取，程式不寫死。",
+  "minStars": 3,
+  "passChanceByStars": {
+    "3": 0.15,
+    "4": 0.3,
+    "5": 0.5
+  },
+  "starDropChance": 0.25,
+  "minStar": 1,
+  "stackStarCap": 9,
+  "factorSlotCap": 6,
+  "inheritableColors": ["blue", "red"],
+  "fullSlotPolicy": "dropLowestStars"
+}

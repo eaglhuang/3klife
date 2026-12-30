@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "_note": "學府考場趣聞（純資料）。每間學府 8 則（PROG-2-11874 補 2 則）；gradeFit 列出適合的成績等級（S／A／B／C），挑選時只從符合等級的則數中抽；無符合則退回整池。文字在 i18n parts/ACADEXAM.<語系>.json，這裡只放鍵。",
+  "grades": ["S", "A", "B", "C"],
+  "schools": {
+    "ACAD_YINGCHUAN": {
+      "anecdotes": [
+        { "key": "exam.anecdote.yingchuan.1", "gradeFit": ["C", "B"] },
+        { "key": "exam.anecdote.yingchuan.2", "gradeFit": ["S", "A"] },
+        { "key": "exam.anecdote.yingchuan.3", "gradeFit": ["S", "A", "B", "C"] },
+        { "key": "exam.anecdote.yingchuan.4", "gradeFit": ["B", "C"] },
+        { "key": "exam.anecdote.yingchuan.5", "gradeFit": ["C"] },
+        { "key": "exam.anecdote.yingchuan.6", "gradeFit": ["S", "A", "B"] },
+        { "key": "exam.anecdote.yingchuan.7", "gradeFit": ["S", "A", "B"] },
+        { "key": "exam.anecdote.yingchuan.8", "gradeFit": ["B", "C"] }
+      ]
+    },
+    "ACAD_YOUZHOU": {
+      "anecdotes": [
+        { "key": "exam.anecdote.youzhou.1", "gradeFit": ["C", "B"] },
+        { "key": "exam.anecdote.youzhou.2", "gradeFit": ["S", "A"] },
+        { "key": "exam.anecdote.youzhou.3", "gradeFit": ["S", "A", "B", "C"] },
+        { "key": "exam.anecdote.youzhou.4", "gradeFit": ["B", "C"] },
+        { "key": "exam.anecdote.youzhou.5", "gradeFit": ["C"] },
+        { "key": "exam.anecdote.youzhou.6", "gradeFit": ["S", "A", "B"] },
+        { "key": "exam.anecdote.youzhou.7", "gradeFit": ["C", "B"] },
+        { "key": "exam.anecdote.youzhou.8", "gradeFit": ["S", "A"] }
+      ]
+    },
+    "ACAD_JIANGDONG": {
+      "anecdotes": [
+        { "key": "exam.anecdote.jiangdong.1", "gradeFit": ["S", "A"] },
+        { "key": "exam.anecdote.jiangdong.2", "gradeFit": ["B", "C"] },
+        { "key": "exam.anecdote.jiangdong.3", "gradeFit": ["S", "A", "B", "C"] },
+        { "key": "exam.anecdote.jiangdong.4", "gradeFit": ["C"] },
+        { "key": "exam.anecdote.jiangdong.5", "gradeFit": ["B", "C"] },
+        { "key": "exam.anecdote.jiangdong.6", "gradeFit": ["S", "A", "B"] },
+        { "key": "exam.anecdote.jiangdong.7", "gradeFit": ["S", "A", "B"] },
+        { "key": "exam.anecdote.jiangdong.8", "gradeFit": ["B", "C"] }
+      ]
+    },
+    "ACAD_LUOYANG": {
+      "anecdotes": [
+        { "key": "exam.anecdote.luoyang.1", "gradeFit": ["S", "A"] },
+        { "key": "exam.anecdote.luoyang.2", "gradeFit": ["B", "C"] },
+        { "key": "exam.anecdote.luoyang.3", "gradeFit": ["S", "A", "B", "C"] },
+        { "key": "exam.anecdote.luoyang.4", "gradeFit": ["C"] },
+        { "key": "exam.anecdote.luoyang.5", "gradeFit": ["B", "C"] },
+        { "key": "exam.anecdote.luoyang.6", "gradeFit": ["S", "A", "B"] },
+        { "key": "exam.anecdote.luoyang.7", "gradeFit": ["S", "A", "B"] },
+        { "key": "exam.anecdote.luoyang.8", "gradeFit": ["C"] }
+      ]
+    },
+    "ACAD_LONGZHONG": {
+      "anecdotes": [
+        { "key": "exam.anecdote.longzhong.1", "gradeFit": ["S", "A"] },
+        { "key": "exam.anecdote.longzhong.2", "gradeFit": ["S", "A", "B"] },
+        { "key": "exam.anecdote.longzhong.3", "gradeFit": ["S", "A", "B", "C"] },
+        { "key": "exam.anecdote.longzhong.4", "gradeFit": ["B", "C"] },
+        { "key": "exam.anecdote.longzhong.5", "gradeFit": ["C"] },
+        { "key": "exam.anecdote.longzhong.6", "gradeFit": ["B", "C"] },
+        { "key": "exam.anecdote.longzhong.7", "gradeFit": ["S", "A", "B", "C"] },
+        { "key": "exam.anecdote.longzhong.8", "gradeFit": ["B", "C"] }
+      ]
+    }
+  }
+}

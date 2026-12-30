@@ -1,0 +1,489 @@
+{
+  "schema": "mission-def.v1",
+  "id": "DOM_GRANARY_AUDIT",
+  "version": 1,
+  "theme": "domestic",
+  "difficulty": "EASY",
+  "tags": [
+    "domestic",
+    "granary"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：倉廩點查，差額去向依情報揭露。"
+  },
+  "text": {
+    "title": "倉廩點查",
+    "brief": "縣裡的糧倉帳目對不上，上面派你下去查一查。",
+    "detail": "帳上的糧數與倉中的存量差了一截，有人可能在中間動了手腳。你得把差額找出來，同時別得罪倉吏。"
+  },
+  "facts": [
+    {
+      "key": "granary_gap",
+      "label": "糧數的差額",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "帳上寫的數目與倉中所見不太相符，差得不算少。"
+        },
+        {
+          "minIntel": 35,
+          "text": "倉吏說，前年雨大，霉爛的糧都記在了別的帳上。"
+        },
+        {
+          "minIntel": 70,
+          "text": "有一筆糧被登記到了一位已經遷走的人名下。"
+        }
+      ],
+      "decoy": "帳目出錯是常有的事，多半不是人為的。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "pol": 1,
+      "int": 0.5
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": [
+      "reckless"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "STRICT",
+      "weight": 50
+    },
+    {
+      "id": "LENIENT",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_DOM_GRANARY_AUDIT_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "count_grain",
+        "text": "先把倉裡的存糧逐袋點一遍"
+      },
+      "presented": {
+        "hints": [
+          "帳與倉差了一截，還不知道原因"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你一查到底，追回了大半糧食，縣裡的人都說你做事公道。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 70
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "granary_audit_clear",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "STRICT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "差額大致查清，倉吏認了錯，補上了一部分糧。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 35
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "LENIENT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你把帳目理順，縣裡的稅糧交得更順了。",
+                    "effects": [
+                      {
+                        "kind": "officerExp",
+                        "amount": 10
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 6
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "帳目理清了大半，剩下的只好先記下。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "倉吏口風很緊，你翻遍了帳冊也只看出一團亂。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你當眾點破了倉吏的把戲，他聯合同僚反咬一口，你被困在糧倉裡摔傷了腰。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "relation",
+                "target": "faction:county_granary",
+                "delta": -12
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DOM_GRANARY_AUDIT_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "check_ledger",
+        "text": "對照帳冊，找出對不上的地方"
+      },
+      "presented": {
+        "hints": [
+          "倉吏提到前年雨大的舊事"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你一查到底，追回了大半糧食，縣裡的人都說你做事公道。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 70
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "granary_audit_clear",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "STRICT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "差額大致查清，倉吏認了錯，補上了一部分糧。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 35
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "LENIENT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你把帳目理順，縣裡的稅糧交得更順了。",
+                    "effects": [
+                      {
+                        "kind": "officerExp",
+                        "amount": 10
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 6
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "帳目理清了大半，剩下的只好先記下。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "倉吏口風很緊，你翻遍了帳冊也只看出一團亂。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你當眾點破了倉吏的把戲，他聯合同僚反咬一口，你被困在糧倉裡摔傷了腰。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "relation",
+                "target": "faction:county_granary",
+                "delta": -12
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DOM_GRANARY_AUDIT_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "trace_name",
+        "text": "追查遷走之人名下的糧，找出是誰挪用"
+      },
+      "presented": {
+        "hints": [
+          "有一筆糧掛在遷走之人的名下"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你一查到底，追回了大半糧食，縣裡的人都說你做事公道。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 70
+              },
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "set": "granary_audit_clear",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "STRICT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "差額大致查清，倉吏認了錯，補上了一部分糧。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 35
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "LENIENT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你把帳目理順，縣裡的稅糧交得更順了。",
+                    "effects": [
+                      {
+                        "kind": "officerExp",
+                        "amount": 10
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 6
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "帳目理清了大半，剩下的只好先記下。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "倉吏口風很緊，你翻遍了帳冊也只看出一團亂。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你當眾點破了倉吏的把戲，他聯合同僚反咬一口，你被困在糧倉裡摔傷了腰。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "relation",
+                "target": "faction:county_granary",
+                "delta": -12
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "53ee042f-8395-4b34-963e-bbaaaac24613",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "53ee042f-8395-4b34-963e-bbaaaac24613@6c48a",
+      "displayName": "mkt_L2_tree_01_autumn",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "53ee042f-8395-4b34-963e-bbaaaac24613",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "53ee042f-8395-4b34-963e-bbaaaac24613@f9941",
+      "displayName": "mkt_L2_tree_01_autumn",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 1.5,
+        "offsetY": 6,
+        "trimX": 8,
+        "trimY": 10,
+        "width": 243,
+        "height": 139,
+        "rawWidth": 256,
+        "rawHeight": 171,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -121.5,
+            -69.5,
+            0,
+            121.5,
+            -69.5,
+            0,
+            -121.5,
+            69.5,
+            0,
+            121.5,
+            69.5,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            8,
+            161,
+            251,
+            161,
+            8,
+            22,
+            251,
+            22
+          ],
+          "nuv": [
+            0.03125,
+            0.1286549707602339,
+            0.98046875,
+            0.1286549707602339,
+            0.03125,
+            0.9415204678362573,
+            0.98046875,
+            0.9415204678362573
+          ],
+          "minPos": [
+            -121.5,
+            -69.5,
+            0
+          ],
+          "maxPos": [
+            121.5,
+            69.5,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "53ee042f-8395-4b34-963e-bbaaaac24613@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "53ee042f-8395-4b34-963e-bbaaaac24613@6c48a",
+    "compressSettings": {
+      "useCompressTexture": true
+    }
+  }
+}

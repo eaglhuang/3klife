@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "$note": "12/10 量產台詞（美女大會（參賽女將上台前與評後心情））。Sonnet 5.5 Batch 草稿，個性依專案 DIALOGUE_PERSONALITIES 四類（Loyal／Brave／Wise／Playful），每個 kind×個性 4 句，四語系 zh-TW／zh-CN／en／ja。佔位符四語原樣保留。待白話審稿。",
+  "languages": [
+    "zh-TW",
+    "zh-CN",
+    "en",
+    "ja"
+  ],
+  "personalities": [
+    "Loyal",
+    "Brave",
+    "Wise",
+    "Playful"
+  ],
+  "lines": {
+    "beauty.after": {
+      "Brave": [
+        {
+          "zh-TW": "哈哈哈！{general}拿了名次，痛快！今晚這頓酒我請了！",
+          "zh-CN": "哈哈哈！{general}拿了名次，痛快！今晚这顿酒我请了！",
+          "en": "Hahaha! {general} placed in the ranks, how thrilling! Tonight's drinks are on me!",
+          "ja": "はっはっは！{general}が入賞だ、痛快だな！今夜の酒は俺のおごりだ！"
+        },
+        {
+          "zh-TW": "沒選上又怎樣？{general}照樣昂首挺胸，下次再來拚過！",
+          "zh-CN": "没选上又怎样？{general}照样昂首挺胸，下次再来拼过！",
+          "en": "So what if I didn't make it? {general} still holds her head high. Next time, I'll go all out!",
+          "ja": "選ばれなかったからなんだ？{general}は胸を張る。次こそ全力で挑むぞ！"
+        },
+        {
+          "zh-TW": "贏了就是贏了，{general}不客氣，這份光彩我收下啦！",
+          "zh-CN": "赢了就是赢了，{general}不客气，这份光彩我收下啦！",
+          "en": "A win is a win. {general} won't be shy about it, I'm taking this glory!",
+          "ja": "勝ちは勝ちだ。{general}は遠慮しないぞ、この栄誉はありがたくいただく！"
+        },
+        {
+          "zh-TW": "唉，{general}落選了，有點悶。不過睡一覺就好，明天照樣精神！",
+          "zh-CN": "唉，{general}落选了，有点闷。不过睡一觉就好，明天照样精神！",
+          "en": "Aw, {general} didn't get picked, and it stings a bit. But a good sleep will fix it, and I'll be back to full energy tomorrow!",
+          "ja": "あーあ、{general}は落選か、ちょっと悔しいな。でも一眠りすれば平気、明日も元気いっぱいだ！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{general}這次得了名次，我打心底替她高興，她真的很努力。",
+          "zh-CN": "{general}这次得了名次，我打心底替她高兴，她真的很努力。",
+          "en": "{general} placed this time, and I'm truly happy for her. She worked really hard.",
+          "ja": "{general}が入賞したこと、心から嬉しいです。本当によく頑張りました。"
+        },
+        {
+          "zh-TW": "沒選上也沒關係，{general}已經做得很好了，下次再來就是。",
+          "zh-CN": "没选上也没关系，{general}已经做得很好了，下次再来就是。",
+          "en": "Not winning is fine. {general} did well, and there's always next time.",
+          "ja": "選ばれなくても大丈夫。{general}は十分よくやりました。次がありますよ。"
+        },
+        {
+          "zh-TW": "說實話，{general}今天站在台上，穩穩當當的，我看了很安心。",
+          "zh-CN": "说实话，{general}今天站在台上，稳稳当当的，我看了很安心。",
+          "en": "Honestly, {general} stood so steady up there. Watching her put me at ease.",
+          "ja": "正直、{general}は舞台で堂々としていて、見ていて安心しました。"
+        },
+        {
+          "zh-TW": "得名不敢驕傲，{general}說要把這份心意好好記著，繼續踏實做事。",
+          "zh-CN": "得名不敢骄傲，{general}说要把这份心意好好记着，继续踏实做事。",
+          "en": "{general} won't get big-headed about placing. She says she'll remember this and keep working steadily.",
+          "ja": "{general}は入賞しても驕らず、この気持ちを胸に、これからも地道に励むそうです。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "哈哈，{general}這次拿了名次，走路都帶風啦！",
+          "zh-CN": "哈哈，{general}这次拿了名次，走路都带风啦！",
+          "en": "Ha! {general} placed this time, and she's practically floating on air!",
+          "ja": "あはは、{general}は今回入賞して、歩くたびに足取りが軽いよ！"
+        },
+        {
+          "zh-TW": "沒得名也沒關係，{general}說下次換個髮型再戰！",
+          "zh-CN": "没得名也没关系，{general}说下次换个发型再战！",
+          "en": "No ranking? No worries! {general} says she'll come back with a new hairstyle!",
+          "ja": "入賞できなくても平気！{general}は次は髪型を変えて再挑戦だって！"
+        },
+        {
+          "zh-TW": "{general}笑嘻嘻地說：評審眼光有點挑，我再練練笑容！",
+          "zh-CN": "{general}笑嘻嘻地说：评审眼光有点挑，我再练练笑容！",
+          "en": "{general} grins: The judges are picky, I'll just practice my smile some more!",
+          "ja": "{general}はにやり。「審査員は厳しいね、笑顔をもっと磨くよ！」"
+        },
+        {
+          "zh-TW": "今天的{general}最閃亮，連月亮都想借她的光呢！",
+          "zh-CN": "今天的{general}最闪亮，连月亮都想借她的光呢！",
+          "en": "{general} shone the brightest today, even the moon wants to borrow her glow!",
+          "ja": "今日の{general}は一番まぶしい！お月さままで光を借りたがってるよ！"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{general}笑著說：得名固然開心，但我心裡有數，這回是運氣佔了三分。",
+          "zh-CN": "{general}笑着说：得名固然开心，但我心里有数，这回是运气占了三分。",
+          "en": "{general} smiled and said, \"Placing is nice, but I know luck played a part this time.\"",
+          "ja": "{general}は笑って言った。「入賞はうれしいけれど、今回は運が三割ほど味方したと分かっているわ。」"
+        },
+        {
+          "zh-TW": "{general}輕搖團扇：沒上榜也好，風頭太盛，樹大可是會招風的。",
+          "zh-CN": "{general}轻摇团扇：没上榜也好，风头太盛，树大可是会招风的。",
+          "en": "{general} waved her fan gently. \"Missing the list is fine. Too much attention only draws trouble.\"",
+          "ja": "{general}は団扇をそっと揺らした。「入賞を逃したのも悪くないわ。目立ちすぎると面倒を呼ぶもの。」"
+        },
+        {
+          "zh-TW": "{general}抿嘴一笑：這名次我收下了，不過下次輪到誰得意，還很難說呢。",
+          "zh-CN": "{general}抿嘴一笑：这名次我收下了，不过下次轮到谁得意，还很难说呢。",
+          "en": "{general} smirked. \"I'll take this ranking, but who gets to gloat next time is anyone's guess.\"",
+          "ja": "{general}はふっと笑った。「この順位はありがたく頂くわ。でも次に誰が得意になるかは分からないわよ。」"
+        },
+        {
+          "zh-TW": "{general}小聲嘀咕：有點小失落，不過看清了誰的眼光，也算沒白來。",
+          "zh-CN": "{general}小声嘀咕：有点小失落，不过看清了谁的眼光，也算没白来。",
+          "en": "{general} murmured, \"A little disappointed, but seeing whose taste is whose made the trip worthwhile.\"",
+          "ja": "{general}は小声でつぶやいた。「少し残念だけれど、誰の見る目が確かか分かったから、来た甲斐はあったわ。」"
+        }
+      ]
+    },
+    "beauty.before": {
+      "Brave": [
+        {
+          "zh-TW": "緊張？我才不怕！上台就上台，我{general}直接衝！",
+          "zh-CN": "紧张？我才不怕！上台就上台，我{general}直接冲！",
+          "en": "Nervous? Not me! Stage or no stage, {general} is charging right in!",
+          "ja": "緊張？そんなのないよ！舞台だろうと、この{general}は真っ直ぐ突っ込む！"
+        },
+        {
+          "zh-TW": "心跳得好快，不過沒關係，我{general}就愛這種熱鬧！",
+          "zh-CN": "心跳得好快，不过没关系，我{general}就爱这种热闹！",
+          "en": "My heart's pounding, but who cares? {general} loves a good crowd!",
+          "ja": "心臓がバクバクだけど平気！この{general}、にぎやかなのは大好きなんだ！"
+        },
+        {
+          "zh-TW": "都別擋路，輪到我{general}亮相了，讓大家開開眼界！",
+          "zh-CN": "都别挡路，轮到我{general}亮相了，让大家开开眼界！",
+          "en": "Step aside, everyone! It's {general}'s turn, and you're in for a treat!",
+          "ja": "道をあけな！{general}の出番だ、みんなの度肝を抜いてやるよ！"
+        },
+        {
+          "zh-TW": "深呼吸一下，挺起胸膛。我{general}可是響噹噹的人物！",
+          "zh-CN": "深呼吸一下，挺起胸膛。我{general}可是响当当的人物！",
+          "en": "One deep breath, chest out. {general} is a name people remember!",
+          "ja": "深呼吸して、胸を張って。{general}の名は伊達じゃないんだから！"
+        }
+      ],
+      "Loyal": [
+        {
+          "zh-TW": "{general}深吸一口氣，心裡有點緊張，不過我會穩穩地走上去。",
+          "zh-CN": "{general}深吸一口气，心里有点紧张，不过我会稳稳地走上去。",
+          "en": "{general} takes a deep breath. A little nervous, but I'll walk up there steady.",
+          "ja": "{general}は深呼吸した。少し緊張するけど、落ち着いて舞台に上がるよ。"
+        },
+        {
+          "zh-TW": "輪到{general}之前，手心都出汗了，但我不會讓大家失望的。",
+          "zh-CN": "轮到{general}之前，手心都出汗了，但我不会让大家失望的。",
+          "en": "Before {general}'s turn, my palms are sweaty, but I won't let everyone down.",
+          "ja": "{general}の出番の前は手のひらが汗ばむけど、みんなをがっかりさせないよ。"
+        },
+        {
+          "zh-TW": "我是{general}，沒什麼花招，就老老實實把自己最好的一面拿出來。",
+          "zh-CN": "我是{general}，没什么花招，就老老实实把自己最好的一面拿出来。",
+          "en": "I'm {general}. No fancy tricks, just honestly showing my best self.",
+          "ja": "私は{general}。派手な技はないけど、正直に一番良い自分を見せるよ。"
+        },
+        {
+          "zh-TW": "有點期待呢，{general}準備好了，上台就好好做自己吧。",
+          "zh-CN": "有点期待呢，{general}准备好了，上台就好好做自己吧。",
+          "en": "I'm a bit excited. {general} is ready, so I'll just be myself on stage.",
+          "ja": "ちょっと楽しみ。{general}は準備できたし、舞台では自分らしくいくよ。"
+        }
+      ],
+      "Playful": [
+        {
+          "zh-TW": "{general}在後台轉圈圈：心跳比戰鼓還響，哈哈！",
+          "zh-CN": "{general}在后台转圈圈：心跳比战鼓还响，哈哈！",
+          "en": "{general} spins around backstage: my heart's louder than a war drum, haha!",
+          "ja": "{general}は舞台裏でくるくる回る。「心臓が戦太鼓より大きく鳴ってるよ、あはは！」"
+        },
+        {
+          "zh-TW": "{general}整理好髮簪，眨眨眼：今天的冠軍位子，我先坐熱囉！",
+          "zh-CN": "{general}整理好发簪，眨眨眼：今天的冠军位子，我先坐热啦！",
+          "en": "{general} straightens her hairpin and winks: I'll just go warm up that champion's seat for you!",
+          "ja": "{general}は簪を整えてウインク。「優勝の席、先に温めておくね！」"
+        },
+        {
+          "zh-TW": "{general}深呼吸三次，笑著說：別緊張，反正台下的人都比我緊張！",
+          "zh-CN": "{general}深呼吸三次，笑着说：别紧张，反正台下的人都比我紧张！",
+          "en": "{general} takes three deep breaths and grins: don't worry, the crowd out there is more nervous than me!",
+          "ja": "{general}は三回深呼吸して笑う。「大丈夫、客席のみんなの方が私より緊張してるよ！」"
+        },
+        {
+          "zh-TW": "{general}探頭看了看舞台：哇，人好多！我得多笑幾下才夠分。",
+          "zh-CN": "{general}探头看了看舞台：哇，人好多！我得多笑几下才够分。",
+          "en": "{general} peeks at the stage: wow, what a crowd! I'd better smile extra to go around.",
+          "ja": "{general}は舞台をちらりとのぞく。「わあ、人がいっぱい！笑顔を多めに配らなきゃ。」"
+        }
+      ],
+      "Wise": [
+        {
+          "zh-TW": "{general}深吸一口氣，心想：先看場上風向，再決定亮幾分本事。",
+          "zh-CN": "{general}深吸一口气，心想：先看场上风向，再决定亮几分本事。",
+          "en": "{general} took a deep breath and thought: read the room first, then decide how much to show.",
+          "ja": "{general}は深呼吸して思った。まず場の空気を読んで、見せる腕前の加減を決めよう。"
+        },
+        {
+          "zh-TW": "{general}微微一笑：緊張是有點，不過話不說滿，才有餘地嘛。",
+          "zh-CN": "{general}微微一笑：紧张是有点，不过话不说满，才有余地嘛。",
+          "en": "{general} smiled slightly: A bit nervous, sure, but never say it all. Leave some room.",
+          "ja": "{general}はふっと微笑んだ。ちょっと緊張するけど、全部は語らないのが余裕ってものよ。"
+        },
+        {
+          "zh-TW": "{general}看著人群低聲說：大家都在等好戲，那我就慢慢來，不急。",
+          "zh-CN": "{general}看着人群低声说：大家都在等好戏，那我就慢慢来，不急。",
+          "en": "{general} eyed the crowd and murmured: Everyone's waiting for a show, so I'll take my time.",
+          "ja": "{general}は観客を見渡して小声で言った。みんな見どころを待ってるなら、ゆっくり行くわ。"
+        },
+        {
+          "zh-TW": "{general}理了理衣袖：有自信是好事，藏一手更是好事，上場吧。",
+          "zh-CN": "{general}理了理衣袖：有自信是好事，藏一手更是好事，上场吧。",
+          "en": "{general} smoothed her sleeve: Confidence is good, holding a card back is better. Here we go.",
+          "ja": "{general}は袖を整えた。自信は大事、でも一手隠しておくのはもっと大事。さあ、出番よ。"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "source": "../新手開場規格書.md",
+  "indexTitle": "新手開場規格書（分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/新手開場規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-e",
+  "shards": [
+    { "name": "shard-a", "title": "目的、核心概念、流程、分鏡（§1-§4）", "pattern": "^[1-4][.] " },
+    { "name": "shard-b", "title": "劇情對話、名將、因子血統、紅顏（§5-§8）", "pattern": "^[5-8][.] " },
+    { "name": "shard-c", "title": "功能、商業化、介面、資料、檢查、結論（§9-§15）", "pattern": "^(9|1[0-5])[.] " },
+    { "name": "shard-d", "title": "UI 規格、程式規格、劇本文案（§16-§18）", "pattern": "^1[6-8][.] " },
+    { "name": "shard-e", "title": "新方向：生活圈開場（§19）", "pattern": "." }
+  ]
+}

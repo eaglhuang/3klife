@@ -1,0 +1,8 @@
+{
+  "orientation.demo.title": "Orientation Switch Demo",
+  "orientation.demo.auto": "Auto",
+  "orientation.demo.landscape": "Landscape",
+  "orientation.demo.portrait": "Portrait",
+  "orientation.demo.info": "Now: {0}  Design {1}×{2}",
+  "orientation.demo.content": "Center content (resize only, no rebuild)"
+}

@@ -1,0 +1,16 @@
+{
+  "ui.gacha.dup.auto_star_up": "{0}重复，{1} 星升到 {2} 星",
+  "ui.gacha.dup.auto_card": "{0}重复，同名卡 {1}／{2}，集满升星",
+  "ui.gacha.dup.auto_rebirth": "{0}重复，已满 5 星，改走复生",
+  "ui.gacha.result.title": "招募结果",
+  "ui.gacha.result.count_new": "新武将 {0} 位",
+  "ui.gacha.result.count_dup": "重复 {0} 位",
+  "ui.gacha.result.badge_new": "新",
+  "ui.gacha.result.badge_dup": "重复",
+  "ui.gacha.result.tap_hint": "点「新」武将的头像，听他说话",
+  "ui.gacha.result.back_lobby": "回大厅",
+  "ui.gacha.result.repull_ten": "再抽十连",
+  "ui.gacha.result.view_star_up": "看升星",
+  "ui.gacha.dup.auto_summary": "{0} 位重复武将已自动处理：{1}",
+  "ui.gacha.result.repull_cost": "花 {0}｜剩 {1}"
+}

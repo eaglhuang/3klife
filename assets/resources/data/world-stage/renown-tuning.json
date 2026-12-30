@@ -1,0 +1,31 @@
+{
+  "_note": "名聲（renown）數值，全部暫定。範圍 0～100，存讀檔時正規化。renownTermFor() 回傳的答應率加減值給結盟與請援使用（暫定）。",
+  "min": 0,
+  "max": 100,
+  "startValue": 50,
+  "sourceDelta": {
+    "_note": "毀約與攻打盟友依 doc_spec_1596 §5.12（暫定）；其餘來源為暫定值",
+    "betrayAlliance": -30,
+    "attackAlly": -40,
+    "battleWin": 2,
+    "beautyContestRank": {
+      "1": 8,
+      "2": 5,
+      "3": 3,
+      "other": 0
+    }
+  },
+  "reasonKey": {
+    "betrayAlliance": "RENOWN.reason.betrayAlliance",
+    "attackAlly": "RENOWN.reason.attackAlly",
+    "battleWin": "RENOWN.reason.battleWin",
+    "beautyContestRank": "RENOWN.reason.beautyContestRank"
+  },
+  "termBands": [
+    { "minRenown": 0, "term": -0.15 },
+    { "minRenown": 30, "term": -0.05 },
+    { "minRenown": 50, "term": 0 },
+    { "minRenown": 70, "term": 0.05 },
+    { "minRenown": 90, "term": 0.10 }
+  ]
+}

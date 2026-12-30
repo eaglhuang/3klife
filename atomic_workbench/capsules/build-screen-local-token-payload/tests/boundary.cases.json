@@ -1,0 +1,24 @@
+[
+  {
+    "id": "H2U-CAPSULE-BUILD-SCREEN-LOCAL-TOKEN-PAYLOAD:boundary:empty",
+    "kind": "boundary",
+    "title": "buildScreenLocalTokenPayload 空值邊界",
+    "inputSample": "",
+    "expectation": {
+      "mode": "template-contract",
+      "semanticFingerprint": "sf:sha256:0d971292a18c4d584ae50e2fcf8aabce06a2c237a7c0e45200fbc21df70b9a49",
+      "claim": "handles empty or whitespace-only input without crashing"
+    }
+  },
+  {
+    "id": "H2U-CAPSULE-BUILD-SCREEN-LOCAL-TOKEN-PAYLOAD:boundary:formatted",
+    "kind": "boundary",
+    "title": "buildScreenLocalTokenPayload 格式邊界",
+    "inputSample": "  ALPHA , beta  ",
+    "expectation": {
+      "mode": "template-contract",
+      "semanticFingerprint": "sf:sha256:0d971292a18c4d584ae50e2fcf8aabce06a2c237a7c0e45200fbc21df70b9a49",
+      "claim": "handles trimming/casing/format boundary deterministically"
+    }
+  }
+]

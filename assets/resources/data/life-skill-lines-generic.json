@@ -1,0 +1,26 @@
+{
+  "schema": "life-skill-lines-generic.v1",
+  "_comment": "生活技能台詞的通用句：武將缺句、技能檔載入失敗時退回。每語每類至少 3 句，白話口吻。",
+  "locales": {
+    "zh-TW": {
+      "start": ["好，開始吧，我會小心做。", "來，動手了，慢慢來就好。", "準備好了，我們開始。"],
+      "good": ["做得不錯，這次很順手。", "好，成了，比我想的還好。", "這樣就對了，手感來了。"],
+      "fail_or_idle": ["唉，這次不太順，再來一次。", "差了一點，下回再試。", "沒關係，慢慢練就會好。"]
+    },
+    "zh-CN": {
+      "start": ["好，开始吧，我会小心做。", "来，动手了，慢慢来就好。", "准备好了，我们开始。"],
+      "good": ["做得不错，这次很顺手。", "好，成了，比我想的还好。", "这样就对了，手感来了。"],
+      "fail_or_idle": ["唉，这次不太顺，再来一次。", "差了一点，下回再试。", "没关系，慢慢练就会好。"]
+    },
+    "en": {
+      "start": ["Alright, let's begin. I'll take care.", "Here we go. Slow and steady.", "Ready when you are."],
+      "good": ["Nicely done. That went smoothly.", "There, better than I expected.", "That's the feel. Just like that."],
+      "fail_or_idle": ["Hm, not my best. Once more.", "Just a bit off. Next time.", "No worries, practice will get me there."]
+    },
+    "ja": {
+      "start": ["よし、始めよう。丁寧にやるよ。", "さあ、取りかかろう。ゆっくりでいい。", "準備はできた。始めよう。"],
+      "good": ["うまくいった。今回は調子がいい。", "よし、できた。思ったより上出来だ。", "この感じだ。手応えがあるぞ。"],
+      "fail_or_idle": ["うーん、今回はいまいち。もう一回。", "あと少しだったな。次にまた挑もう。", "気にするな、練習すれば上達する。"]
+    }
+  }
+}

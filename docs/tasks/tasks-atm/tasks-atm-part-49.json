@@ -1,0 +1,187 @@
+[
+  {
+    "doc_id": "doc_task_0315",
+    "id": "ATM-0-0014",
+    "title": "ATM 瘦身再開工與規劃真相收斂",
+    "owner": "vs-code-gpt-5.4-mini",
+    "priority": "P0",
+    "status": "done",
+    "type": "governance",
+    "phase": "ATM-0",
+    "created": "2026-05-06",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-06T07:57:58+08:00",
+    "started_by_agent": "GitHubCopilot",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "將 ATM 規劃從完整治理生態先瘦身為 alpha0/alpha1，補上文件真相收斂、核心 schema、confidence gate、3KLife shadow adapter、OSS 實務文件與 H2U dry-run 閘門。",
+    "related": [
+      "ATM-1-0003",
+      "ATM-2-0007",
+      "ATM-2-0008",
+      "ATM-2-0009",
+      "ATM-3-0001",
+      "ATM-4-0005",
+      "ATM-5-0004",
+      "ATM-6-0005"
+    ],
+    "depends": [
+      "ATM-0-0013"
+    ],
+    "acceptance": [
+      "主計畫標出 active/companion/historical 收斂原則與任務數修正",
+      "alpha0/alpha1 成功標準寫入主規劃與 open-source extraction plan",
+      "既有 schema、adapter、release、security、H2U 任務卡補上缺口",
+      "tasks-atm source 與 auto-parts 可重建且通過 encoding/standard gate"
+    ],
+    "deliverables": [
+      "docs/ai_atomic_framework/AI原子框架開發計畫書.md 補強",
+      "docs/ai_atomic_framework/open-source-extraction-plan.md 補強",
+      "docs/agent-briefs/tasks/ATM/ATM-0-0014.md",
+      "相關既有 ATM 任務卡補充",
+      "tasks-atm source 與 auto-parts 同步"
+    ],
+    "notes": "2026-05-06 | 狀態: done | 驗證: tasks-atm source=71/auto-parts=5；crossref rebuild pass；encoding-touched pass；compute-gate standard 8/8 pass | 變更: 補 ATM 瘦身再開工規劃、alpha0/alpha1、truth convergence、confidence gate、shadow adapter、OSS/H2U 任務缺口 | 阻塞: none",
+    "brief": {
+      "style": "classic",
+      "label": "",
+      "summary": "",
+      "position": "",
+      "prereq": ""
+    },
+    "contracts": {
+      "input": [],
+      "output": [],
+      "validation_cmd": "",
+      "rollback_hint": "",
+      "execution_steps": []
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    },
+    "completed_at": "2026-05-06T08:08:07+08:00"
+  },
+  {
+    "doc_id": "doc_task_0346",
+    "id": "ATM-2-0039",
+    "title": "Generated Atom Source Template and Code Path Policy",
+    "owner": "vs-code-gpt-5.4-mini",
+    "priority": "P0",
+    "status": "done",
+    "type": "architecture",
+    "phase": "ATM-2",
+    "created": "2026-05-07",
+    "created_by_agent": "vs-code-gpt-5.4-mini",
+    "started_at": "2026-05-07T15:14:35.1752897+08:00",
+    "started_by_agent": "vs-code-gpt-5.4-mini",
+    "completed_at": "2026-05-08T17:35:00+08:00",
+    "chain_id": "ATM-GENERATOR-PROVENANCE-V1",
+    "chain_step": "1/3",
+    "sensor_triggered_by": "atm-generator-source-gap",
+    "description": "讓 Atom Generator 產出的新原子具備正式 source file template，不再以 spec-only 或 spec-as-code 方式暫代 registry codePaths。",
+    "related": [],
+    "depends": [
+      "ATM-2-0038"
+    ],
+    "acceptance": [],
+    "deliverables": [],
+    "notes": "2026-05-07 | 狀態: open | 驗證: pending | 變更: task-card-opener 產生 HARN rich brief | 阻塞: none\n2026-05-07 | 狀態: in-progress | 驗證: pending | 變更: vs-code-gpt-5.4-mini 開始補 source template/codePaths policy | 阻塞: none\n2026-05-07 | 狀態: done | 驗證: node tests/core/atom-generator.test.mjs / node tests/cli/create.test.mjs / npm run validate:registry-core / npm run validate:generator-provenance / npm test / npm run typecheck / npm run lint pass | 變更: AtomGenerator 產物補 atom.source.mjs，預設 validation command 改跑 source self-check，registry codePaths 不再用 specPath 暫代 | 阻塞: none\n2026-05-08 | ??: done | ??: node tests/core/atom-generator.test.mjs pass?npm.cmd run validate:generator-provenance pass | ??: AtomGenerator source template / codePaths policy ? provenance ?????????task shard ??? | ??: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM generator source template 開卡",
+      "summary": "補齊 generator 的 source file template 與 codePaths policy，讓新原子真正有 spec/code/test/report 四件套。",
+      "position": "ATM-2（generator provenance / source template）",
+      "prereq": "ATM-2-0038"
+    },
+    "contracts": {
+      "input": [
+        "ATM-2-0038 alpha0 已能產生 spec/test/report 並登錄 registry",
+        "目前 dogfood fixture 以 spec path 暫作 codePaths，這只是 alpha0 過渡",
+        "Registry selfVerification 需要穩定 codePaths"
+      ],
+      "output": [
+        "新增 generator source template policy",
+        "AtomGenerator 產物包含正式 source file",
+        "Registry codePaths 不再用 specPath 暫代",
+        "補 fixture 覆蓋 source/code/test/report 四件套"
+      ],
+      "validation_cmd": "node tests/core/atom-generator.test.mjs\\nnode tests/cli/create.test.mjs\\nnpm run validate:registry-core",
+      "rollback_hint": "回退 source template 與 codePaths policy；保留 ATM-2-0038 birth facade，不回退 allocator/create command。",
+      "execution_steps": [
+        "盤點目前 generated atom 檔案組成",
+        "設計 source template 與預設 validation command",
+        "更新 generator 與 tests",
+        "回寫 registry/codePaths policy"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  },
+  {
+    "doc_id": "",
+    "id": "TASK-AAO-0126",
+    "title": "allow release runner outputs as task deliverables",
+    "owner": "codex-gpt-5.4-mini",
+    "priority": "P1",
+    "status": "open",
+    "type": "implementation",
+    "phase": "M16",
+    "created": "2026-06-04",
+    "created_by_agent": "codex-gpt-5.4-mini",
+    "started_at": "",
+    "started_by_agent": "",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "Fix ATM deliverable gate so runner-sync tasks can close done when scoped runner outputs are the real delivery.",
+    "related": [
+      "TASK-AAO-0125",
+      "TASK-AAO-0124"
+    ],
+    "depends": [
+      "TASK-AAO-0125"
+    ],
+    "acceptance": [
+      "TASK-AAO-0125-style historical delivery commit with scoped onefile runner outputs is recognized as a real deliverable",
+      "Non-runner tasks still exclude generic build/runtime noise from deliverable gate",
+      "Regression covers the two onefile runner outputs that changed in TASK-AAO-0125",
+      "No runner build outputs, release artifacts, dist artifacts, runtime locks, or TEAM mirror/import residue are generated or committed by this source card"
+    ],
+    "deliverables": [
+      "packages/cli/src/commands/tasks.ts",
+      "scripts/validate-task-ledger-governance.ts"
+    ],
+    "notes": "2026-06-04 | open | follow-up from TASK-AAO-0125: deliverable gate excludes runner release outputs, blocking runner-sync done closure despite real delivery commit",
+    "brief": {
+      "style": "classic",
+      "label": "",
+      "summary": "",
+      "position": "",
+      "prereq": ""
+    },
+    "contracts": {
+      "input": [],
+      "output": [],
+      "validation_cmd": "",
+      "rollback_hint": "",
+      "execution_steps": []
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  }
+]

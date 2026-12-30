@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "source": "../學府P2接線草案_1207.md",
+  "indexTitle": "學府P2接線草案（12/07）",
+  "keepSourceIntact": true,
+  "type": "markdown-h2",
+  "preambleShard": "preamble",
+  "defaultShard": "preamble",
+  "shards": [
+    { "name": "preamble", "title": "前言", "pattern": "^__never_preamble__$" },
+    { "name": "s1-status", "title": "一、目前狀態", "pattern": "^一、目前狀態$" },
+    { "name": "s2-existing", "title": "二、既有檔與接線點（只讀確認）", "pattern": "^二、既有檔與接線點（只讀確認）$" },
+    { "name": "s3-wiring", "title": "三、各模組的接線點與風險", "pattern": "^三、各模組的接線點與風險$" },
+    { "name": "s4-pm-questions", "title": "四、需要 PM 先裁定的事", "pattern": "^四、需要 PM 先裁定的事$" },
+    { "name": "s5-excluded", "title": "五、本草案不包含的事", "pattern": "^五、本草案不包含的事$" },
+    { "name": "s6-tests", "title": "六、測試影響", "pattern": "^六、測試影響$" }
+  ]
+}

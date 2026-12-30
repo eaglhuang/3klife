@@ -1,0 +1,9 @@
+{
+  "life.practice.fishing.tensionLegend": "張力バー：琥珀色の範囲は糸が切れそう。超えたら放す",
+  "life.practice.fishing.ready": "準備中、{0}秒後に巻き取り開始",
+  "life.practice.fishing.note.complete": "魚が集まった、巻き取り成功！",
+  "life.practice.fishing.note.snapped": "糸が切れた：張力が満タン。約{0}秒以上押し続けると切れる、押しては放そう",
+  "life.practice.fishing.note.neverHeld": "魚がかからなかった：一度も巻き取りボタンを押さなかった。押し続けると進む",
+  "life.practice.fishing.note.short": "巻き取り不足：進行が{0}%まで、ぎりぎり合格には{1}%必要",
+  "life.practice.fishing.note.draw": "時間切れ：進行が半分を超え、ぎりぎり合格"
+}

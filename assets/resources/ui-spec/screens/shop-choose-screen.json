@@ -1,0 +1,18 @@
+{
+  "id": "shop-choose-screen",
+  "version": 1,
+  "uiId": "ShopChoose",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "shop-choose-main",
+  "layoutPortrait": "shop-choose-main.portrait",
+  "skin": "shop-choose-screen.skin",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

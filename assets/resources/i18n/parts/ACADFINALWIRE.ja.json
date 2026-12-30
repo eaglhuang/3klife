@@ -1,0 +1,5 @@
+{
+  "ui.academy.finalalloc.warn_unspent": "まだ {remaining} 点残っています。残りは戦法購入に使えます。終了しますか？",
+  "ui.academy.finalalloc.warn_yes": "終了する",
+  "ui.academy.finalalloc.warn_no": "配分を続ける"
+}

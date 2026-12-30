@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "1.0.0",
+  "screenId": "gacha-ds3",
+  "generatedAt": "2026-11-14T10:40:56.319Z",
+  "verdict": "not-ready",
+  "readinessScore": 0.833,
+  "summary": {
+    "blockerUnits": 3,
+    "actionUnits": 4,
+    "bounded": true,
+    "nextCriticalAction": "capture Cocos Editor target screen and run final compare"
+  },
+  "paths": {
+    "layout": "assets/resources/ui-spec/layouts/gacha-ds3.json",
+    "skin": "assets/resources/ui-spec/skins/gacha-ds3.skin.json",
+    "screen": "assets/resources/ui-spec/screens/gacha-ds3.json",
+    "captureProtocol": "ui-spec-evidence/screens/gacha-ds3.final-capture-protocol.json",
+    "zoneOwnership": "ui-spec-evidence/screens/gacha-ds3.zone-ownership.json",
+    "tabRouting": "assets/resources/ui-spec/screens/gacha-ds3.tab-routing.json",
+    "preload": "ui-spec-evidence/screens/gacha-ds3.preload.json",
+    "performance": "ui-spec-evidence/screens/gacha-ds3.performance.json",
+    "bakeManifest": "ui-spec-evidence/layouts/gacha-ds3.layout.bake-manifest.json",
+    "artAuthorityWaivers": "assets/resources/ui-spec/screens/gacha-ds3.art-authority-waivers.json",
+    "finalVerdict": "artifacts/skill-test-html-to-ucuf/gacha-ds3/gacha-ds3.html-cocos-verdict.json"
+  },
+  "gates": {
+    "finalGate": {
+      "status": "blocker",
+      "pass": false,
+      "workUnits": 1,
+      "summary": "no measured Cocos Editor final compare verdict"
+    },
+    "capture": {
+      "status": "pass",
+      "ok": true,
+      "workUnits": 0,
+      "summary": "capture protocol present",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1
+      },
+      "settleMs": 800,
+      "warnings": [],
+      "errors": []
+    },
+    "zones": {
+      "status": "pass",
+      "workUnits": 0,
+      "summary": "0 waiver-eligible art zones, 0 missing rects",
+      "taxonomy": [
+        "art-authority",
+        "manual-art-asset",
+        "runtime-renderer",
+        "converter-geometry",
+        "source-html-fix",
+        "runtime-bug"
+      ],
+      "byTaxonomy": {
+        "art-authority": 0,
+        "manual-art-asset": 20,
+        "runtime-renderer": 0,
+        "converter-geometry": 0,
+        "source-html-fix": 0,
+        "runtime-bug": 0
+      },
+      "waiverEligibleCount": 0,
+      "eligibleMissingRectCount": 0,
+      "waiverPresent": false,
+      "waiverValidation": null,
+      "samples": []
+    },
+    "tabMounts": {
+      "status": "pass",
+      "workUnits": 0,
+      "summary": "4/4 tab mounts resolve to real layout nodes",
+      "checks": [
+        {
+          "id": "General",
+          "mount": "RightPanel",
+          "exists": true,
+          "matchType": "name",
+          "childPanelClass": "GachaDs3GeneralChildPanel"
+        },
+        {
+          "id": "Legendary",
+          "mount": "RightPanel",
+          "exists": true,
+          "matchType": "name",
+          "childPanelClass": "GachaDs3LegendaryChildPanel"
+        },
+        {
+          "id": "Heroine",
+          "mount": "RightPanel",
+          "exists": true,
+          "matchType": "name",
+          "childPanelClass": "GachaDs3HeroineChildPanel"
+        },
+        {
+          "id": "Support",
+          "mount": "RightPanel",
+          "exists": true,
+          "matchType": "name",
+          "childPanelClass": "GachaDs3SupportChildPanel"
+        }
+      ],
+      "missing": []
+    },
+    "fragmentGeometry": {
+      "status": "pass",
+      "workUnits": 0,
+      "summary": "7 referenced fragments follow fill-root geometry contract",
+      "checks": [
+        {
+          "fragment": "fragments/layouts/gacha-ds3-legendary-pool-panel-legendary",
+          "source": "layout.defaultFragment",
+          "slotId": "BannerSlide_legendary",
+          "status": "pass",
+          "code": "fill-root-ok",
+          "summary": "fragment mount layers fill lazySlot",
+          "recommendation": null,
+          "findings": [],
+          "filePath": "C:\\Users\\User\\3KLife-wt-g4\\assets\\resources\\ui-spec\\fragments\\layouts\\gacha-ds3-legendary-pool-panel-legendary.json",
+          "path": "fragments/layouts/gacha-ds3-legendary-pool-panel-legendary.json"
+        },
+        {
+          "fragment": "fragments/layouts/gacha-ds3-heroine-pool-panel-heroine",
+          "source": "layout.defaultFragment",
+          "slotId": "BannerSlide_heroine",
+          "status": "pass",
+          "code": "fill-root-ok",
+          "summary": "fragment mount layers fill lazySlot",
+          "recommendation": null,
+          "findings": [],
+          "filePath": "C:\\Users\\User\\3KLife-wt-g4\\assets\\resources\\ui-spec\\fragments\\layouts\\gacha-ds3-heroine-pool-panel-heroine.json",
+          "path": "fragments/layouts/gacha-ds3-heroine-pool-panel-heroine.json"
+        },
+        {
+          "fragment": "fragments/layouts/gacha-ds3-support-pool-panel-support",
+          "source": "layout.defaultFragment",
+          "slotId": "BannerSlide_support",
+          "status": "pass",
+          "code": "fill-root-ok",
+          "summary": "fragment mount layers fill lazySlot",
+          "recommendation": null,
+          "findings": [],
+          "filePath": "C:\\Users\\User\\3KLife-wt-g4\\assets\\resources\\ui-spec\\fragments\\layouts\\gacha-ds3-support-pool-panel-support.json",
+          "path": "fragments/layouts/gacha-ds3-support-pool-panel-support.json"
+        },
+        {
+          "fragment": "fragments/layouts/gacha-ds3-general-content",
+          "source": "layout.defaultFragment",
+          "slotId": "RightPanel",
+          "status": "pass",
+          "code": "fill-root-ok",
+          "summary": "fragment mount layers fill lazySlot",
+          "recommendation": null,
+          "findings": [],
+          "filePath": "C:\\Users\\User\\3KLife-wt-g4\\assets\\resources\\ui-spec\\fragments\\layouts\\gacha-ds3-general-content.json",
+          "path": "fragments/layouts/gacha-ds3-general-content.json"
+        },
+        {
+          "fragment": "fragments/layouts/gacha-ds3-legendary-content",
+          "source": "screen.tabRouting",
+          "tabId": "Legendary",
+          "slotId": "RightPanel",
+          "status": "pass",
+          "code": "fill-root-ok",
+          "summary": "fragment mount layers fill lazySlot",
+          "recommendation": null,
+          "findings": [],
+          "filePath": "C:\\Users\\User\\3KLife-wt-g4\\assets\\resources\\ui-spec\\fragments\\layouts\\gacha-ds3-legendary-content.json",
+          "path": "fragments/layouts/gacha-ds3-legendary-content.json"
+        },
+        {
+          "fragment": "fragments/layouts/gacha-ds3-heroine-content",
+          "source": "screen.tabRouting",
+          "tabId": "Heroine",
+          "slotId": "RightPanel",
+          "status": "pass",
+          "code": "fill-root-ok",
+          "summary": "fragment mount layers fill lazySlot",
+          "recommendation": null,
+          "findings": [],
+          "filePath": "C:\\Users\\User\\3KLife-wt-g4\\assets\\resources\\ui-spec\\fragments\\layouts\\gacha-ds3-heroine-content.json",
+          "path": "fragments/layouts/gacha-ds3-heroine-content.json"
+        },
+        {
+          "fragment": "fragments/layouts/gacha-ds3-support-content",
+          "source": "screen.tabRouting",
+          "tabId": "Support",
+          "slotId": "RightPanel",
+          "status": "pass",
+          "code": "fill-root-ok",
+          "summary": "fragment mount layers fill lazySlot",
+          "recommendation": null,
+          "findings": [],
+          "filePath": "C:\\Users\\User\\3KLife-wt-g4\\assets\\resources\\ui-spec\\fragments\\layouts\\gacha-ds3-support-content.json",
+          "path": "fragments/layouts/gacha-ds3-support-content.json"
+        }
+      ],
+      "failures": []
+    },
+    "textBinding": {
+      "status": "warn",
+      "workUnits": 1,
+      "summary": "1/11 dynamic text candidates missing bind/i18n contract",
+      "totalTextNodes": 30,
+      "dynamicCandidateCount": 11,
+      "missingContractCount": 1,
+      "samples": [
+        {
+          "name": "PullSingleCost",
+          "path": "GachaDs3/GachaDs3_body/GachaDs3_div_26/GachaDs3_div_34/BtnPullSingle/GachaDs3_div_35/PullSingleCost",
+          "text": "30"
+        }
+      ]
+    },
+    "visualPolicy": {
+      "status": "pass",
+      "workUnits": 0,
+      "summary": "0 clip/mask geometry entries, 0 small texture entries, 0 unsafe auto-bake entries",
+      "totalEntries": 4,
+      "byBakeAction": {
+        "review-only": 2,
+        "manual-art-asset": 2
+      },
+      "clipGeometryCount": 0,
+      "smallTextureCount": 0,
+      "unsafeAutoBakeCount": 0
+    },
+    "loading": {
+      "status": "blocker",
+      "workUnits": 2,
+      "summary": "performance report stale: nodeCount 94 != actual 63; node-count-blocker: 94 (>60)",
+      "actualLayoutStats": {
+        "nodeCount": 63,
+        "deferredNodeCount": 5,
+        "totalNodeCount": 68,
+        "maxDepth": 8,
+        "colorRectCount": 0,
+        "lazySlotCount": 5,
+        "warmupHints": {
+          "next-frame": 0,
+          "idle": 0,
+          "tab-hover": 0,
+          "manual": 4,
+          "first-frame": 1
+        }
+      },
+      "reportedRendering": {
+        "nodeCount": 94,
+        "deferredNodeCount": 5,
+        "totalNodeCount": 99,
+        "maxDepth": 8,
+        "estimatedDrawCalls": 3,
+        "colorRectCount": 0
+      },
+      "skinSlotCount": 242,
+      "issues": [
+        "performance report stale: nodeCount 94 != actual 63",
+        "node-count-blocker: 94 (>60)"
+      ]
+    }
+  },
+  "issues": [
+    {
+      "severity": "blocker",
+      "code": "final-gate",
+      "summary": "no measured Cocos Editor final compare verdict",
+      "workUnits": 1
+    },
+    {
+      "severity": "warn",
+      "code": "text-binding",
+      "summary": "1/11 dynamic text candidates missing bind/i18n contract",
+      "workUnits": 1
+    },
+    {
+      "severity": "blocker",
+      "code": "loading-performance",
+      "summary": "performance report stale: nodeCount 94 != actual 63; node-count-blocker: 94 (>60)",
+      "workUnits": 2
+    }
+  ]
+}

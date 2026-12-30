@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "../命令上傳與伺服器重演同步協定規格書.md",
+  "indexTitle": "命令上傳與伺服器重演同步協定規格書（SRV-01，分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/命令上傳與伺服器重演同步協定規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-c",
+  "shards": [
+    { "name": "shard-a", "title": "1–3 定位／兩條佇列／命令紀錄格式", "pattern": "^[1-3]\\." },
+    { "name": "shard-b", "title": "4–5 批次上傳與裁決／衝突處理", "pattern": "^[4-5]\\." },
+    { "name": "shard-c", "title": "6–11 種子批次與時間／內容下行／遷移／錯誤碼／待決題／實作卡", "pattern": "." }
+  ]
+}

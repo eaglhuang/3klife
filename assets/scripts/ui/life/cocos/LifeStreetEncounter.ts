@@ -1,0 +1,189 @@
+// @spec-source → 出城逛逛 UX「奇遇」橫式-6～9（PROG-2-12396）
+/**
+ * LifeStreetEncounter — 大街上的奇遇：「！」記號＋左下提示條 → 說話頁（接或不接）→ 玩一局 → 謝禮
+ *
+ * 街上只放「！」與稱呼；說話頁立繪讀 life/street/encounter_npcs/<sprite>，缺圖時不顯示（不用剪影頂）。謝禮只列真的會入帳的（銀兩；熟練度由練習面板自己結算）。
+ * 抽選規則在 core/life/StreetEncounterRoller；這裡只做畫面與把結果寫回存檔。
+ */
+import { Color, Node } from 'cc';
+import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { LifeTalkPage } from './LifeTalkPage';
+import type { TalkPageButton } from './LifeTalkPage';
+import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+import type { PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
+import { declineEncounter, dismissMinor } from '../../../core/life/StreetEncounterRoller';
+import type { StreetEncounterData, StreetEncounterDef, StreetEncounterState } from '../../../core/life/StreetEncounterRoller';
+import { enterStreetEncounter } from '../../../core/life/StreetEncounterPlay';
+import { createLifeRngFor } from '../../../core/life/LifeClock';
+import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
+import { services } from '../../../core/managers/ServiceLoader';
+import dataJson from '../../../../resources/data/street-encounters.json';
+import hotspotsJson from '../../../../resources/data/life-practice-hotspots.json';
+
+const DATA = dataJson as unknown as StreetEncounterData;
+const NPC_NAMES = new Map((dataJson as unknown as { encounters: { id: string; npc: { name: string } }[] }).encounters.map((e) => [e.id, e.npc.name]));
+/** 奇遇人物立繪：life/street/encounter_npcs/<npc.sprite>.png（Texture2D）；沒圖時說話頁維持無立繪 */
+const NPC_SPRITES = new Map((dataJson as unknown as { encounters: { id: string; npc: { sprite?: string } }[] }).encounters.map((e) => [e.id, e.npc.sprite ?? '']));
+const HOTSPOTS = (hotspotsJson as unknown as { hotspots: { skillId: string; game: PracticeGameId }[] }).hotspots;
+
+type SettleHook = { settleWith(result: PracticeResult): void };
+
+export interface StreetEncounterHost {
+    readonly parent: Node;
+    readonly size: () => { w: number; h: number };
+    /** 缺譯時回傳 fallback */
+    readonly tr: (key: string, fallback: string) => string;
+    readonly t: (key: string, ...args: string[]) => string;
+}
+
+export class LifeStreetEncounter {
+    private layer: Node | null = null;
+    private page: LifeTalkPage | null = null;
+    private onStreet = false;
+    private accepted = false;
+
+    public constructor(private readonly host: StreetEncounterHost) {}
+
+    /** 開著說話頁或小遊戲時，街上的點擊不該再挑到人 */
+    public get busy(): boolean {
+        return !!this.page || !!this.host.parent.getChildByName('LifeSkillPractice');
+    }
+
+    /** 換場景時呼叫；只有「剛走進大街」那一下才抽 */
+    public setOnStreet(onStreet: boolean, season: number, slotSeq: number, timeOfDay: string): void {
+        if (onStreet === this.onStreet) return;
+        this.onStreet = onStreet;
+        this.close();
+        if (!onStreet) return;
+        const session = services().session;
+        const state = session.streetEncounterState;
+        const def = enterStreetEncounter(DATA, state, { sceneId: 'mkt_street', timeOfDay, season, firstStreetVisit: !state.firstVisitDone }, createLifeRngFor('*', season, slotSeq, 'street-minor'));
+        session.setStreetEncounterState(state);
+        if (def) this.showOnStreet(def);
+    }
+
+    public close(): void {
+        this.closePage();
+        if (this.layer?.isValid) {
+            this.layer.removeFromParent();
+            this.layer.destroy();
+        }
+        this.layer = null;
+        this.accepted = false;
+    }
+
+    private closePage(): void {
+        this.page?.close();
+        this.page = null;
+    }
+
+    private nameOf(def: StreetEncounterDef): string {
+        return this.host.tr(`life.encounter_street.name.${def.id}`, NPC_NAMES.get(def.id) ?? def.id);
+    }
+
+    private line(def: StreetEncounterDef, key: string): string {
+        return (def.lines[key] ?? []).join('\n');
+    }
+
+    private showOnStreet(def: StreetEncounterDef): void {
+        const { w, h } = this.host.size();
+        const layer = newUiNode('LifeStreetEncounter', this.host.parent);
+        this.layer = layer;
+        const open = (): void => this.openAsk(def);
+        const mark = h * 0.09;
+        this.box(layer, 'Mark', w * 0.1, h * -0.02, mark, mark, new Color(196, 44, 32, 255), '!', mark * 0.65, open);
+        this.box(layer, 'MarkName', w * 0.1 + mark / 2 - w * 0.06, h * -0.02 - h * 0.055, w * 0.12, h * 0.048, new Color(40, 28, 20, 230), this.nameOf(def), h * 0.03, open);
+        const bx = -w / 2 + w * 0.015, by = -h / 2 + h * 0.03;
+        this.box(layer, 'Bar', bx, by, w * 0.33, h * 0.13, new Color(255, 244, 218, 250), '', 0, open);
+        this.text(layer, 'BarTitle', this.host.tr(`life.encounter_street.hint.${def.id}`, `${this.nameOf(def)}好像需要幫忙`), bx + w * 0.012, by + h * 0.065, w * 0.2, h * 0.045, h * 0.031);
+        this.text(layer, 'BarSub', this.host.tr('life.encounter_street.no_penalty', '不幫也沒關係'), bx + w * 0.012, by + h * 0.022, w * 0.2, h * 0.04, h * 0.026);
+        this.box(layer, 'BarGo', bx + w * 0.22, by + h * 0.022, w * 0.1, h * 0.086, new Color(232, 188, 92, 255), this.host.tr('life.encounter_street.go', '過去看看'), h * 0.032, open);
+    }
+
+    private box(parent: Node, name: string, x: number, y: number, w: number, h: number, color: Color, value: string, size: number, onTap: () => void): void {
+        const node = makeBox(parent, name, color);
+        placeBox(node, x, y, w, h);
+        if (value) {
+            const lb = makeLabel(node, 'Text', Math.round(size), color.r > 200 && color.g > 150 ? new Color(52, 32, 12, 255) : new Color(255, 240, 210, 255));
+            lb.string = value;
+            placeBox(lb.node, 0, 0, w, h);
+        }
+        node.on(Node.EventType.TOUCH_END, onTap);
+    }
+
+    private text(parent: Node, name: string, value: string, x: number, y: number, w: number, h: number, size: number): void {
+        const lb = makeLabel(parent, name, Math.round(size), new Color(52, 32, 12, 255), 'left');
+        lb.string = value;
+        placeBox(lb.node, x, y, w, h);
+    }
+
+    private openPage(def: StreetEncounterDef, title: string, line: string, buttons: TalkPageButton[]): void {
+        this.closePage();
+        const { w, h } = this.host.size();
+        const street = this.host.t('life.sign.mkt_street');
+        this.page = new LifeTalkPage(this.host.parent, w, h, {
+            texts: { back: `‹ ${street}`, title, subtitle: this.host.tr('life.encounter_street.subtitle', '街上遇到的人'), name: this.nameOf(def) },
+            portraitPaths: NPC_SPRITES.get(def.id) ? [`life/street/encounter_npcs/${NPC_SPRITES.get(def.id)}/texture`] : [],
+            bond: null,
+            line,
+            buttons,
+            onBack: () => this.closePage(),
+        });
+    }
+
+    private openAsk(def: StreetEncounterDef): void {
+        const silver = Number(def.reward.silver) || 0;
+        const task = `${this.host.tr('life.encounter_street.task', '要做的事：玩一局')}${this.host.t(`life.skill.${def.task.skill}`)}`;
+        const reward = `${this.host.tr('life.encounter_street.reward', '謝禮：銀兩')} ${silver}`;
+        const text = `${this.line(def, this.accepted ? 'accept' : 'ask')}\n\n${task}\n${reward}`;
+        this.openPage(def, this.nameOf(def), text, [
+            { name: 'EncounterDecline', title: this.host.tr('life.encounter_street.decline', '先不了'), sub: this.host.tr('life.encounter_street.decline_sub', '沒有損失'), onTap: () => this.decline(def) },
+            { name: 'EncounterAccept', title: this.host.tr('life.encounter_street.accept', '我來幫忙'), sub: this.host.tr('life.encounter_street.accept_sub', '接下這件事'), primary: true, onTap: () => this.play(def) },
+        ]);
+    }
+
+    private decline(def: StreetEncounterDef): void {
+        const session = services().session;
+        const state: StreetEncounterState = session.streetEncounterState;
+        declineEncounter(DATA, state, def.id, state.season);
+        session.setStreetEncounterState(state);
+        void session.save();
+        this.close();
+    }
+
+    private play(def: StreetEncounterDef): void {
+        const skillId = def.task.skill ?? '';
+        const game = HOTSPOTS.find((s) => s.skillId === skillId)?.game;
+        if (!game) return;
+        this.accepted = true;
+        this.closePage();
+        let won = false;
+        const panel = LifeSkillPracticePanel.open(this.host.parent, this.host.t, () => { if (won) void this.finish(def); else this.openAsk(def); }, {
+            generalId: PROTAGONIST_PRACTICE_ID,
+            game,
+            skillId,
+        }) as unknown as SettleHook;
+        // 練習面板沒有對外回報成敗；在這個實例上接一層（面板檔案不動，tests 鎖住方法名）
+        const settle = panel.settleWith.bind(panel);
+        panel.settleWith = (result) => {
+            won = won || result.outcome === 'success';
+            settle(result);
+        };
+    }
+
+    /** 做成了：人物先收掉、銀兩入帳，再開謝禮頁 */
+    private async finish(def: StreetEncounterDef): Promise<void> {
+        const session = services().session;
+        const state = session.streetEncounterState;
+        dismissMinor(state, def.id);
+        session.setStreetEncounterState(state);
+        this.close();
+        const silver = Number(def.reward.silver) || 0;
+        if (silver > 0) await services().api.cmd('wallet.earn', { currency: 'silver', amount: silver, reason: 'street-encounter' });
+        await session.save();
+        if (!this.host.parent.isValid || !this.onStreet) return;
+        this.openPage(def, this.host.tr('life.encounter_street.done', '幫上忙了'), `${this.line(def, 'thanks')}\n\n${this.host.tr('life.encounter_street.got', '收到銀兩')} +${silver}`, [
+            { name: 'EncounterTake', title: this.host.tr('life.encounter_street.take', '收下謝禮'), sub: '', primary: true, onTap: () => this.closePage() },
+        ]);
+    }
+}

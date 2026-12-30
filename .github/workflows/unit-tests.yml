@@ -1,0 +1,64 @@
+name: Unit Tests
+
+# tests/run-cli.ts 全量單元測試（PROG-2-11152）。
+# 型別檢查由 ATM Governance 負責，這裡只執行斷言（--transpile-only）。
+# 刻意不設 paths：測試會讀資料檔、i18n、圖檔與整個 assets/scripts。
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unit-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # i18n 閘門（重複 zhTW 警告、翻譯權限檢查）要和 master 比對；只抓 master 一層，不拉全歷史。
+      - name: Fetch base branch for i18n gates
+        run: |
+          git fetch --no-tags --depth=2 origin ${{ github.sha }}
+          git fetch --no-tags --depth=1 origin master:refs/remotes/origin/master
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # run-cli 以 process.exit() 收尾；Linux 上寫到管線是非同步的，報表尾端（含總計與失敗案）
+      # 會被截掉。寫到檔案是同步的，所以先落檔再印出。
+      - name: Run unit tests
+        run: npm run test:unit > unit-tests.log 2>&1
+
+      - name: Show test report
+        if: always()
+        run: cat unit-tests.log
+
+      # 失敗時把失敗的測試名稱與原因印在日誌最後（含 ::error:: 註解與 Job Summary）；
+      # 本步驟只負責顯示，job 仍由上面的 Run unit tests 步驟的 exit code 判失敗。
+      - name: Summarize failed tests
+        if: failure()
+        run: node tools_node/extract-unit-test-failures.js unit-tests.log --github
+
+      - name: Upload unit test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-tests-log
+          path: unit-tests.log
+          retention-days: 7
+          if-no-files-found: ignore

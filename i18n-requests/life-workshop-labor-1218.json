@@ -1,0 +1,40 @@
+{
+  "task": "life-workshop-labor-1218",
+  "requests": [
+    {
+      "key": "life.workshop.work",
+      "zhTW": "打工 {0}點 金+{1}",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "工坊選單：打工，{0}=行動點 {1}=金幣 {2}=經驗"
+    },
+    {
+      "key": "life.workshop.play",
+      "zhTW": "進去玩技能玩法",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "工坊選單：技能玩法入口（hook）"
+    },
+    {
+      "key": "life.workshop.done",
+      "zhTW": "打工完成：金 +{0}，經驗 +{1}",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "打工完成提示"
+    },
+    {
+      "key": "life.workshop.ap_out",
+      "zhTW": "這季行動點用完了",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "行動點用完提示"
+    },
+    {
+      "key": "life.workshop.play_soon",
+      "zhTW": "技能玩法尚未開放",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "技能玩法沒有入口時的佔位提示"
+    }
+  ]
+}

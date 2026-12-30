@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "note": "美女大會賽程、評分權重、名次獎品與觀眾歡呼語（暫定數值，道具 id 暫定）。規格見 docs/遊戲規格文件/系統規格書/美女大會比賽規則規格書.md。數值細節以 beauty-contest/beauty-contest-config.json 為準。",
+  "stages": [
+    {
+      "id": "preliminary",
+      "name": { "zh-TW": "初賽（海選）", "zh-CN": "初赛（海选）", "en": "Preliminary Round", "ja": "予選（海選）" },
+      "entrants": 64,
+      "advance": 32,
+      "rule": "綜合分取前 32 人晉級"
+    },
+    {
+      "id": "semifinal",
+      "name": { "zh-TW": "複賽（才藝與內涵）", "zh-CN": "复赛（才艺与内涵）", "en": "Semifinal (Talent and Grace)", "ja": "準決勝（才芸と教養）" },
+      "entrants": 32,
+      "advance": 16,
+      "rule": "同門加持先套用，再取前 16 人"
+    },
+    {
+      "id": "revival",
+      "name": { "zh-TW": "復活戰", "zh-CN": "复活战", "en": "Revival Match", "ja": "敗者復活戦" },
+      "maxSlots": 2,
+      "minPopularity": 60,
+      "rule": "複賽落選且人氣達門檻者，依應援分挑戰第 16 名"
+    },
+    {
+      "id": "final",
+      "name": { "zh-TW": "決賽（巔峰總決選）", "zh-CN": "决赛（巅峰总决选）", "en": "Grand Final", "ja": "決勝戦（頂上決戦）" },
+      "entrants": 16,
+      "advance": 8,
+      "topRanks": 8,
+      "rule": "含隨機臨場波動；取冠、亞、季與前八強"
+    }
+  ],
+  "sixteenGuarantee": {
+    "minCommoners": 6,
+    "rule": "16 強中素人不足時，以複賽落選素人中綜合分最高者遞補"
+  },
+  "scoring": {
+    "components": [
+      { "id": "talent", "weight": 0.35, "label": { "zh-TW": "才藝分", "zh-CN": "才艺分", "en": "Talent", "ja": "才芸点" } },
+      { "id": "judgePreference", "weight": 0.5, "label": { "zh-TW": "評審偏好", "zh-CN": "评审偏好", "en": "Judges' Taste", "ja": "審査員の好み" }, "basedOn": ["poetry", "poise"], "basedOnWeights": [0.25, 0.25] },
+      { "id": "popularity", "weight": 0.15, "label": { "zh-TW": "觀眾人氣", "zh-CN": "观众人气", "en": "Crowd Favor", "ja": "観客人気" } }
+    ],
+    "tieBreak": ["talent", "code"]
+  },
+  "prizes": {
+    "ranks": [
+      {
+        "rank": 1,
+        "label": { "zh-TW": "冠軍", "zh-CN": "冠军", "en": "Champion", "ja": "優勝" },
+        "silver": 600,
+        "affinity": 10,
+        "titleKey": "beautycontest.title.courtesan",
+        "title": { "zh-TW": "花魁", "zh-CN": "花魁", "en": "Flower Queen", "ja": "花魁" },
+        "itemId": "beautycontest.treasure.qin",
+        "itemIdProvisional": true
+      },
+      {
+        "rank": 2,
+        "label": { "zh-TW": "亞軍", "zh-CN": "亚军", "en": "Runner-up", "ja": "準優勝" },
+        "silver": 400,
+        "affinity": 7,
+        "titleKey": "beautycontest.title.famous_singer",
+        "title": { "zh-TW": "名伶", "zh-CN": "名伶", "en": "Famous Songstress", "ja": "名妓" },
+        "itemId": "beautycontest.treasure.fan",
+        "itemIdProvisional": true
+      },
+      {
+        "rank": 3,
+        "label": { "zh-TW": "季軍", "zh-CN": "季军", "en": "Third Place", "ja": "第三位" },
+        "silver": 250,
+        "affinity": 5,
+        "titleKey": "beautycontest.title.talented_lady",
+        "title": { "zh-TW": "才女", "zh-CN": "才女", "en": "Talented Lady", "ja": "才女" },
+        "itemId": "beautycontest.treasure.robe",
+        "itemIdProvisional": true
+      }
+    ],
+    "rankFourToEight": {
+      "rankRange": [4, 8],
+      "label": { "zh-TW": "四強", "zh-CN": "四强", "en": "Top Eight", "ja": "四強" },
+      "silver": 100,
+      "affinity": 3,
+      "titleKey": "beautycontest.title.fine_beauty",
+      "title": { "zh-TW": "佳人", "zh-CN": "佳人", "en": "Fine Beauty", "ja": "佳人" },
+      "itemId": null,
+      "itemIdProvisional": true
+    },
+    "outsideTop8": null
+  },
+  "crowdCheers": {
+    "zh-TW": [
+      "好耶！這一身打扮真是絕了！",
+      "琴聲一起，滿場都安靜下來了。",
+      "這位姑娘一笑，連花都要害羞。",
+      "哇，剛剛那個轉身，我的心都漏跳一拍！",
+      "不愧是名門出身，儀態好到挑不出毛病。",
+      "加油！我替她捏了一把汗！",
+      "這首詞唸得真好，有股江南的味道。",
+      "誰說鄉野出不了美人，今天我服了。",
+      "再來一個！再來一個！",
+      "台上的姑娘眼神裡有股倔強，我喜歡。",
+      "前面的人擋到了，讓我擠一擠看清楚！",
+      "好詩好詩，文采不輸書院的先生。",
+      "聽說這位是道場的弟子，難怪身手不凡。",
+      "這場比完，我明天還要再來！",
+      "風從湖上吹過來，好舒服。",
+      "小聲點，別吵到評審大人。",
+      "這一下收得漂亮，我鼓掌鼓到手痛。",
+      "我支持的那位還在台上，快快快，撐住！",
+      "不只會跳舞，連說話都讓人想多聽幾句。",
+      "今天這場盛會，真是不虛此行！"
+    ],
+    "zh-CN": [
+      "好耶！这一身打扮真是绝了！",
+      "琴声一起，满场都安静下来了。",
+      "这位姑娘一笑，连花都要害羞。",
+      "哇，刚刚那个转身，我的心都漏跳一拍！",
+      "不愧是名门出身，仪态好到挑不出毛病。",
+      "加油！我替她捏了一把汗！",
+      "这首词念得真好，有股江南的味道。",
+      "谁说乡野出不了美人，今天我服了。",
+      "再来一个！再来一个！",
+      "台上的姑娘眼神里有股倔强，我喜欢。",
+      "前面的人挡到了，让我挤一挤看清楚！",
+      "好诗好诗，文采不输书院的先生。",
+      "听说这位是道场的弟子，难怪身手不凡。",
+      "这场比完，我明天还要再来！",
+      "风从湖上吹过来，好舒服。",
+      "小声点，别吵到评审大人。",
+      "这一下收得漂亮，我鼓掌鼓到手痛。",
+      "我支持的那位还在台上，快快快，撑住！",
+      "不只会跳舞，连说话都让人想多听几句。",
+      "今天这场盛会，真是不虚此行！"
+    ],
+    "en": [
+      "Wow, that outfit is simply stunning!",
+      "The moment the zither started, the whole hall fell silent.",
+      "When she smiles, even the flowers look shy.",
+      "That turn just now made my heart skip a beat!",
+      "A noble upbringing shows. Her poise is flawless.",
+      "Come on! I'm holding my breath for her!",
+      "Such a lovely verse, with a touch of Jiangnan charm.",
+      "Who says the countryside can't produce beauties? I'm convinced.",
+      "Encore! Encore!",
+      "That girl on stage has a stubborn spark in her eyes. I like it.",
+      "Someone's blocking the view. Let me squeeze through!",
+      "What fine poetry, worthy of any academy scholar.",
+      "I hear she's a disciple of a dojo. No wonder she's so skilled.",
+      "I'll be back tomorrow for sure after this!",
+      "The breeze off the lake feels wonderful.",
+      "Keep it down, don't disturb the honorable judges.",
+      "What a beautiful finish! My hands are sore from clapping.",
+      "The one I'm cheering for is still on stage. Hang in there!",
+      "She doesn't just dance well, her words make you want to keep listening.",
+      "This gathering was well worth the trip!"
+    ],
+    "ja": [
+      "わあ、この装いは本当に見事！",
+      "琴の音が響くと、会場がすっと静まり返った。",
+      "あの子が笑うと、花まで恥ずかしがりそう。",
+      "今の振り向きざま、胸がどきっとした！",
+      "さすが名門の出だけあって、所作に隙がない。",
+      "がんばれ！思わず手に汗を握るよ！",
+      "なんて素敵な詩だろう、江南の風情がある。",
+      "田舎から美人は出ないなんて誰が言った？参りました。",
+      "アンコール！アンコール！",
+      "舞台の娘の眼差しには芯の強さがある。好きだな。",
+      "前の人が邪魔で見えない、ちょっと通して！",
+      "いい詩だ、書院の先生にも負けていない。",
+      "道場の弟子だと聞いた、なるほど腕が立つわけだ。",
+      "この試合を見たら、明日もまた来なくちゃ！",
+      "湖から吹く風が心地いいね。",
+      "お静かに、審査の方々の邪魔になりますよ。",
+      "締めの一振りが見事だ、拍手で手が痛い。",
+      "応援している子がまだ舞台にいる。頑張れ、踏ん張って！",
+      "踊りだけでなく、話し方にも聞き入ってしまう。",
+      "今日の盛会は、来た甲斐があった！"
+    ]
+  }
+}

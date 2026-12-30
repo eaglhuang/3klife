@@ -1,0 +1,15 @@
+{
+  "ui.academy.codex.grade.name": "結業評級冊",
+  "ui.academy.codex.grade.hint": "每種評級都畢業一次，連 C 也算，丟臉也是收藏",
+  "ui.academy.codex.origin.name": "出身冊",
+  "ui.academy.codex.origin.hint": "親生的、孤兒、重生的，各帶一個武將畢業",
+  "ui.academy.codex.event.name": "事件冊",
+  "ui.academy.codex.event.hint": "連鎖事件和外出事件遇到才會亮，沒遇到只有黑影",
+  "ui.academy.codex.factor.name": "傳承因子冊",
+  "ui.academy.codex.factor.hint": "藍、紅因子每一種、每個星數都傳承過一次才算齊",
+  "ui.academy.codex.entry.unknown": "？？？",
+  "ui.academy.codex.entry.grade": "評級 {0}",
+  "ui.academy.codex.entry.factor": "{0}因子 {1} {2}星",
+  "ui.academy.codex.color.blue": "藍",
+  "ui.academy.codex.color.red": "紅"
+}

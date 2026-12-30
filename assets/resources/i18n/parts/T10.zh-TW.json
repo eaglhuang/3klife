@@ -1,0 +1,22 @@
+{
+  "save.recovered.title": "存檔已救回",
+  "save.recovered.body": "剛才的存檔檔損壞了，已自動改用上一份備份繼續。最近一次的進度可能沒有保留，建議到存檔備份匯出一份自己留著。",
+  "save.recovered.ok": "知道了",
+  "save.io.title": "存檔備份",
+  "save.io.hint": "瀏覽器清除資料會讓存檔消失，建議定期匯出一份自己留著。",
+  "save.io.export": "匯出存檔",
+  "save.io.import": "匯入存檔",
+  "save.io.close": "關閉",
+  "save.io.error": "操作失敗，請稍後再試。",
+  "save.io.export.none": "目前沒有存檔可以匯出。",
+  "save.io.export.ok": "已匯出存檔檔，請妥善保存。",
+  "save.io.export.unsupported": "這個環境無法下載檔案。",
+  "save.io.import.ok": "匯入完成，按「開始遊戲」就會從這份存檔繼續。",
+  "save.io.fail.EMPTY": "沒有讀到內容，請選擇存檔檔案。",
+  "save.io.fail.TOO_LARGE": "這個檔案太大，不是存檔檔。",
+  "save.io.fail.NOT_JSON": "這個檔案不是存檔檔。",
+  "save.io.fail.BAD_FORMAT": "這個檔案不是本遊戲匯出的存檔檔。",
+  "save.io.fail.TOO_NEW": "這份存檔來自較新的版本，請先更新遊戲再匯入。",
+  "save.io.fail.BAD_CHECKSUM": "存檔檔內容對不上校驗碼，可能被改過或傳壞了，現有存檔沒有動。",
+  "save.io.fail.INVALID_SAVE": "存檔內容有缺損，無法匯入，現有存檔沒有動。"
+}

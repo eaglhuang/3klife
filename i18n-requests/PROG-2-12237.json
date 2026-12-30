@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12237",
+  "requests": [
+    {
+      "key": "battle.ally.arrived_lanes",
+      "zhTW": "盟軍{0}的援兵從第 {1} 路趕到戰場！",
+      "screen": "battle",
+      "maxWidth": 20,
+      "note": "戰場提示條，援兵到場時顯示；{0} 盟軍武將名，{1} 到場的路號（多路用頓號分隔）。取代 battle.ally.arrived 在到場提示的用法。"
+    }
+  ]
+}

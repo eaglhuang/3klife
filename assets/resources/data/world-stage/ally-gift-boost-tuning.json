@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "_note": "送禮換盟軍答應率（規格 §5.9，12/09 裁決；12/10 PM 校正個性修正為規格值）。全部數值為暫定，待 PM 校準。禮物反應依君主喜好決定：like／neutral／dislike。個性只做小幅修正（百分比整數，130 = ×1.3，70 = ×0.7），且只作用於正向加成。貪財 greed ≥ 70 ×1.3；重信 honor ≥ 80 ×0.7（不收禮也會幫）。",
+  "toneTerm": {
+    "like": 0.10,
+    "neutral": 0.05,
+    "dislike": -0.02
+  },
+  "termCap": 0.15,
+  "termFloor": -0.02,
+  "durationSeasons": 1,
+  "greedThreshold": 70,
+  "greedMultPct": 130,
+  "honorThreshold": 80,
+  "honorMultPct": 70
+}

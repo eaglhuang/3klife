@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12295",
+  "requests": [
+    {
+      "key": "lobby.officer.page.title",
+      "zhTW": "官職詳情",
+      "screen": "lobby_officer_page",
+      "maxWidth": 8,
+      "note": "官職詳情直屏底部面板標題。"
+    }
+  ]
+}

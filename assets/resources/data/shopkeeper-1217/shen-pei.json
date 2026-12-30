@@ -1,0 +1,16 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "shen-pei",
+ "lines": {
+  "tavern": [
+   "坐吧，今天這桌我不收訂金，您可別退回去。"
+  ],
+  "teahouse": [
+   "審大人請坐，這壺茶我可不敢寫信勸您喝。"
+  ],
+  "smithy": [
+   "審大人，您這身骨頭比我的鐵砧還硬啊！"
+  ],
+  "pharmacy": []
+ }
+}

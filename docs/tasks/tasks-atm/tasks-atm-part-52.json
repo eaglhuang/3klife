@@ -1,0 +1,146 @@
+[
+  {
+    "doc_id": "doc_task_0246",
+    "id": "ATM-0-0002",
+    "title": "名詞定義新增 ATM 任務代號",
+    "owner": "GitHubCopilot",
+    "priority": "P0",
+    "status": "done",
+    "type": "governance",
+    "phase": "ATM-0",
+    "created": "2026-05-05",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-06T12:39:11+08:00",
+    "started_by_agent": "vs-insiders-gpt-5.4-mini",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "在名詞定義文件登錄 ATM 系統代號與 ATM-0~6 子系統，讓任務卡 ID 有唯一命名來源。",
+    "related": [],
+    "depends": [
+      "ATM-0-0001"
+    ],
+    "acceptance": [
+      "ATM-0~ATM-6 子系統皆可對回本次開源化工作",
+      "任務卡 ID 格式不在其他文件另行定義"
+    ],
+    "deliverables": [
+      "docs/遊戲規格文件/系統規格書/名詞定義文件.md 新增 ATM 子系統表列"
+    ],
+    "notes": "2026-05-05 | 狀態: open | 驗證: pending | 變更: task-card-opener 產生 HARN rich brief | 阻塞: none\n2026-05-06 | 狀態: done | 驗證: 名詞定義文件已含 ATM 子系統表列 | 變更: JSON shard 同步 MD frontmatter 真相",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM 開源化開卡",
+      "summary": "在名詞定義文件登錄 ATM 系統代號與 ATM-0~6 子系統，讓任務卡 ID 有唯一命名來源。",
+      "position": "ATM-0",
+      "prereq": "ATM-0-0001"
+    },
+    "contracts": {
+      "input": [
+        "上游 core 與 3KLife adapter 邊界已依 Roadmap 釐清"
+      ],
+      "output": [
+        "docs/遊戲規格文件/系統規格書/名詞定義文件.md 新增 ATM 子系統表列"
+      ],
+      "validation_cmd": "npm run check:encoding:touched; node tools_node/compute-gate.js --profile standard --agent-feedback",
+      "rollback_hint": "依 git diff 回退本卡 touched files；若已產生 doc_id，改用 doc-id-registry 工具校正，不手動複製代號。",
+      "execution_steps": [
+        "確認依賴與 scope",
+        "修改或建立對應文件",
+        "跑 encoding 與 standard gate",
+        "回寫 notes"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    },
+    "completed_at": "2026-05-06T12:39:11+08:00"
+  },
+  {
+    "doc_id": "doc_task_0398",
+    "id": "ATM-0-0019",
+    "title": "固定毫秒成本量測與試行基線",
+    "owner": "codex-gpt-5",
+    "priority": "P1",
+    "status": "done",
+    "type": "docs-review",
+    "phase": "ATM-0",
+    "created": "2026-09-15",
+    "created_by_agent": "codex-gpt-5",
+    "started_at": "2026-09-16T02:10:00+08:00",
+    "started_by_agent": "codex-gpt-5",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "固定毫秒成本量測與試行基線；只做 3KLife 操作與審核試行，不授權 ATM source write。",
+    "related": [],
+    "depends": [
+      "ATM-0-0016"
+    ],
+    "acceptance": [
+      "先盤點既有 dashboard/metrics 與 ATM-METRICS-20260915 audit 是否可重用；不新增儀表板或監控框架",
+      "記錄同機器、runner、revision、命令與輸入、cold/warm、樣本數；命令 p50/p95 只作診斷，不直接累加為任務收益",
+      "總耗時採明確起訖的 wall clock；工具與人工分類以區間聯集處理重疊，未知空檔獨立列出",
+      "記錄審核/等待/修正/實作/驗證/整合 ms，以及 token、費用與 unknown；挑選三張試行實作卡及固定驗收，不重開相同功能",
+      "反例：以重疊 0–100 與 50–150 ms 案例驗證聯集是 150 而非 200；更換 runner、缺樣本或缺費用時不得輸出確定收益。",
+      "逐項核對 P1–P6；最多兩輪修正；未執行不宣稱通過。"
+    ],
+    "deliverables": [
+      "docs/ai_atomic_framework/atm-product-proof/review-pilot/cost-baseline.md"
+    ],
+    "notes": "2026-09-16 | 狀態: done | 驗證: Review001 通過；artifact SHA-256 6AF22CA1AFA9EF7314EF05EDB09F91D94643AC692C42BF76FFE2BAB6C16027E8；成本 amount/unit/status 與 provenance 完整；sampleCount UNKNOWN 規則完整 | 變更: 固定 task wall-clock、command/gate p50/p95 診斷、區間 union、審核 overhead、三張試行卡既有入口與成本來源 | 阻塞: 尚未執行 0020–0022 pilot，需另行受控授權",
+    "completed_at": "2026-09-16",
+    "completed_by_agent": "codex-gpt-5",
+    "brief": {
+      "style": "harn-rich",
+      "label": "",
+      "summary": "固定毫秒成本量測與試行基線",
+      "position": "第三方案：獨立跨模型審核，既有 ATM-0 文件系列",
+      "prereq": ""
+    },
+    "contracts": {
+      "input": [
+        "docs/ai_atomic_framework/atm-product-proof/independent-review-pilot-plan.md",
+        "原卡的實際驗收與版本證據；不是自述摘要"
+      ],
+      "output": [
+        "先盤點既有 dashboard/metrics 與 ATM-METRICS-20260915 audit 是否可重用；不新增儀表板或監控框架",
+        "記錄同機器、runner、revision、命令與輸入、cold/warm、樣本數；命令 p50/p95 只作診斷，不直接累加為任務收益",
+        "總耗時採明確起訖的 wall clock；工具與人工分類以區間聯集處理重疊，未知空檔獨立列出",
+        "記錄審核/等待/修正/實作/驗證/整合 ms，以及 token、費用與 unknown；挑選三張試行實作卡及固定驗收，不重開相同功能",
+        "反例：以重疊 0–100 與 50–150 ms 案例驗證聯集是 150 而非 200；更換 runner、缺樣本或缺費用時不得輸出確定收益。",
+        "逐項核對 P1–P6；最多兩輪修正；未執行不宣稱通過。"
+      ],
+      "validation_cmd": "人工逐項核對 ACC 與反例，記錄 PASS/FAIL/UNKNOWN 及證據路徑\\nnode tools_node/check-encoding-touched.js --files docs/ai_atomic_framework/atm-product-proof/review-pilot/cost-baseline.md",
+      "rollback_hint": "最多兩輪修正仍有爭議交 Owner 裁決。只撤回本卡自己的變更，保留失敗紀錄；不回退他人 WIP、不降低驗收。",
+      "execution_steps": [
+        "確認輸入版本與執行權限",
+        "依母計畫 P1-P6 執行本卡唯一結果",
+        "跑正例與反例",
+        "核算耗時並提出最小修正或停止"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [
+        "docs/ai_atomic_framework/atm-product-proof/review-pilot/cost-baseline.md"
+      ],
+      "validation_evidence": [
+        "Review001 通過（SHA-256 6AF22CA1AFA9EF7314EF05EDB09F91D94643AC692C42BF76FFE2BAB6C16027E8）；三張試行卡各有既有入口；量測契約可重跑；不代表 pilot 或產品改善成立"
+      ],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    },
+    "related_plan": "docs/ai_atomic_framework/atm-product-proof/independent-review-pilot-plan.md",
+    "allowed_files": [
+      "docs/ai_atomic_framework/atm-product-proof/review-pilot/cost-baseline.md"
+    ],
+    "targetRepo": "3KLife",
+    "hostKind": "tracking-docs",
+    "executionMode": "manual-review-pilot"
+  }
+]

@@ -1,0 +1,101 @@
+{
+  "type": "container",
+  "name": "HeaderRow",
+  "widget": { "top": 18, "left": 20, "right": 20 },
+  "height": 112,
+  "children": [
+    {
+      "type": "container",
+      "name": "NameTitleColumn",
+      "widget": { "top": 0, "left": 0, "right": 134, "bottom": 12 },
+      "children": [
+        {
+          "type": "container",
+          "name": "NameTitleRow",
+          "widget": { "top": 0, "left": 0, "right": 0 },
+          "height": 62,
+          "children": [
+            { "type": "label", "name": "NameLabel", "widget": { "top": 0, "bottom": 0, "left": 0 }, "width": 218, "styleSlot": "gdv3.label.headerName" },
+            { "type": "label", "name": "TitleLabel", "widget": { "left": 230, "bottom": 12 }, "width": 132, "height": 24, "styleSlot": "gdv3.label.headerTitle" }
+          ]
+        },
+        { "type": "label", "name": "MetaLabel", "widget": { "top": 68, "left": 0, "right": 0 }, "height": 18, "styleSlot": "gdv3.label.headerMeta" }
+      ]
+    },
+    {
+      "type": "container",
+      "name": "MetaColumn",
+      "widget": { "top": 0, "right": 0 },
+      "width": 118,
+      "height": 72,
+      "children": [
+        {
+          "type": "container",
+          "name": "RarityBadgeDock",
+          "widget": { "top": 0, "right": 0 },
+          "width": 84,
+          "height": 30,
+          "children": [
+            {
+              "type": "image",
+              "name": "RarityOuterGlow",
+              "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "skinSlot": "gdv3.rarity.outerGlow"
+            },
+            {
+              "type": "image",
+              "name": "RarityInnerHalo",
+              "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "skinSlot": "gdv3.rarity.innerHalo"
+            },
+            {
+              "type": "image",
+              "name": "RarityTitleChip",
+              "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "skinSlot": "gdv3.rarity.titleChip"
+            },
+            {
+              "type": "label",
+              "name": "RarityTitleChipLabel",
+              "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "styleSlot": "gdv3.label.rarityTitleChip",
+              "text": "神"
+            },
+            {
+              "type": "image",
+              "name": "RarityBadgeUnderlay",
+              "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "skinSlot": "gdv3.rarity.badge.underlay"
+            },
+            {
+              "type": "panel",
+              "name": "RarityBadge",
+              "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "skinSlot": "gdv3.rarity.badge",
+              "layout": { "type": "vertical", "paddingTop": 3, "paddingBottom": 3, "paddingLeft": 8, "paddingRight": 8 },
+              "children": [
+                { "type": "label", "name": "RarityBadgeLabel", "width": "100%", "height": 22, "styleSlot": "gdv3.label.rarityBadge" }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "container",
+          "name": "RarityStars",
+          "widget": { "top": 38, "right": 0 },
+          "width": 94,
+          "height": 20,
+          "layout": { "type": "horizontal", "spacing": 3 },
+          "children": [
+            { "type": "image", "name": "Star1", "width": 16, "height": 16, "skinSlot": "gdv3.rarity.star" },
+            { "type": "image", "name": "Star2", "width": 16, "height": 16, "skinSlot": "gdv3.rarity.star" },
+            { "type": "image", "name": "Star3", "width": 16, "height": 16, "skinSlot": "gdv3.rarity.star" },
+            { "type": "image", "name": "Star4", "width": 16, "height": 16, "skinSlot": "gdv3.rarity.star" },
+            { "type": "image", "name": "Star5", "width": 16, "height": 16, "skinSlot": "gdv3.rarity.star.dim" }
+          ]
+        }
+      ]
+    },
+    { "type": "image", "name": "HeaderDivider", "widget": { "left": 0, "right": 0, "bottom": 0 }, "height": 1, "skinSlot": "gdv3.detail.divider" }
+  ]
+}

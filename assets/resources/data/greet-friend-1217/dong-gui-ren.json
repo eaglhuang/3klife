@@ -1,0 +1,15 @@
+{
+ "schema": "greet.v1",
+ "generalId": "dong-gui-ren",
+ "lines": {
+  "greet_friend": [
+   "你來啦，見到你心裡踏實多了。",
+   "好久沒說話了，今日氣色還好嗎？",
+   "能在這兒遇見你，我很歡喜。"
+  ],
+  "greet_friend_busy": [
+   "見你在忙，我不擾你了。",
+   "路過看看你，改日再聊。"
+  ]
+ }
+}

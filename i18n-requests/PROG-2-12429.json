@@ -1,0 +1,117 @@
+{
+  "task": "PROG-2-12429",
+  "requests": [
+    {
+      "key": "life.child.page.back",
+      "zhTW": "回家中",
+      "screen": "life-child-born",
+      "maxWidth": 7,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.title",
+      "zhTW": "孩子出生了",
+      "screen": "life-child-born",
+      "maxWidth": 9,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.sub_boy",
+      "zhTW": "等了 {0} 季，是個男孩",
+      "screen": "life-child-born",
+      "maxWidth": 17,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.sub_girl",
+      "zhTW": "等了 {0} 季，是個女孩",
+      "screen": "life-child-born",
+      "maxWidth": 17,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.line_boy",
+      "zhTW": "你看他精神多好，以後一定比你還能跑！",
+      "screen": "life-child-born",
+      "maxWidth": 22,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.line_girl",
+      "zhTW": "你看她精神多好，以後一定比你還能跑！",
+      "screen": "life-child-born",
+      "maxWidth": 22,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.ask_boy",
+      "zhTW": "快幫他取個好名字。",
+      "screen": "life-child-born",
+      "maxWidth": 13,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.ask_girl",
+      "zhTW": "快幫她取個好名字。",
+      "screen": "life-child-born",
+      "maxWidth": 13,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.hint",
+      "zhTW": "孩子的名字（2 到 4 個字）",
+      "screen": "life-child-born",
+      "maxWidth": 19,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.swap",
+      "zhTW": "換一個",
+      "screen": "life-child-born",
+      "maxWidth": 7,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.ok",
+      "zhTW": "就叫這個名字",
+      "screen": "life-child-born",
+      "maxWidth": 10,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.err_tooShort",
+      "zhTW": "名字太短了",
+      "screen": "life-child-born",
+      "maxWidth": 9,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.err_tooLong",
+      "zhTW": "名字太長了",
+      "screen": "life-child-born",
+      "maxWidth": 9,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.err_surname",
+      "zhTW": "要跟著爹或娘的姓",
+      "screen": "life-child-born",
+      "maxWidth": 12,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.err_blocked",
+      "zhTW": "換個字吧",
+      "screen": "life-child-born",
+      "maxWidth": 8,
+      "note": "孩子出生取名頁"
+    },
+    {
+      "key": "life.child.page.err_notFound",
+      "zhTW": "這個名字已經定下來了",
+      "screen": "life-child-born",
+      "maxWidth": 14,
+      "note": "孩子出生取名頁"
+    }
+  ]
+}

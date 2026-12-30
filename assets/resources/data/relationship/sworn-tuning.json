@@ -1,0 +1,19 @@
+{
+  "_status": "暫定",
+  "_note": "結拜（桃園式）數值。好感門檻由呼叫端以參數傳入，此處的 affinityThreshold 只是預設值。",
+  "affinityThreshold": 60,
+  "minMembers": 2,
+  "maxMembers": 3,
+  "highRarities": ["SSR", "UR"],
+  "incompatiblePersonalityPairs": [
+    ["ambitious", "righteous"],
+    ["proud", "gentle"]
+  ],
+  "loyaltyMax": 100,
+  "sameFieldRange": 3,
+  "attackPctPerBrother": 0.05,
+  "defensePctPerBrother": 0.05,
+  "maxBrothersCounted": 2,
+  "relayCooldownTicks": 30,
+  "relayKinds": ["GREET", "WORRY", "TOAST", "LETTER"]
+}

@@ -1,0 +1,15 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "zhang-liao",
+ "lines": {
+  "tavern": [
+   "八百人衝陣，這杯酒我請，先乾為敬！",
+   "將軍坐，今天這壺酒管夠，咱不談規矩。"
+  ],
+  "teahouse": [],
+  "smithy": [
+   "您這身手配我這爐火，保證件件都是利器。"
+  ],
+  "pharmacy": []
+ }
+}

@@ -1,0 +1,457 @@
+{
+  "schema": "mission-def.v1",
+  "id": "MIL_RIVER_WATCH",
+  "version": 1,
+  "theme": "military",
+  "difficulty": "EASY",
+  "tags": [
+    "military",
+    "watch"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：河岸瞭望，燈火規律依情報揭露。"
+  },
+  "text": {
+    "title": "河岸瞭望",
+    "brief": "河對岸的燈火這幾晚來得特別早，守將要你去看一看是什麼狀況。",
+    "detail": "你要帶幾個人上河岸的瞭望台，記下燈火的數目與方向。看清楚了，才好決定要不要報上去。"
+  },
+  "facts": [
+    {
+      "key": "beacon_pattern",
+      "label": "燈火的排列",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "燈火一明一暗，看不出有什麼規律。"
+        },
+        {
+          "minIntel": 35,
+          "text": "燈火的間隔一直很整齊，不像是民間人家點的。"
+        },
+        {
+          "minIntel": 70,
+          "text": "燈火連成一條線，直指上游的渡口，像是在引路。"
+        }
+      ],
+      "decoy": "燈火多半只是漁民夜裡捕魚，不必太緊張。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "lea": 1,
+      "str": 0.4
+    },
+    "preferTags": [
+      "chivalrous"
+    ],
+    "avoidTags": []
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "DAY_WATCH",
+      "weight": 50
+    },
+    {
+      "id": "NIGHT_WATCH",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_MIL_RIVER_WATCH_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "look_across",
+        "text": "先看清對岸有幾處燈火"
+      },
+      "presented": {
+        "hints": [
+          "對岸燈火忽明忽暗，難以判斷"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你的回報很快送到了守將手上，守將當夜就派兵封住了渡口。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "generalExp",
+                "amount": 20
+              },
+              {
+                "kind": "flag",
+                "set": "river_watch_alert",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "DAY_WATCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你把燈火的規律記得清清楚楚，守將對你另眼相看。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "general:watch_captain",
+                        "delta": 6
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "NIGHT_WATCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你在瞭望台上守到天亮，把該記的都記下了。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "燈火看了大半夜，只能記下一部分，回報時還留了疑問。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "夜裡起了霧，什麼都看不清，你只好無功而返。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你在瞭望台上打了盹，醒來時對岸已經有人摸過來，你慌忙逃下台階，扭傷了腳。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_MIL_RIVER_WATCH_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "log_pattern",
+        "text": "記下燈火的間隔與方向"
+      },
+      "presented": {
+        "hints": [
+          "燈火的間隔似乎有規律"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你的回報很快送到了守將手上，守將當夜就派兵封住了渡口。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "generalExp",
+                "amount": 20
+              },
+              {
+                "kind": "flag",
+                "set": "river_watch_alert",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "DAY_WATCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你把燈火的規律記得清清楚楚，守將對你另眼相看。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "general:watch_captain",
+                        "delta": 6
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "NIGHT_WATCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你在瞭望台上守到天亮，把該記的都記下了。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "燈火看了大半夜，只能記下一部分，回報時還留了疑問。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "夜裡起了霧，什麼都看不清，你只好無功而返。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你在瞭望台上打了盹，醒來時對岸已經有人摸過來，你慌忙逃下台階，扭傷了腳。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_MIL_RIVER_WATCH_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "signal_back",
+        "text": "用旗語回報，引出對岸的人"
+      },
+      "presented": {
+        "hints": [
+          "燈火直指上游渡口"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你的回報很快送到了守將手上，守將當夜就派兵封住了渡口。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": 5
+              },
+              {
+                "kind": "generalExp",
+                "amount": 20
+              },
+              {
+                "kind": "flag",
+                "set": "river_watch_alert",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "DAY_WATCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你把燈火的規律記得清清楚楚，守將對你另眼相看。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "general:watch_captain",
+                        "delta": 6
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "NIGHT_WATCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你在瞭望台上守到天亮，把該記的都記下了。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 12
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "燈火看了大半夜，只能記下一部分，回報時還留了疑問。",
+              "effects": [
+                {
+                  "kind": "generalExp",
+                  "amount": 8
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "夜裡起了霧，什麼都看不清，你只好無功而返。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你在瞭望台上打了盹，醒來時對岸已經有人摸過來，你慌忙逃下台階，扭傷了腳。",
+            "effects": [
+              {
+                "kind": "fame",
+                "amount": -4
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

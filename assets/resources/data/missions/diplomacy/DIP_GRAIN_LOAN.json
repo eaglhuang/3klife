@@ -1,0 +1,489 @@
+{
+  "schema": "mission-def.v1",
+  "id": "DIP_GRAIN_LOAN",
+  "version": 1,
+  "theme": "diplomacy",
+  "difficulty": "EASY",
+  "tags": [
+    "diplomacy",
+    "loan"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：向鄰郡借糧，人情與還糧條件隨情報而定。"
+  },
+  "text": {
+    "title": "向鄰郡借糧",
+    "brief": "今年秋收不好，糧倉見底，鄰郡糧倉還有餘裕。",
+    "detail": "借糧不是白拿，你得讓對方覺得這筆帳划得來，還得在明年還得上。"
+  },
+  "facts": [
+    {
+      "key": "granary_surplus",
+      "label": "對方糧倉",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "管糧的小吏只說倉裡還有些存貨，數目不肯透露。"
+        },
+        {
+          "minIntel": 40,
+          "text": "他抱怨前年借出去的糧一直沒還回來。"
+        },
+        {
+          "minIntel": 72,
+          "text": "他悄悄說，郡守更在意的是一份能在年底前交來的人情。"
+        }
+      ],
+      "decoy": "鄰郡其實也很缺糧，只是不願先說出口。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "pol": 1,
+      "cha": 0.5
+    },
+    "preferTags": [
+      "chivalrous"
+    ],
+    "avoidTags": [
+      "reckless"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "PROMISE",
+      "weight": 55
+    },
+    {
+      "id": "PAY_IN_GOLD",
+      "weight": 45
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_DIP_GRAIN_LOAN_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "ask_humbly",
+        "text": "低聲下氣地先去求一求"
+      },
+      "presented": {
+        "hints": [
+          "只知道鄰郡有糧，數目一無所知"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "對方不但借了糧，還主動減了利息，你的名聲也傳開了。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 60
+              },
+              {
+                "kind": "fame",
+                "amount": 4
+              },
+              {
+                "kind": "flag",
+                "set": "grain_loan_kept",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "PROMISE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你立下還糧的字據，對方一口答應。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 35
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "faction:neighbor_county",
+                        "delta": 6
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PAY_IN_GOLD",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你改用黃金抵押，糧價算得不差。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 25
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": -10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "對方只肯借出一小批，還得你自己再想辦法。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "grain",
+                  "amount": 15
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "小吏推說要請示郡守，這一趟白跑了。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你的提議被當成輕慢，對方轉頭向別處借了糧，還放話不再與你往來。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_county",
+                "delta": -12
+              },
+              {
+                "kind": "resource",
+                "res": "gold",
+                "amount": -20
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DIP_GRAIN_LOAN_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "offer_terms",
+        "text": "擬出還糧的條件再談"
+      },
+      "presented": {
+        "hints": [
+          "知道對方前年借糧未還，心有不滿"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "對方不但借了糧，還主動減了利息，你的名聲也傳開了。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 60
+              },
+              {
+                "kind": "fame",
+                "amount": 4
+              },
+              {
+                "kind": "flag",
+                "set": "grain_loan_kept",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "PROMISE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你立下還糧的字據，對方一口答應。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 35
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "faction:neighbor_county",
+                        "delta": 6
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PAY_IN_GOLD",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你改用黃金抵押，糧價算得不差。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 25
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": -10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "對方只肯借出一小批，還得你自己再想辦法。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "grain",
+                  "amount": 15
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "小吏推說要請示郡守，這一趟白跑了。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你的提議被當成輕慢，對方轉頭向別處借了糧，還放話不再與你往來。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_county",
+                "delta": -12
+              },
+              {
+                "kind": "resource",
+                "res": "gold",
+                "amount": -20
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_DIP_GRAIN_LOAN_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "bind_favor",
+        "text": "用人情換一個穩妥的約定"
+      },
+      "presented": {
+        "hints": [
+          "摸清了郡守的心思，知道他看重年底前的人情"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "對方不但借了糧，還主動減了利息，你的名聲也傳開了。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 60
+              },
+              {
+                "kind": "fame",
+                "amount": 4
+              },
+              {
+                "kind": "flag",
+                "set": "grain_loan_kept",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "PROMISE",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你立下還糧的字據，對方一口答應。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 35
+                      },
+                      {
+                        "kind": "relation",
+                        "target": "faction:neighbor_county",
+                        "delta": 6
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "PAY_IN_GOLD",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你改用黃金抵押，糧價算得不差。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "grain",
+                        "amount": 25
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": -10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "對方只肯借出一小批，還得你自己再想辦法。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "grain",
+                  "amount": 15
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "小吏推說要請示郡守，這一趟白跑了。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你的提議被當成輕慢，對方轉頭向別處借了糧，還放話不再與你往來。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:neighbor_county",
+                "delta": -12
+              },
+              {
+                "kind": "resource",
+                "res": "gold",
+                "amount": -20
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-12294",
+  "requests": [
+    {
+      "key": "world.map.seasonAuto.on",
+      "zhTW": "換季自動演：開",
+      "screen": "world-map",
+      "maxWidth": 8,
+      "note": "大地圖按鈕：換季時自動演季末天下（開）。"
+    },
+    {
+      "key": "world.map.seasonAuto.off",
+      "zhTW": "換季自動演：關",
+      "screen": "world-map",
+      "maxWidth": 8,
+      "note": "大地圖按鈕：換季時自動演季末天下（關）。"
+    },
+    {
+      "key": "season_show.auto.label",
+      "zhTW": "第{0}季",
+      "screen": "world-map",
+      "maxWidth": 6,
+      "note": "換季自動演出的季序標籤，{0} 為從 1 起算的季數。"
+    }
+  ]
+}

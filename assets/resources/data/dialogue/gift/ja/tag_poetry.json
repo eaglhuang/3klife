@@ -1,0 +1,770 @@
+{
+ "bian-fu-ren": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集をいただけるなんて素敵ですわ。ありがとうございます。",
+    "詩の一節を口ずさみたくなりますね、大切にいたします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集ですか、お気遣い感謝いたします。ゆっくり読ませていただきますね。",
+    "静かな時間にぴったりですね、ありがとうございます。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cai-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集とは風流ですね、夜ごとに読ませていただきますわ。",
+    "言葉の響きが美しい品は好きです、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-hong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など柄じゃない、そんな物は持て余すぞ。",
+    "風流より腕っぷしだ、これは下げておけ。"
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、詩集？素敵ね、ありがとう。",
+    "文字を追うのは嫌いじゃないのよ、嬉しいわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-jie": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集をくださるなんて、教養のある方ですこと。感謝しますわ。",
+    "家の書棚に加えておきますわ、ありがとう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-pi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩か、文人の嗜みとしては悪くない。受け取ろう。",
+    "詩は才の証だ、よい贈り物だな。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xian": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集ですか、ありがとう。ゆっくり読ませてもらうわ。",
+    "素敵な贈り物ね、大切にするわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cao-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など読んでいる暇はない、軍務に回せ。",
+    "そんな物より兵書を持ってこい、悪く思うな。"
+   ]
+  }
+ },
+ "cao-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集か、いいね！言葉遊びなら任せてくれ、ありがとう。",
+    "美しい詩は心を震わせる、感謝するよ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "chen-dao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩なんぞ読んでも腹は膨れん、受け取れんな。",
+    "戦には役立たん、遠慮しておこう。"
+   ]
+  }
+ },
+ "dong-bai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集？まあ、珍しいわね。気が向いたら読んであげるわ。",
+    "言葉の綾は嫌いじゃないの、ありがとう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fan-shi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩なんて、あんたにしては気が利くじゃない。もらってあげるわ。",
+    "綺麗な詩ね、少しだけ読んでみるわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "fu-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩はどうも苦手でな、遠慮させてもらう。",
+    "読んでも頭に残らんのだ、すまんな。"
+   ]
+  }
+ },
+ "gao-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩集など、戦場では役に立たん。",
+    "風雅を解する性ではない、返しておけ。"
+   ]
+  }
+ },
+ "gongsun-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩か。詩で天下が取れるなら苦労はしない。",
+    "そんな物は要らん、持ち帰れ。"
+   ]
+  }
+ },
+ "gou-fu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩は苦手だ、読むと眠くなってしまう。",
+    "文字ばかりの本は性に合わぬ、すまんな。"
+   ]
+  }
+ },
+ "guo-jia": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集か、人の心を読む手がかりになるな。受け取ろう。",
+    "言葉の選び方は勉強になる、感謝する。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "hu-zun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩なんぞ読んでも戦には勝てん、遠慮しとくぜ。",
+    "書物より剣を持ってこい、すまねえな。"
+   ]
+  }
+ },
+ "hua-tuo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集か、体によい言葉が書いてあるものもあるな、ありがとう。",
+    "詩を読むと心が穏やかになる、感謝しよう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "huang-gai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩はどうも性に合わん、遠慮させてもらう。",
+    "武の道を歩む者に詩は要らぬ、悪いな。"
+   ]
+  }
+ },
+ "huang-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩か、わしは弓の方が好きでな。すまぬ。",
+    "読むより射る方が性に合うのだ、遠慮する。"
+   ]
+  }
+ },
+ "huo-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など読んでも酒の肴にもならん、持ち帰れ。",
+    "詩集は性に合わん、すまねえな。"
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集か！ちょうど暇を持て余していたところだよ、ありがとう。",
+    "言葉の響きは好きだね、大切に読むよ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "kong-rong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集とは有り難い。文の道を語らうのも悪くない。",
+    "言葉の妙を感じられる品だ、感謝しよう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liao-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩か、悪いが俺には縁がない。",
+    "そういうのは遠慮しとくよ、すまんな。"
+   ]
+  }
+ },
+ "liu-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など読んでも敵は倒れんな、受け取らん。",
+    "そんな物で心を揺らすつもりはない。"
+   ]
+  }
+ },
+ "liu-biao": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集か、学問の道を思い出させてくれるな、ありがとう。",
+    "美しい詩は好みだ、感謝する。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "liu-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩は読み慣れていない、すまんな。",
+    "武人には少し難しい品だな、遠慮しよう。"
+   ]
+  }
+ },
+ "liu-zhang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集とは珍しい、しばし読みふけるとしよう。",
+    "ありがたく受け取るよ、感謝する。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lu-xun": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集か、文を磨くのは大事なことだ。ありがたく読ませてもらう。",
+    "言葉の力は侮れぬな、感謝する。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "lv-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩なんぞ読んでいる暇はない、返すぞ。",
+    "武の鍛錬こそ大事だ、悪く思うな。"
+   ]
+  }
+ },
+ "ma-dai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩は苦手だ、馬の世話をしていた方がいい。",
+    "詩集は遠慮する、すまない。"
+   ]
+  }
+ },
+ "ma-zhong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など俺には無用だ、持ち帰ってくれ。",
+    "読んだ覚えがないからな、遠慮する。"
+   ]
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集か、言葉の妙を楽しむには良い品だ。感謝する。",
+    "面白い文章だな、ありがたく読ませてもらおう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "pang-de": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など読んでも、首は繋がらんぞ。",
+    "そんな物は要らん、武で語れ。"
+   ]
+  }
+ },
+ "sun-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩か、民を思う言葉も実がなければ意味はない。",
+    "そんな物で俺が喜ぶと思うか、持ち帰れ。"
+   ]
+  }
+ },
+ "sun-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など読んでいる暇があれば剣を振る。受け取らん。",
+    "そういう物は苦手だ、すまんな。"
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集ですか、お心遣いありがとう。少しずつ読ませていただくわ。",
+    "言葉の調べが美しい品ですね、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-quan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩か。政の言葉以外は、わしには縁遠いものよ。",
+    "そういう物は要らぬ、下げておけ。"
+   ]
+  }
+ },
+ "wang-hun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩は読まん、軍議のための書を寄越せ。",
+    "風流はわからぬ、受け取りかねる。"
+   ]
+  }
+ },
+ "wang-shuang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など俺には退屈だ、返すぞ。",
+    "武術の書なら喜んだのにな、悪く思うな。"
+   ]
+  }
+ },
+ "xiahou-dun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩集だと？そんな物を読む暇があるか。",
+    "文字より剣がいい、遠慮する。"
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集をいただけるなんて、嬉しいですわ。",
+    "言葉の美しい品ですね、大切にしますわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "まあ、詩集ですの。素敵な贈り物、ありがとうございます。",
+    "心が和む品ですわね、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-shu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集か、いい贈り物だな。ありがたく読ませてもらう。",
+    "詩は心を整えてくれる、感謝するよ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "yan-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩か、俺には似合わんな。持って帰れ。",
+    "そんな物を寄越されても困る。"
+   ]
+  }
+ },
+ "yuan-tan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など、戦場では何の役にも立たん。",
+    "風雅は俺の性には合わん、返すぞ。"
+   ]
+  }
+ },
+ "zhang-bao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩は読めんでな、遠慮させてもらう。",
+    "そういうのは苦手でな、すまん。"
+   ]
+  }
+ },
+ "zhang-xiu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など読む暇はない、持ち帰れ。",
+    "戦に詩は要らん、遠慮しておく。"
+   ]
+  }
+ },
+ "zhang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩なんぞ、戦の役には立たん。",
+    "読書より鍛錬だ、すまんな。"
+   ]
+  }
+ },
+ "zhang-yi-shu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩は苦手だ、武人としては申し訳ないが遠慮する。",
+    "言葉遊びは性に合わん、すまぬ。"
+   ]
+  }
+ },
+ "zhao-e": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩集なんて、今さら読んでも仕方ないわ。",
+    "気持ちだけもらっておくわね。"
+   ]
+  }
+ },
+ "zhen-ji": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集ですか、心を込めて読ませていただきます。ありがとう。",
+    "言葉に品がある贈り物ですね、感謝します。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhong-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集か、文の才を磨くにはよい品だな。感謝する。",
+    "言葉の選び方は勉強になる、受け取ろう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhou-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩は苦手だ、武で仕える身にはちと遠いな。",
+    "読む暇がないんでな、すまんな。"
+   ]
+  }
+ },
+ "zhu-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩など読めん、俺には剣の方がいい。",
+    "悪いな、遠慮しとく。"
+   ]
+  }
+ },
+ "zhu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩集は性に合わん、返してくれ。",
+    "言葉の遊びは苦手だ、すまないな。"
+   ]
+  }
+ },
+ "zhu-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "詩なんぞ読んでも、船の舵は取れんぞ。",
+    "そういうのは要らん、遠慮する。"
+   ]
+  }
+ },
+ "xiahou-hui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集なんて素敵ね、ありがとう。",
+    "読みふけってしまいそうね、大切にするわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhang-chang-pu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集ですか、感謝いたします。",
+    "美しい言葉に触れられて嬉しいですわ。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xun-cai": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集？へえ、洒落たものをくれたじゃない。",
+    "言葉を味わうのは嫌いじゃないわ、ありがとう。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhao-furen-wu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集をいただけるとは光栄ですわ、ありがとうございます。",
+    "心に染みる品ですね、大切にします。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "xu-yun-qi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "詩集ですね、ありがとうございます。ゆっくり味わいますわ。",
+    "言葉の調べは心を和ませてくれますわね。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

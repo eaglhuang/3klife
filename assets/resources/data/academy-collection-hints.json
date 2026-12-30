@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "hints": {
+    "academy.collection.hint.events": {
+      "zh-TW": "還差 {missing} 個事件沒遇到",
+      "zh-CN": "还差 {missing} 个事件没遇到",
+      "ja": "あと {missing} 件のイベントに遭遇していない",
+      "en": "{missing} more events to run into"
+    },
+    "academy.collection.hint.chains": {
+      "zh-TW": "還差 {missing} 條事件連鎖沒走完",
+      "zh-CN": "还差 {missing} 条事件连锁没走完",
+      "ja": "あと {missing} 本のイベント連鎖が未完了",
+      "en": "{missing} more event chains to finish"
+    },
+    "academy.collection.hint.achievements": {
+      "zh-TW": "還差 {missing} 項結業成就",
+      "zh-CN": "还差 {missing} 项结业成就",
+      "ja": "あと {missing} 件の修了実績",
+      "en": "{missing} more graduation achievements to unlock"
+    },
+    "academy.collection.hint.titles": {
+      "zh-TW": "還差 {missing} 個稱號",
+      "zh-CN": "还差 {missing} 个称号",
+      "ja": "あと {missing} 個の称号",
+      "en": "{missing} more titles to earn"
+    }
+  }
+}

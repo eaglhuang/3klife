@@ -1,0 +1,9 @@
+{
+  "ui.gacha.pity.progress": "保底进度 {0} / {1}：再抽 {2} 次必出 {3}",
+  "ui.gacha.pity.next": "保底进度 {0} / {1}：下一抽必出 {2}",
+  "ui.gacha.pity.reset": "已出 {0}，保底进度归零：再抽 {1} 次必出 {0}",
+  "ui.gacha.pity.target.ssr": "SSR",
+  "ui.gacha.pity.target.sr_up": "SR 以上",
+  "ui.gacha.destiny.progress": "👑 天命值 {0} / {1}：再抽 {2} 次可兑换限定 SSR（与小保底分开算）",
+  "ui.gacha.destiny.ready": "👑 天命值已满：可到天命商店兑换限定 SSR"
+}

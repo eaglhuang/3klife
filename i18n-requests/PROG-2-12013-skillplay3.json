@@ -1,0 +1,208 @@
+{
+  "task": "PROG-2-12013",
+  "requests": [
+    {
+      "key": "life.play.carving2.name",
+      "zhTW": "刀走輪廓",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "生活技能專屬玩法（carving）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.carving2.hint",
+      "zhTW": "按住「刻」沿淡色輪廓慢慢走。木紋會把刀帶偏，按住「左移」「右移」把刀拉回中線。",
+      "screen": "life",
+      "maxWidth": 40,
+      "note": "生活技能專屬玩法（carving）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.carving2.carve",
+      "zhTW": "刻（按住）",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "生活技能專屬玩法（carving）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.carving2.left",
+      "zhTW": "左移（按住）",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "生活技能專屬玩法（carving）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.carving2.right",
+      "zhTW": "右移（按住）",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "生活技能專屬玩法（carving）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.carving2.status",
+      "zhTW": "完整度 {0}%",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "生活技能專屬玩法（carving）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.carving2.twist.soft",
+      "zhTW": "木料軟，木紋帶得慢",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "生活技能專屬玩法（carving）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.carving2.twist.hard",
+      "zhTW": "木料有硬紋，刀會被猛帶偏",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "生活技能專屬玩法（carving）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.jade2.name",
+      "zhTW": "琢玉去料",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "生活技能專屬玩法（jade）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.jade2.hint",
+      "zhTW": "點綠色雜質逐一磨掉，白色玉心紋路不能碰，碰到會裂。",
+      "screen": "life",
+      "maxWidth": 26,
+      "note": "生活技能專屬玩法（jade）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.jade2.status",
+      "zhTW": "剩餘雜質 {0}　裂痕 {1}/2",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活技能專屬玩法（jade）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.jade2.twist.few",
+      "zhTW": "玉心紋路少，比較好磨",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活技能專屬玩法（jade）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.jade2.twist.many",
+      "zhTW": "玉心紋路多，要小心避開",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "生活技能專屬玩法（jade）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.painting2.name",
+      "zhTW": "潑墨作畫",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "生活技能專屬玩法（painting）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.painting2.hint",
+      "zhTW": "依序畫山、水、樹。按住畫筆蓄墨，放開落墨。濃淡要落在帶內；墨太濃糊成一團，留白不足也不過。三筆都過才算成功。",
+      "screen": "life",
+      "maxWidth": 55,
+      "note": "生活技能專屬玩法（painting）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.painting2.next.mountain",
+      "zhTW": "下一筆：山（墨偏濃）",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活技能專屬玩法（painting）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.painting2.next.water",
+      "zhTW": "下一筆：水（墨偏淡）",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活技能專屬玩法（painting）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.painting2.next.tree",
+      "zhTW": "下一筆：樹（墨最濃）",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活技能專屬玩法（painting）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.painting2.next.done",
+      "zhTW": "畫完了",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "生活技能專屬玩法（painting）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.painting2.twist",
+      "zhTW": "每局濃淡帶微調；墨太濃留白不足也算不過",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "生活技能專屬玩法（painting）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.painting2.brush",
+      "zhTW": "畫筆（按住蓄墨）",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "生活技能專屬玩法（painting）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.staff2.name",
+      "zhTW": "棍影格擋",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "生活技能專屬玩法（staff）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.staff2.hint",
+      "zhTW": "敵棍打來前先看方位，在時限內點對應位置格擋。連擊時限會變短。",
+      "screen": "life",
+      "maxWidth": 31,
+      "note": "生活技能專屬玩法（staff）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.staff2.block0",
+      "zhTW": "格左",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "生活技能專屬玩法（staff）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.staff2.block1",
+      "zhTW": "格中",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "生活技能專屬玩法（staff）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.staff2.block2",
+      "zhTW": "格右",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "生活技能專屬玩法（staff）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.staff2.status",
+      "zhTW": "第 {0}/{1} 擊　失手 {2}",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "生活技能專屬玩法（staff）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.staff2.twist.combo",
+      "zhTW": "連擊！時限縮短",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "生活技能專屬玩法（staff）；機制由舊版草稿搬入，語氣輕鬆。"
+    },
+    {
+      "key": "life.play.staff2.twist.normal",
+      "zhTW": "注意方位提示",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "生活技能專屬玩法（staff）；機制由舊版草稿搬入，語氣輕鬆。"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "prisoner-disposal-screen",
+  "version": 1,
+  "uiId": "PrisonerDisposal",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "prisoner-disposal-main",
+  "layoutPortrait": "prisoner-disposal-main.portrait",
+  "skin": "prisoner-disposal-screen.skin",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

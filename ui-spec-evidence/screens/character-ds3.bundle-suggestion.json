@@ -1,0 +1,15 @@
+{
+  "screenId": "character-ds3",
+  "currentBundle": "resources",
+  "distribution": [
+    {
+      "bundle": "generals",
+      "spriteCount": 1
+    }
+  ],
+  "suggestion": {
+    "primary": "generals",
+    "confidence": "high",
+    "reason": "current=resources 但實際資產主要落在 generals (1)"
+  }
+}

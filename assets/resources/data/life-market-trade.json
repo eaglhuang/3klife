@@ -1,0 +1,9 @@
+{
+  "schema": "life-market-trade.v1",
+  "status": "provisional",
+  "enabled": false,
+  "note": "市場商鋪買賣入口（PM 12/18）：拖武將進商鋪或點建築→二選一：逛街買東西（接雜貨鋪既有商店面板與商品資料 grocery-shop.json，不另造）／進去談買賣（hook，玩法本體未做）。開關預設關。",
+  "venues": {
+    "mkt_teahouse": {}
+  }
+}

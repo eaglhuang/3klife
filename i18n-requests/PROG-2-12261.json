@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12261",
+  "requests": [
+    {
+      "key": "world.map.seasonShow.btn",
+      "zhTW": "季末演出",
+      "screen": "world_map",
+      "maxWidth": 6,
+      "note": "天下大地圖右上角按鈕（關閉鈕左側），點了播放本季天下大事演出。"
+    }
+  ]
+}

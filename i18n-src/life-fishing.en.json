@@ -1,0 +1,9 @@
+{
+  "life.practice.fishing.tensionLegend": "Tension bar: the amber zone means the line is near snapping. Let go when over",
+  "life.practice.fishing.ready": "Getting ready, reeling starts in {0}s",
+  "life.practice.fishing.note.complete": "The fish is full, reeled in!",
+  "life.practice.fishing.note.snapped": "Line snapped: tension maxed out. Holding over about {0}s in a row snaps it, so press and release",
+  "life.practice.fishing.note.neverHeld": "No bite: you never held the reel button. Hold it to make progress",
+  "life.practice.fishing.note.short": "Not enough reeling: progress only reached {0}%, {1}% is needed to barely pass",
+  "life.practice.fishing.note.draw": "Time's up: progress is over half, a narrow pass"
+}

@@ -1,0 +1,195 @@
+{
+  "schemaId": "atm.batchRun.v1",
+  "specVersion": "0.1.0",
+  "batchId": "batch-2799e5d198ea",
+  "scopeKey": "tasks-e114568e95fe",
+  "queueId": "queue-684ccb259eca146e",
+  "sourcePrompt": "Continue the full ATM maintenance goal: clean both repos, reconcile backlog statuses, and repair highest-severity reproducible bugs with governed commits and pushes.",
+  "sourcePromptHash": "0daae5bcde5c55c3f044de6d14845427a655ea364f0db5491fcec7c5687977ce",
+  "targetRepo": null,
+  "taskIds": [
+    "TASK-TMP-0016",
+    "ATM-GOV-0382",
+    "TASK-CID-0024",
+    "TASK-CID-0025",
+    "TASK-CID-0090",
+    "TASK-MAO-0060",
+    "TASK-PRF-0001",
+    "TASK-SKL-0002",
+    "TASK-SKL-0003",
+    "TASK-SKL-0004",
+    "TASK-SKL-0005",
+    "TASK-SKL-0007",
+    "TASK-SKL-0006",
+    "TASK-SKL-0008",
+    "TASK-SKL-0009",
+    "TASK-SKL-0010",
+    "TASK-SKL-0011",
+    "TASK-SKL-0012"
+  ],
+  "currentIndex": 17,
+  "currentTaskId": null,
+  "commitMode": "per-task",
+  "checkpointSize": 3,
+  "pendingCommitTaskId": null,
+  "status": "completed",
+  "createdByActor": "codex-gpt-5.4-mini",
+  "createdAt": "2026-09-05T12:25:02.128Z",
+  "updatedAt": "2026-09-05T12:59:14.187Z",
+  "skippedTasks": [
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "ATM-GOV-0382",
+      "reason": "Target AI-Atomic-Framework ledger already reports ATM-GOV-0382 done; no duplicate delivery or closeout mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:34:05.595Z",
+      "batchIndex": 1,
+      "resumeCommand": "node atm.mjs batch resume --task ATM-GOV-0382 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-CID-0024",
+      "reason": "Historical commit e0b98ec9 contains governance closure only and no scoped non-.atm deliverable diff; target ledger reconciliation correctly failed closed, so skip duplicate delivery.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:42:39.469Z",
+      "batchIndex": 2,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-CID-0024 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-CID-0025",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-CID-0025 done with a closure packet; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:48:24.931Z",
+      "batchIndex": 3,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-CID-0025 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-CID-0090",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-CID-0090 done with a closure packet; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:49:41.802Z",
+      "batchIndex": 4,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-CID-0090 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-MAO-0060",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-MAO-0060 done with a closure packet; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:50:07.422Z",
+      "batchIndex": 5,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-MAO-0060 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-PRF-0001",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-PRF-0001 done with a closure packet; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:51:13.977Z",
+      "batchIndex": 6,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-PRF-0001 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0002",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-SKL-0002 done with a closure packet; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:51:46.293Z",
+      "batchIndex": 7,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0002 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0003",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-SKL-0003 done with a closure packet; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:52:24.162Z",
+      "batchIndex": 8,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0003 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0004",
+      "reason": "Planning card records completed_at 2026-06-23 and delivery_commit 596b6d6ca; framework target has no new scoped source gap, so do not duplicate historical delivery.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:53:33.372Z",
+      "batchIndex": 9,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0004 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0005",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-SKL-0005 done with closure packet 2026-07-10T03-47-34Z; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:54:08.031Z",
+      "batchIndex": 10,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0005 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0007",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-SKL-0007 done with closure packet 2026-06-28T21-21-25Z; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:54:43.148Z",
+      "batchIndex": 11,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0007 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0006",
+      "reason": "Planning card is explicitly superseded by TASK-LANE-0022 and ATM-GOV-0250/0257/0258/0259/0265; retirement policy forbids importing or claiming the historical umbrella card.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:55:31.798Z",
+      "batchIndex": 12,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0006 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0008",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-SKL-0008 done with closure packet 2026-07-10T04-08-12Z; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:56:09.322Z",
+      "batchIndex": 13,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0008 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0009",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-SKL-0009 done with closure packet 2026-07-10T04-51-00Z; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:57:01.994Z",
+      "batchIndex": 14,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0009 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0010",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-SKL-0010 done with closure packet 2026-07-10T05-44-11Z; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:57:37.435Z",
+      "batchIndex": 15,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0010 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0011",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-SKL-0011 done with closure packet 2026-07-10T06-25-59Z; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:58:21.431Z",
+      "batchIndex": 16,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0011 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    },
+    {
+      "schemaId": "atm.batchSkippedTask.v1",
+      "taskId": "TASK-SKL-0012",
+      "reason": "Target AI-Atomic-Framework ledger already reports TASK-SKL-0012 done with closure packet 2026-07-10T06-45-08Z; no duplicate source delivery or closure mutation.",
+      "skippedByActor": "codex-gpt-5.4-mini",
+      "skippedAt": "2026-09-05T12:59:14.182Z",
+      "batchIndex": 17,
+      "resumeCommand": "node atm.mjs batch resume --task TASK-SKL-0012 --batch batch-2799e5d198ea --actor codex-gpt-5.4-mini --json"
+    }
+  ],
+  "hold": null
+}

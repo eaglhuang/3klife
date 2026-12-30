@@ -1,0 +1,297 @@
+/**
+ * LifeCityMapPanel — 城市地圖三層導航面板（大地圖 → 分區 → 景點），Cocos 畫面端
+ *
+ * 資料來自 life-city-map.<cityId>.json，導航邏輯在 core/life/citymap/LifeCityMap.ts（純邏輯）。
+ * 缺美術時用色塊占位；status:'preparing' 的景點顯示「籌備中」，仍可點進景點頁。
+ * 能真正切換場景的景點由宿主以 canEnter 判斷，景點頁才出現「前往」鈕。文字全走 i18n（缺譯退回中文預設）。
+ */
+import { _decorator, Color, Component, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
+import catalogJson from '../../../../resources/data/life-skill-catalog.json';
+import areasJson from '../../../../resources/data/life-city-map-areas.json';
+import { findSpot, isPreparing, jumpToSpot, navStart, resolveSpotAction } from '../../../core/life/citymap/LifeCityMap';
+import { CITY_ZONES, fitMap, spotsInZone } from '../../../core/life/citymap/LifeCityZones';
+import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../../core/life/citymap/LifeCityMap';
+import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import type { Translate } from './LifePanelView';
+
+const C_SCRIM = new Color(0, 0, 0, 170);
+const C_PANEL = new Color(40, 30, 22, 250);
+const C_INNER = new Color(96, 70, 44, 255);
+const C_PREP = new Color(84, 84, 92, 255);
+const C_BTN = new Color(70, 110, 170, 255);
+const C_CLOSE = new Color(150, 70, 60, 255);
+const C_TEXT = new Color(255, 255, 255, 255);
+const C_GOLD = new Color(255, 214, 120, 255);
+const C_PLATE = new Color(84, 50, 28, 240);
+const C_HERE = new Color(32, 92, 82, 255);
+const C_PARCHMENT = new Color(232, 200, 140, 255);
+const C_CLEAR = new Color(0, 0, 0, 0);
+
+interface Area { l: number; r: number; t: number; b: number }
+
+export interface CityMapHost {
+    /** 該場景是否能真的切過去（生活層服務認得且有圖） */
+    canEnter(sceneId: string): boolean;
+    /** 點「前往」：宿主切場景；action 為 practice 時再開該場景的練習面板 */
+    onEnter(sceneId: string, action: CitySpotAction): void;
+    /** 標題列右邊的錢數；沒給就不顯示 */
+    money?(): string;
+}
+
+const { ccclass } = _decorator;
+
+@ccclass('LifeCityMapPanel')
+export class LifeCityMapPanel extends Component {
+    private t: Translate = (k) => k;
+    private host!: CityMapHost;
+    private onClose: () => void = () => undefined;
+    private city: CityMapData = cityJson as unknown as CityMapData;
+    private st: CityNavState = navStart();
+    private zoneId = '';
+    private content!: Node;
+    private w = 1280;
+    private h = 720;
+    private skillNames: Record<string, string> = {};
+    private artPath = '';
+    private artSprites: Sprite[] = [];
+    private tipLabel: Label | null = null;
+    private artToken = 0;
+
+    /** 以中心點定位（LifeUiKit 的節點錨點在左下角，placeBox 吃的是左下角座標）。 */
+    private put(n: Node, cx: number, cy: number, w: number, h: number): void {
+        placeBox(n, cx - w / 2, cy - h / 2, w, h);
+    }
+
+    protected onDestroy(): void {
+        this.releaseArt();
+    }
+
+    /**
+     * 換頁或關閉時先把占位圖的 spriteFrame 拆掉，避免渲染階段讀到已釋放的貼圖（Simple.updateUVs 崩潰）。
+     * 場景底圖與 LifeProtoScene 共用同一份 resources 快取，這裡不 release，交給場景切換時釋放。
+     */
+    private releaseArt(): void {
+        this.artToken++;
+        for (const sp of this.artSprites) if (sp.isValid) sp.spriteFrame = null;
+        this.artSprites = [];
+        this.artPath = '';
+    }
+
+    public static open(parent: Node, t: Translate, host: CityMapHost, onClose: () => void): LifeCityMapPanel {
+        const root = newUiNode('LifeCityMapPanel', parent);
+        const pui = parent.getComponent(UITransform);
+        const w = pui ? pui.width : 1280;
+        const h = pui ? pui.height : 720;
+        root.getComponent(UITransform)!.setContentSize(w, h);
+        root.setPosition(-w * (pui ? pui.anchorX : 0), -h * (pui ? pui.anchorY : 0), 0);
+        const panel = root.addComponent(LifeCityMapPanel);
+        panel.init(t, host, w, h, () => { if (root.isValid) root.destroy(); onClose(); });
+        return panel;
+    }
+
+    public init(t: Translate, host: CityMapHost, w: number, h: number, onClose: () => void): void {
+        this.t = t;
+        this.host = host;
+        this.w = w;
+        this.h = h;
+        this.onClose = onClose;
+        for (const s of (catalogJson as unknown as { skills: Array<{ id: string; shortName: string }> }).skills) {
+            this.skillNames[s.id] = s.shortName;
+        }
+        const scrim = makeBox(this.node, 'Scrim', C_SCRIM);
+        this.put(scrim, w / 2, h / 2, w, h);
+        scrim.on(Node.EventType.TOUCH_END, () => undefined);
+        const panel = makeBox(this.node, 'Panel', C_PANEL);
+        this.put(panel, w / 2, h / 2, w * 0.8, h * 0.8);
+        this.content = newUiNode('Content', this.node);
+        this.content.getComponent(UITransform)!.setContentSize(w, h);
+        this.content.setPosition(0, 0, 0);
+        this.render();
+    }
+
+    private tr(key: string, zh: string): string {
+        const s = this.t(key);
+        return s && s !== key ? s : zh;
+    }
+
+    private label(parent: Node, text: string, size: number, color: Color, x: number, y: number, w: number, h: number): void {
+        const box = newUiNode('Text', parent);
+        this.put(box, x, y, w, h);
+        const lb = makeLabel(box, 'Text', size, color);
+        fitLabel(lb, w, h, 8);
+        lb.string = text;
+    }
+
+    private button(name: string, color: Color, text: string, x: number, y: number, w: number, h: number, onTap: () => void): Node {
+        const btn = makeBox(this.content, name, color);
+        this.put(btn, x, y, w, h);
+        const lb = makeLabel(btn, 'Text', 24, C_TEXT);
+        fitLabel(lb, w, h, 6);
+        lb.string = text;
+        btn.on(Node.EventType.TOUCH_END, onTap);
+        return btn;
+    }
+
+    /** 依導航狀態重畫（節點數量小，直接重建內容層）。大地圖滿版，分區與景點用置中面板。 */
+    private render(): void {
+        this.content.destroyAllChildren();
+        this.releaseArt();
+        if (this.st.level === 'world') {
+            this.renderWorld();
+            return;
+        }
+        const { w, h } = this;
+        const pw = w * (h > w ? 0.96 : 0.8);
+        const left = (w - pw) / 2;
+        const right = left + pw;
+        const bottom = h * 0.1;
+        const top = h * 0.9;
+        const scrim = makeBox(this.content, 'Panel', C_PANEL);
+        this.put(scrim, w / 2, h / 2, pw, h * 0.8);
+        const title = this.st.level === 'district' ? this.zoneName(this.zoneId) : findSpot(this.city, this.st.spotId ?? '')?.name ?? '';
+        this.label(this.content, title, 34, C_GOLD, w / 2, top - 36, pw * 0.5, 56);
+        this.button('Close', C_CLOSE, this.tr('life.citymap.close', '關閉'), right - 74, top - 36, 120, 56, () => this.onClose());
+        // 返回鈕放在面板左下，不壓左上角的時段鈕
+        this.button('Back', C_BTN, this.tr('life.citymap.back', '返回'), left + 74, bottom + 40, 120, 56, () => {
+            this.st = this.st.level === 'spot' ? { level: 'district', districtId: null, spotId: null } : navStart();
+            this.render();
+        });
+        const area = { l: left + 12, r: right - 12, t: top - 80, b: bottom + 90 };
+        if (this.st.level === 'district') this.renderDistrict(area);
+        else this.renderSpot(area);
+    }
+
+    private zoneName(id: string): string {
+        return this.tr(`life.citymap.zone.${id}`, CITY_ZONES.find(z => z.id === id)?.zh ?? id);
+    }
+
+    private grid(i: number, count: number, a: Area): { x: number; y: number; w: number; h: number } {
+        const cols = this.h > this.w ? 3 : 4;
+        const rows = Math.ceil(count / cols);
+        const cw = (a.r - a.l) / cols;
+        const rh = Math.min(96, (a.t - a.b) / Math.max(rows, 1));
+        return { x: a.l + cw * (i % cols) + cw / 2, y: a.t - rh / 2 - Math.floor(i / cols) * rh, w: cw - 8, h: rh - 8 };
+    }
+
+    /** 大地圖：城市圖滿版、七區整塊可點、名牌寫幾處、市井區標「你在這裡」 */
+    private renderWorld(): void {
+        const { w, h } = this;
+        const portrait = h > w;
+        const barH = h * (portrait ? 0.09 : 0.13);
+        const paper = makeBox(this.content, 'Paper', C_PARCHMENT);
+        this.put(paper, w / 2, h / 2, w, h);
+        this.loadArt(paper, 'life/scenes/city_map_paper/spriteFrame');
+        const cfg = portrait ? areasJson.portrait : areasJson.landscape;
+        const size = fitMap(cfg.imageWidth, cfg.imageHeight, w, h - barH);
+        const x0 = (w - size.w) / 2;
+        const y0 = (h - barH - size.h) / 2;
+        const art = makeBox(this.content, 'MapArt', C_PARCHMENT);
+        this.put(art, w / 2, y0 + size.h / 2, size.w, size.h);
+        this.loadArt(art, `life/scenes/city_map_${portrait ? 'p' : 'l'}/spriteFrame`);
+
+        const plateH = Math.max(32, Math.min(size.w, size.h) * 0.06);
+        for (const z of cfg.areas) {
+            const count = spotsInZone(this.city, z.id).length;
+            const cx = x0 + (z.x + z.w / 2) * size.w;
+            const zy = y0 + z.y * size.h;
+            // 靠邊的區，名牌往內收，不超出地圖
+            const inMap = (half: number): number => Math.min(x0 + size.w - half - 8, Math.max(x0 + half + 8, cx));
+            const zh = z.h * size.h;
+            const open = (): void => {
+                this.zoneId = z.id;
+                this.st = { level: 'district', districtId: null, spotId: null };
+                this.render();
+            };
+            this.button(`Zone_${z.id}`, C_CLEAR, '', cx, zy + zh / 2, z.w * size.w, zh, open);
+            const text = `${this.zoneName(z.id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(count))}`;
+            this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open);
+            if (z.id === 'mkt') {
+                this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open);
+            }
+        }
+
+        const bar = makeBox(this.content, 'TopBar', C_PANEL);
+        this.put(bar, w / 2, h - barH / 2, w, barH);
+        const btnW = Math.min(w * 0.24, barH * 2);
+        this.button('Close', C_INNER, `‹ ${this.tr('life.street_entry.back', '回大街')}`, btnW / 2 + 8, h - barH / 2, btnW, barH * 0.72, () => this.onClose());
+        const money = this.host.money?.() ?? '';
+        const titleW = (money ? w * 0.68 : w * 0.96) - btnW;
+        const titleX = btnW + 20 + titleW / 2;
+        this.label(this.content, `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`, Math.round(barH * 0.34), C_GOLD, titleX, h - barH * 0.36, titleW, barH * 0.44);
+        this.label(this.content, this.tr('life.citymap.tapHint', '點一個地方，拉近去看'), Math.round(barH * 0.22), C_TEXT, titleX, h - barH * 0.75, titleW, barH * 0.32);
+        if (money) this.label(this.content, money, Math.round(barH * 0.24), C_TEXT, w * 0.85, h - barH / 2, w * 0.28, barH * 0.8);
+    }
+
+    private renderDistrict(a: Area): void {
+        const spots = spotsInZone(this.city, this.zoneId);
+        spots.forEach((s, i) => {
+            const g = this.grid(i, spots.length, a);
+            const prep = isPreparing(s);
+            const text = prep ? `${s.name}\n${this.tr('life.citymap.preparing', '籌備中')}` : s.name;
+            this.button(`Spot_${s.id}`, prep ? C_PREP : C_INNER, text, g.x, g.y, g.w, g.h, () => {
+                this.st = jumpToSpot(this.city, s.id);
+                this.render();
+            });
+        });
+    }
+
+    /** 景點頁：場景圖（缺圖用色塊占位）、區名、狀態、可練技能、置中的「前往」鈕。 */
+    private renderSpot(a: Area): void {
+        const s: CitySpot | null = findSpot(this.city, this.st.spotId ?? '');
+        if (!s) return;
+        const cx = (a.l + a.r) / 2;
+        const artW = Math.min((a.r - a.l) * 0.6, (a.t - a.b) * 0.5 * (16 / 9));
+        const artH = artW * 9 / 16;
+        const artY = a.t - artH / 2;
+        const art = makeBox(this.content, 'SpotArt', isPreparing(s) ? C_PREP : C_INNER);
+        this.put(art, cx, artY, artW, artH);
+        this.loadArt(art, sceneArtPath(s.sceneId));
+        const district = this.city.districts.find(d => d.id === s.district);
+        let y = artY - artH / 2 - 28;
+        const status = isPreparing(s) ? this.tr('life.citymap.preparing', '籌備中') : '';
+        this.label(this.content, `${district ? district.name : ''}${status ? '　' + status : ''}`, 24, C_GOLD, cx, y, a.r - a.l, 40);
+        y -= 40;
+        if (isPreparing(s)) {
+            this.label(this.content, this.tr('life.citymap.preparingHint', '這裡還在整修，之後再來看看。'), 22, C_TEXT, cx, y, a.r - a.l, 36);
+            y -= 38;
+        }
+        if (s.skills.length > 0) {
+            const names = s.skills.map(k => this.skillNames[k] || k).join('、');
+            this.label(this.content, `${this.tr('life.citymap.skills', '可練技能')}：${names}`, 22, C_TEXT, cx, y, a.r - a.l, 40);
+        }
+        this.tipLabel = null;
+        this.button('Enter', C_BTN, this.tr('life.citymap.enter', '前往'), cx, a.b + 20, 220, 64, () => {
+            const act = resolveSpotAction(s, this.host.canEnter(s.sceneId));
+            if (act === 'preparing') {
+                if (!this.tipLabel) {
+                    const box = newUiNode('Tip', this.content);
+                    this.put(box, cx, a.b + 80, a.r - a.l, 36);
+                    this.tipLabel = makeLabel(box, 'Text', 22, C_GOLD);
+                    fitLabel(this.tipLabel, a.r - a.l, 36, 8);
+                }
+                this.tipLabel.string = this.tr('life.citymap.preparing', '籌備中');
+                return;
+            }
+            this.onClose();
+            this.host.onEnter(s.sceneId, act);
+        });
+    }
+
+    /** 場景圖存在就貼上，缺圖保留色塊占位；換頁時由 releaseArt 釋放。 */
+    private loadArt(box: Node, path: string | null): void {
+        if (!path) return;
+        const token = this.artToken; // 換頁才作廢；同一頁可以同時載多張
+        resources.load(path, SpriteFrame, (err, frame) => {
+            if (err || !frame) return;
+            if (!this.isValid || !box.isValid || token !== this.artToken) return;
+            this.artPath = path;
+            const sp = box.getComponent(Sprite);
+            if (!sp) return;
+            this.artSprites.push(sp);
+            sp.spriteFrame = frame;
+            sp.color = new Color(255, 255, 255, 255);
+        });
+    }
+}

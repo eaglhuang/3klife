@@ -1,0 +1,34 @@
+{
+  "runtimePolicyIds": [
+    "csharp-runtime-solution-root",
+    "csharp-runtime-csproj-root",
+    "csharp-runtime-test-project-detected",
+    "csharp-runtime-multi-target-framework",
+    "csharp-runtime-risky-request",
+    "csharp-runtime-sdk-pinned",
+    "csharp-runtime-nuget-source-mapped",
+    "csharp-runtime-restore-locked-mode",
+    "csharp-runtime-packages-lock-file-present"
+  ],
+  "diagnosticsPolicyIds": [
+    "csharp-diagnostics-dotnet-build-log",
+    "csharp-diagnostics-sarif",
+    "csharp-diagnostics-sarif-variant",
+    "csharp-diagnostics-default"
+  ],
+  "requiredRuntimeTags": [
+    "solution-target",
+    "test-target-route",
+    "multi-tfm-detected",
+    "risky-planning-only",
+    "sdk-version-pinned",
+    "nuget-source-mapped",
+    "restore-locked-mode-enabled",
+    "packages-lock-file-detected"
+  ],
+  "requiredDiagnosticsTags": [
+    "normalize-code-uppercase",
+    "dedupe-exact-entry",
+    "trim-message"
+  ]
+}

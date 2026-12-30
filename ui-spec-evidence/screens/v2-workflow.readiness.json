@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1.0.0",
+  "screenId": "v2-workflow",
+  "generatedAt": "2026-11-04T16:17:54.996Z",
+  "verdict": "measured-pass",
+  "readinessScore": 0.917,
+  "summary": {
+    "blockerUnits": 1,
+    "actionUnits": 2,
+    "bounded": true,
+    "nextCriticalAction": "fill traceable rects for waiver-eligible art zones, then create art-authority waivers"
+  },
+  "paths": {
+    "layout": "assets/resources/ui-spec/layouts/v2-workflow.json",
+    "skin": "assets/resources/ui-spec/skins/v2-workflow.skin.json",
+    "screen": "assets/resources/ui-spec/screens/v2-workflow.json",
+    "captureProtocol": "../AppData/Local/Temp/dom-to-ui-selftest-GfuQ0I/v2-workflow.final-capture-protocol.json",
+    "zoneOwnership": "assets/resources/ui-spec/screens/v2-workflow.zone-ownership.json",
+    "tabRouting": "assets/resources/ui-spec/screens/v2-workflow.tab-routing.json",
+    "preload": "ui-spec-evidence/screens/v2-workflow.preload.json",
+    "performance": "ui-spec-evidence/screens/v2-workflow.performance.json",
+    "bakeManifest": "ui-spec-evidence/layouts/v2-workflow.layout.bake-manifest.json",
+    "artAuthorityWaivers": "assets/resources/ui-spec/screens/v2-workflow.art-authority-waivers.json",
+    "finalVerdict": "../AppData/Local/Temp/dom-to-ui-selftest-GfuQ0I/v2-workflow/v2-workflow.html-cocos-verdict.json"
+  },
+  "gates": {
+    "finalGate": {
+      "status": "pass",
+      "pass": true,
+      "workUnits": 0,
+      "summary": "runtimeVsSource raw=1 adjusted=1 verdict=pass",
+      "rawScore": 1,
+      "adjustedScore": 1,
+      "verdict": "pass"
+    },
+    "capture": {
+      "status": "pass",
+      "ok": true,
+      "workUnits": 0,
+      "summary": "capture protocol present",
+      "viewport": {
+        "width": 64,
+        "height": 64,
+        "dpr": 1
+      },
+      "settleMs": 0,
+      "warnings": [],
+      "errors": []
+    },
+    "zones": {
+      "status": "blocker",
+      "workUnits": 1,
+      "summary": "missing zone ownership report"
+    },
+    "tabMounts": {
+      "status": "warn",
+      "workUnits": 1,
+      "summary": "missing tab-routing sidecar"
+    },
+    "fragmentGeometry": {
+      "status": "pass",
+      "workUnits": 0,
+      "summary": "0 referenced fragments follow fill-root geometry contract",
+      "checks": [],
+      "failures": []
+    },
+    "textBinding": {
+      "status": "pass",
+      "workUnits": 0,
+      "summary": "0/0 dynamic text candidates missing bind/i18n contract",
+      "totalTextNodes": 0,
+      "dynamicCandidateCount": 0,
+      "missingContractCount": 0,
+      "samples": []
+    },
+    "visualPolicy": {
+      "status": "pass",
+      "workUnits": 0,
+      "summary": "0 clip/mask geometry entries, 0 small texture entries, 0 unsafe auto-bake entries",
+      "totalEntries": 0,
+      "byBakeAction": {},
+      "clipGeometryCount": 0,
+      "smallTextureCount": 0,
+      "unsafeAutoBakeCount": 0
+    },
+    "loading": {
+      "status": "pass",
+      "workUnits": 0,
+      "summary": "preload/performance sidecars present and current",
+      "actualLayoutStats": {
+        "nodeCount": 1,
+        "deferredNodeCount": 0,
+        "totalNodeCount": 1,
+        "maxDepth": 1,
+        "colorRectCount": 0,
+        "lazySlotCount": 0,
+        "warmupHints": {
+          "next-frame": 0,
+          "idle": 0,
+          "tab-hover": 0,
+          "manual": 0
+        }
+      },
+      "reportedRendering": {
+        "nodeCount": 1,
+        "deferredNodeCount": 0,
+        "totalNodeCount": 1,
+        "maxDepth": 1,
+        "estimatedDrawCalls": 0,
+        "colorRectCount": 0
+      },
+      "skinSlotCount": 1,
+      "issues": []
+    }
+  },
+  "issues": [
+    {
+      "severity": "blocker",
+      "code": "zone-ownership-waivers",
+      "summary": "missing zone ownership report",
+      "workUnits": 1
+    },
+    {
+      "severity": "warn",
+      "code": "tab-routing-mounts",
+      "summary": "missing tab-routing sidecar",
+      "workUnits": 1
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "life.gift.tag.weapon": "兵器",
+  "life.gift.tag.document": "文書",
+  "life.gift.tag.meat": "肉食",
+  "life.gift.tag.wine": "美酒",
+  "life.gift.tag.tea": "茶品",
+  "life.gift.tag.book": "典籍",
+  "life.gift.tag.music": "音律",
+  "life.gift.tag.horse": "名駒",
+  "life.gift.tag.poetry": "詩詞",
+  "life.gift.tag.feather_fan": "羽扇",
+  "life.gift.tag.gambling": "賭局",
+  "life.gift.hint.like": "好像喜歡{tag}",
+  "life.gift.react.loved": "眼睛一亮，開心地笑了！"
+}

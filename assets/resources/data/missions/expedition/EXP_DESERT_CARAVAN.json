@@ -1,0 +1,493 @@
+{
+  "schema": "mission-def.v1",
+  "id": "EXP_DESERT_CARAVAN",
+  "version": 1,
+  "theme": "expedition",
+  "difficulty": "NORMAL",
+  "tags": [
+    "expedition",
+    "caravan"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：西域商路護送，水源所在依情報揭露。"
+  },
+  "text": {
+    "title": "西域商路",
+    "brief": "西去的商隊在沙漠邊緣遇了風沙，急需有人帶路與護送，給的酬勞不低。",
+    "detail": "沙丘每天都在換位置，水源也不好找。你要決定走哪條路，什麼時候歇，怎麼分配水和糧。"
+  },
+  "facts": [
+    {
+      "key": "water_source",
+      "label": "水源的所在",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "沙漠裡的水源都不好找，老駝夫也只記得大概。"
+        },
+        {
+          "minIntel": 35,
+          "text": "老駝夫說，東邊的沙丘後面有一口舊井，水還甜。"
+        },
+        {
+          "minIntel": 70,
+          "text": "舊井的井口被沙埋著，要先挖開，還得防備有人搶先下手。"
+        }
+      ],
+      "decoy": "沙漠裡哪裡都有水，只是你得會找。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "lea": 1,
+      "int": 0.4
+    },
+    "preferTags": [
+      "bookish"
+    ],
+    "avoidTags": []
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "NIGHT_MARCH",
+      "weight": 50
+    },
+    {
+      "id": "DAY_MARCH",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_EXP_DESERT_CARAVAN_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "follow_caravan",
+        "text": "跟在商隊後面，按原來的路走"
+      },
+      "presented": {
+        "hints": [
+          "沙漠的路時常改變，難以判斷"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "舊井挖開了，清水湧了上來，商隊一路感激，給的報酬比說好的還多。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "gold",
+                "amount": 70
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "caravan_well_found",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "NIGHT_MARCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "商隊平安穿過了沙丘，你也分到了應得的酬勞。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": 35
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "DAY_MARCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你按時分水，商隊裡沒有人渴死，大夥都服你。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:caravan_guild",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "商隊繞了遠路，雖然趕到了，酬勞卻打了折扣。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "gold",
+                  "amount": 12
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "風沙起得太猛，商隊只能停下紮營，等風停了再說。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你選錯了路，水囊很快見底，你被拖著走了一程，身體虛弱得很，只能休養。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:caravan_guild",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "exhausted",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_EXP_DESERT_CARAVAN_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "detour_east",
+        "text": "改走東邊，找那口舊井"
+      },
+      "presented": {
+        "hints": [
+          "老駝夫說東邊有一口舊井"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "舊井挖開了，清水湧了上來，商隊一路感激，給的報酬比說好的還多。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "gold",
+                "amount": 70
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "caravan_well_found",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "NIGHT_MARCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "商隊平安穿過了沙丘，你也分到了應得的酬勞。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": 35
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "DAY_MARCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你按時分水，商隊裡沒有人渴死，大夥都服你。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:caravan_guild",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "商隊繞了遠路，雖然趕到了，酬勞卻打了折扣。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "gold",
+                  "amount": 12
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "風沙起得太猛，商隊只能停下紮營，等風停了再說。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你選錯了路，水囊很快見底，你被拖著走了一程，身體虛弱得很，只能休養。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:caravan_guild",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "exhausted",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_EXP_DESERT_CARAVAN_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "dig_well",
+        "text": "挖開舊井，搶先把水源握在手裡"
+      },
+      "presented": {
+        "hints": [
+          "舊井被沙埋住，要先挖開"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "舊井挖開了，清水湧了上來，商隊一路感激，給的報酬比說好的還多。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "gold",
+                "amount": 70
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "caravan_well_found",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "NIGHT_MARCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "商隊平安穿過了沙丘，你也分到了應得的酬勞。",
+                    "effects": [
+                      {
+                        "kind": "resource",
+                        "res": "gold",
+                        "amount": 35
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "DAY_MARCH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你按時分水，商隊裡沒有人渴死，大夥都服你。",
+                    "effects": [
+                      {
+                        "kind": "relation",
+                        "target": "faction:caravan_guild",
+                        "delta": 8
+                      },
+                      {
+                        "kind": "generalExp",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "商隊繞了遠路，雖然趕到了，酬勞卻打了折扣。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "gold",
+                  "amount": 12
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "風沙起得太猛，商隊只能停下紮營，等風停了再說。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 4
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "你選錯了路，水囊很快見底，你被拖著走了一程，身體虛弱得很，只能休養。",
+            "effects": [
+              {
+                "kind": "relation",
+                "target": "faction:caravan_guild",
+                "delta": -10
+              },
+              {
+                "kind": "generalState",
+                "state": "exhausted",
+                "seasons": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

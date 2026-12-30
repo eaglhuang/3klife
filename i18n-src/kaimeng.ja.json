@@ -1,0 +1,5 @@
+{
+  "ui.kaimeng.observer_name": "学府の先生",
+  "ui.kaimeng.observer_note": "学府の先生が代わりに立ち会います。仲間ボーナスはありません。",
+  "ui.kaimeng.fail.observer_side": "学府の先生は立ち会いのみで、師事する側には選べません。"
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "life-district-schedule.v1",
+  "note": "全城作息排程（PROG-2-12180）：每種人依早午晚落在哪個分區。分區 id 與 life-city-map.<cityId>.json 對齊；地圖資料檔合併前，大街實作先用 street 當出入口。權重為 provisional，由 PM 調整。",
+  "districts": ["gov", "stall", "market", "slum", "mansion", "barracks", "river", "mountain", "cave", "forest", "road", "wall", "street"],
+  "periods": ["morning", "noon", "afternoon", "evening", "night"],
+  "slotPeriod": ["morning", "morning", "noon", "afternoon", "evening", "night", "night"],
+  "archetypes": {
+    "vendor":   { "morning": {"stall": 4, "street": 2}, "noon": {"stall": 4, "market": 2}, "afternoon": {"stall": 3, "market": 2, "street": 1}, "evening": {"market": 3, "street": 2}, "night": {"slum": 2, "market": 1} },
+    "worker":   { "morning": {"stall": 2, "market": 3, "road": 1}, "noon": {"market": 3, "stall": 2}, "afternoon": {"market": 2, "street": 2}, "evening": {"market": 2, "slum": 2}, "night": {"slum": 4} },
+    "official": { "morning": {"gov": 5, "street": 1}, "noon": {"gov": 3, "market": 2}, "afternoon": {"gov": 4, "street": 1}, "evening": {"market": 3, "mansion": 2}, "night": {"mansion": 4, "gov": 1} },
+    "soldier":  { "morning": {"barracks": 4, "wall": 2}, "noon": {"barracks": 3, "market": 1}, "afternoon": {"wall": 3, "barracks": 2}, "evening": {"market": 3, "barracks": 2}, "night": {"wall": 3, "barracks": 3} },
+    "outdoor":  { "morning": {"river": 2, "forest": 2, "mountain": 2}, "noon": {"forest": 2, "road": 2, "river": 1}, "afternoon": {"river": 2, "mountain": 1, "road": 2}, "evening": {"road": 2, "stall": 1, "street": 1}, "night": {"slum": 3, "cave": 1} },
+    "noble":    { "morning": {"mansion": 4, "street": 1}, "noon": {"market": 3, "mansion": 2}, "afternoon": {"market": 2, "gov": 1, "mansion": 2}, "evening": {"market": 3, "mansion": 3}, "night": {"mansion": 5} },
+    "wanderer": { "morning": {"road": 2, "street": 2, "slum": 1}, "noon": {"street": 3, "market": 2}, "afternoon": {"street": 3, "river": 1, "stall": 1}, "evening": {"market": 3, "street": 2}, "night": {"slum": 2, "cave": 1, "wall": 1} },
+    "general":  { "morning": {"barracks": 3, "gov": 2, "street": 1}, "noon": {"market": 3, "street": 2, "gov": 1}, "afternoon": {"street": 3, "river": 1, "barracks": 2}, "evening": {"market": 4, "street": 2}, "night": {"mansion": 3, "barracks": 2} }
+  },
+  "occupationArchetype": {
+    "peddler": "vendor", "tofu_seller": "vendor", "cloth_merchant": "vendor", "bun_seller": "vendor", "herbal_merchant": "vendor", "flower_girl": "vendor", "tavern_owner": "vendor", "teahouse_waiter": "vendor", "horse_dealer": "vendor", "lantern_maker": "vendor",
+    "porter": "worker", "blacksmith": "worker", "carpenter": "worker", "cook": "worker", "knife_grinder": "worker", "dyer": "worker", "embroiderer": "worker", "coachman": "worker", "herb_boy": "worker", "gardener": "worker", "courier": "worker",
+    "scholar": "official", "tutor": "official", "money_clerk": "official", "matchmaker": "noble",
+    "constable": "soldier", "night_watchman": "soldier",
+    "fisherman": "outdoor", "hunter": "outdoor", "boatman": "outdoor", "woodcutter": "outdoor", "cowherd": "outdoor", "village_girl": "outdoor",
+    "storyteller": "wanderer", "fortune_teller": "wanderer", "beggar_kid": "wanderer", "cuju_performer": "wanderer", "juggler": "wanderer", "wandering_swordsman": "wanderer", "retired_elder": "wanderer"
+  },
+  "defaultCivilianArchetype": "wanderer",
+  "defaultGeneralArchetype": "general"
+}

@@ -1,0 +1,242 @@
+{
+  "id": "honor-wall-panel-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "HonorWallRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "HonorWallBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "nurture.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "HonorWallPanel",
+        "id": "honorWallPanel",
+        "widget": {
+          "top": 48,
+          "bottom": 48,
+          "left": 96,
+          "right": 96
+        },
+        "skinSlot": "nurture.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "TitleLabel",
+            "id": "titleLabel",
+            "widget": {
+              "top": 24,
+              "left": 32,
+              "right": 180
+            },
+            "height": 52,
+            "text": "歷年榮譽牆",
+            "styleSlot": "nurture.label.title"
+          },
+          {
+            "type": "button",
+            "name": "BtnCloseHonorWall",
+            "id": "btnCloseHonorWall",
+            "widget": {
+              "top": 20,
+              "right": 24
+            },
+            "width": 120,
+            "height": 48,
+            "skinSlot": "nurture.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnCloseHonorWallLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 36,
+                "text": "關閉",
+                "styleSlot": "nurture.label.button"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "EmptyNotice",
+            "id": "emptyNotice",
+            "widget": {
+              "top": 88,
+              "left": 32,
+              "right": 32
+            },
+            "height": 36,
+            "text": "",
+            "styleSlot": "nurture.label.body"
+          },
+          {
+            "type": "container",
+            "name": "YearListPane",
+            "widget": {
+              "top": 132,
+              "bottom": 32,
+              "left": 32,
+              "right": 960
+            },
+            "children": [
+              {
+                "type": "panel",
+                "name": "YearCard0",
+                "id": "yearCard0",
+                "widget": { "top": 0, "left": 0, "right": 0 },
+                "height": 110,
+                "skinSlot": "nurture.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "YearCard0Label",
+                    "id": "yearCard0Label",
+                    "widget": { "top": 12, "bottom": 12, "left": 16, "right": 16 },
+                    "text": "",
+                    "styleSlot": "nurture.label.body"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "YearCard1",
+                "id": "yearCard1",
+                "widget": { "top": 124, "left": 0, "right": 0 },
+                "height": 110,
+                "skinSlot": "nurture.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "YearCard1Label",
+                    "id": "yearCard1Label",
+                    "widget": { "top": 12, "bottom": 12, "left": 16, "right": 16 },
+                    "text": "",
+                    "styleSlot": "nurture.label.body"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "YearCard2",
+                "id": "yearCard2",
+                "widget": { "top": 248, "left": 0, "right": 0 },
+                "height": 110,
+                "skinSlot": "nurture.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "YearCard2Label",
+                    "id": "yearCard2Label",
+                    "widget": { "top": 12, "bottom": 12, "left": 16, "right": 16 },
+                    "text": "",
+                    "styleSlot": "nurture.label.body"
+                  }
+                ]
+              },
+              {
+                "type": "panel",
+                "name": "YearCard3",
+                "id": "yearCard3",
+                "widget": { "top": 372, "left": 0, "right": 0 },
+                "height": 110,
+                "skinSlot": "nurture.card.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "YearCard3Label",
+                    "id": "yearCard3Label",
+                    "widget": { "top": 12, "bottom": 12, "left": 16, "right": 16 },
+                    "text": "",
+                    "styleSlot": "nurture.label.body"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "DetailPane",
+            "widget": {
+              "top": 132,
+              "bottom": 32,
+              "left": 820,
+              "right": 32
+            },
+            "children": [
+              {
+                "type": "label",
+                "name": "DetailHeader",
+                "id": "detailHeader",
+                "widget": { "top": 8, "left": 16, "right": 16 },
+                "height": 48,
+                "text": "",
+                "styleSlot": "nurture.label.title"
+              },
+              {
+                "type": "label",
+                "name": "TopThreeHeader",
+                "id": "topThreeHeader",
+                "widget": { "top": 72, "left": 16, "right": 16 },
+                "height": 36,
+                "text": "",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "type": "label",
+                "name": "TopThreeBody",
+                "id": "topThreeBody",
+                "widget": { "top": 116, "left": 16, "right": 16 },
+                "height": 120,
+                "text": "",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "type": "label",
+                "name": "SpeechSummary",
+                "id": "speechSummary",
+                "widget": { "top": 252, "left": 16, "right": 16 },
+                "height": 96,
+                "text": "",
+                "styleSlot": "nurture.label.body"
+              },
+              {
+                "type": "label",
+                "name": "BadgeLabel",
+                "id": "badgeLabel",
+                "widget": { "bottom": 24, "left": 16, "right": 16 },
+                "height": 44,
+                "text": "",
+                "styleSlot": "nurture.label.title"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

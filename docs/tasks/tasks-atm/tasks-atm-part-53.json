@@ -1,0 +1,117 @@
+[
+  {
+    "doc_id": "doc_task_0336",
+    "id": "ATM-2-0030",
+    "title": "Registry Version / Fingerprint Backfill Sweep",
+    "owner": "GitHubCopilot",
+    "priority": "P0",
+    "status": "done",
+    "type": "police",
+    "phase": "ATM-2",
+    "created": "2026-05-07",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-09T08:15:08.1875634+08:00",
+    "started_by_agent": "codex-gpt-5.5",
+    "completed_at": "2026-05-09T09:41:39.6950660+08:00",
+    "completed_by_agent": "codex-gpt-5.5",
+    "chain_id": "ATM-IDENTITY-BEHAVIOR-V1",
+    "chain_step": "5/8",
+    "sensor_triggered_by": "atm-evolution-plan-identity-behavior",
+    "description": "提供 deterministic backfill sweep：檢查 `versions[] / semanticFingerprint` 歷史回填、hot entry 指紋、RegistryIndex 與 registry catalog projection 是否一致，並把 upstream registry-core / registry-catalog 的狀態一起回報。",
+    "related": [],
+    "depends": [
+      "ATM-2-0026",
+      "ATM-2-0029",
+      "ATM-2-0005"
+    ],
+    "acceptance": [
+      "backfill sweep report 必須列出 `missing historical sf`、`pendingSfCalculation`、`catalog/index mismatch`、`legacy-no-sf allowlist` 四類結果",
+      "hot entry `semanticFingerprint`、`versions[*].semanticFingerprint`、RegistryIndex 與 registry catalog projection 必須對齊；不一致時報出 deterministic finding",
+      "upstream `validate:registry-core` 與 `validate:registry-catalog` 的 status 必須被包進同一份 sweep report",
+      "report 輸出必須 machine-readable，且可重跑得到穩定排序"
+    ],
+    "deliverables": [
+      "tools_node/validate-registry-backfill-sweep.js",
+      "registry backfill sweep report",
+      "catalog / index consistency summary",
+      "upstream registry-core / registry-catalog status evidence"
+    ],
+    "notes": "2026-05-09 | 狀態: in-progress | 驗證: pending | 變更: 改承接 versions[] / semanticFingerprint backfill sweep，補 registry catalog / index 一致性報告 | 阻塞: none\n2026-05-09 | 狀態: done | 驗證: node tools_node/validate-registry-backfill-sweep.js --strict / node tools_node/sync-atm-stabilization-milestone.js --check --strict / node tools_node/check-doc-shard-health.js pass | 變更: validator 改用完整 catalog projection，catalog/index mismatch 誤報已清掉，僅保留 upstream registry core/catalog blocker evidence | 阻塞: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM Registry Backfill Sweep",
+      "summary": "補 versions[] / semanticFingerprint 歷史回填，並把 RegistryIndex 與 registry catalog projection 對齊。",
+      "position": "ATM-2",
+      "prereq": "ATM-2-0026 / ATM-2-0029 / ATM-2-0005 / ATM-2-0027"
+    }
+  },
+  {
+    "doc_id": "doc_task_0348",
+    "id": "ATM-2-0041",
+    "title": "Framework-Wide Generator Provenance Audit",
+    "owner": "vs-code-gpt-5.4-mini",
+    "priority": "P1",
+    "status": "done",
+    "type": "audit",
+    "phase": "ATM-2",
+    "created": "2026-05-07",
+    "created_by_agent": "vs-code-gpt-5.4-mini",
+    "started_at": "2026-05-07T15:14:35.1752897+08:00",
+    "started_by_agent": "vs-code-gpt-5.4-mini",
+    "completed_at": "2026-05-08T17:35:00+08:00",
+    "chain_id": "ATM-GENERATOR-PROVENANCE-V1",
+    "chain_step": "3/3",
+    "sensor_triggered_by": "atm-framework-generator-provenance-audit",
+    "description": "掃描整個 AI-Atomic-Framework，標出哪些 atom/spec/workbench/registry entry 已由 generator 產生，哪些仍是 pre-generator 手工殘留，並為殘留項開後續卡。",
+    "related": [],
+    "depends": [
+      "ATM-2-0038",
+      "ATM-2-0040"
+    ],
+    "acceptance": [],
+    "deliverables": [],
+    "notes": "2026-05-07 | 狀態: open | 驗證: pending | 變更: task-card-opener 產生 HARN rich brief | 阻塞: none\n2026-05-07 | 狀態: in-progress | 驗證: pending | 變更: vs-code-gpt-5.4-mini 開始建立 generator provenance audit | 阻塞: none\n2026-05-07 | 狀態: done | 驗證: node scripts/validate-generator-provenance.mjs --write / npm run validate:generator-provenance / npm test / npm run typecheck / npm run lint pass | 變更: 新增 generator provenance audit report 與 deterministic validator，package test/typecheck/lint 已接入 | 阻塞: none\n2026-05-08 | ??: done | ??: node scripts/validate-generator-provenance.mjs --write pass?npm.cmd run validate:generator-provenance pass | ??: generator provenance audit ???? registry hash ?????? task shard ??? | ??: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM generator provenance audit 開卡",
+      "summary": "建立全框架 generator provenance audit，確保後續內容不再繞過 AtomGenerator。",
+      "position": "ATM-2（audit / provenance guardrail）",
+      "prereq": "ATM-2-0038 / ATM-2-0040"
+    },
+    "contracts": {
+      "input": [
+        "ATM-2-0038 後新原子應走 AtomGenerator",
+        "歷史內容可能仍無 generator provenance",
+        "doc/catalog/registry 投影必須能看出殘留風險"
+      ],
+      "output": [
+        "新增 generator provenance audit 報告",
+        "列出全部 registry entries 的 generatedBy/generatorEvidence 狀態",
+        "為未通過項開卡或補 migration plan",
+        "把 audit 納入 deterministic validation 或 nightly check"
+      ],
+      "validation_cmd": "npm run validate:registry-core\\nnode scripts/validate-generator-provenance.mjs",
+      "rollback_hint": "若 provenance audit 誤報，先降為 advisory 報告，不移除 ATM-2-0038 generator 或已完成 registry entry。",
+      "execution_steps": [
+        "定義 provenance 欄位或 evidence 判讀規則",
+        "掃描 atomic-registry/workbench/catalog",
+        "產出殘留清單",
+        "為殘留項開任務卡",
+        "接入 deterministic 驗證"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [
+        "artifacts/atm/ATM-2-0030-registry-backfill-sweep-report.json"
+      ],
+      "validation_evidence": [
+        "node tools_node/validate-registry-backfill-sweep.js --strict --report artifacts/atm/ATM-2-0030-registry-backfill-sweep-report.json",
+        "node tools_node/sync-atm-stabilization-milestone.js --check --strict",
+        "node tools_node/check-doc-shard-health.js"
+      ],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  }
+]

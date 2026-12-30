@@ -1,0 +1,9 @@
+{
+  "life.perk.row.locked": "練到 {0} 級起會解鎖：怪癖台詞、內政生產、戰場小加成、可傳承",
+  "life.perk.row.personality": "個性：必得 {0} 個專屬怪癖（可長出 {1} 種）",
+  "life.perk.row.personalityExtra": "滿級另有 {0}% 機會再長出第 2 個怪癖",
+  "life.perk.row.domestic": "內政：{0} 項生產加成（星數越高越強）",
+  "life.perk.row.battle": "戰場：小加成，{0}",
+  "life.perk.row.inherit": "可傳承：{0}",
+  "life.perk.row.inheritMax": "可傳承：{0}（滿級傳承機率 ×{1}）"
+}

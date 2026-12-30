@@ -1,0 +1,494 @@
+{
+  "schema": "antigravity-wish-slips.v1",
+  "source": "Antigravity 2026-12-17-1030 v3",
+  "lots": [
+    {
+      "id": "lot_01",
+      "grade": "ui.yearEnd.lot.grade.daji",
+      "poem": [
+        "ui.yearEnd.lot.01.p1",
+        "ui.yearEnd.lot.01.p2"
+      ],
+      "say": "ui.yearEnd.lot.01.say"
+    },
+    {
+      "id": "lot_02",
+      "grade": "ui.yearEnd.lot.grade.shangshang",
+      "poem": [
+        "ui.yearEnd.lot.02.p1",
+        "ui.yearEnd.lot.02.p2"
+      ],
+      "say": "ui.yearEnd.lot.02.say"
+    },
+    {
+      "id": "lot_03",
+      "grade": "ui.yearEnd.lot.grade.shangji",
+      "poem": [
+        "ui.yearEnd.lot.03.p1",
+        "ui.yearEnd.lot.03.p2"
+      ],
+      "say": "ui.yearEnd.lot.03.say"
+    },
+    {
+      "id": "lot_04",
+      "grade": "ui.yearEnd.lot.grade.xiaoji",
+      "poem": [
+        "ui.yearEnd.lot.04.p1",
+        "ui.yearEnd.lot.04.p2"
+      ],
+      "say": "ui.yearEnd.lot.04.say"
+    },
+    {
+      "id": "lot_05",
+      "grade": "ui.yearEnd.lot.grade.ji",
+      "poem": [
+        "ui.yearEnd.lot.05.p1",
+        "ui.yearEnd.lot.05.p2"
+      ],
+      "say": "ui.yearEnd.lot.05.say"
+    },
+    {
+      "id": "lot_06",
+      "grade": "ui.yearEnd.lot.grade.zhongji",
+      "poem": [
+        "ui.yearEnd.lot.06.p1",
+        "ui.yearEnd.lot.06.p2"
+      ],
+      "say": "ui.yearEnd.lot.06.say"
+    },
+    {
+      "id": "lot_07",
+      "grade": "ui.yearEnd.lot.grade.zhongji",
+      "poem": [
+        "ui.yearEnd.lot.07.p1",
+        "ui.yearEnd.lot.07.p2"
+      ],
+      "say": "ui.yearEnd.lot.07.say"
+    },
+    {
+      "id": "lot_08",
+      "grade": "ui.yearEnd.lot.grade.daji",
+      "poem": [
+        "ui.yearEnd.lot.08.p1",
+        "ui.yearEnd.lot.08.p2"
+      ],
+      "say": "ui.yearEnd.lot.08.say"
+    },
+    {
+      "id": "lot_09",
+      "grade": "ui.yearEnd.lot.grade.daji",
+      "poem": [
+        "ui.yearEnd.lot.09.p1",
+        "ui.yearEnd.lot.09.p2"
+      ],
+      "say": "ui.yearEnd.lot.09.say"
+    },
+    {
+      "id": "lot_10",
+      "grade": "ui.yearEnd.lot.grade.shangshang",
+      "poem": [
+        "ui.yearEnd.lot.10.p1",
+        "ui.yearEnd.lot.10.p2"
+      ],
+      "say": "ui.yearEnd.lot.10.say"
+    },
+    {
+      "id": "lot_11",
+      "grade": "ui.yearEnd.lot.grade.ji",
+      "poem": [
+        "ui.yearEnd.lot.11.p1",
+        "ui.yearEnd.lot.11.p2"
+      ],
+      "say": "ui.yearEnd.lot.11.say"
+    },
+    {
+      "id": "lot_12",
+      "grade": "ui.yearEnd.lot.grade.shangji",
+      "poem": [
+        "ui.yearEnd.lot.12.p1",
+        "ui.yearEnd.lot.12.p2"
+      ],
+      "say": "ui.yearEnd.lot.12.say"
+    },
+    {
+      "id": "lot_13",
+      "grade": "ui.yearEnd.lot.grade.zhongji",
+      "poem": [
+        "ui.yearEnd.lot.13.p1",
+        "ui.yearEnd.lot.13.p2"
+      ],
+      "say": "ui.yearEnd.lot.13.say"
+    },
+    {
+      "id": "lot_14",
+      "grade": "ui.yearEnd.lot.grade.daji",
+      "poem": [
+        "ui.yearEnd.lot.14.p1",
+        "ui.yearEnd.lot.14.p2"
+      ],
+      "say": "ui.yearEnd.lot.14.say"
+    },
+    {
+      "id": "lot_15",
+      "grade": "ui.yearEnd.lot.grade.ji",
+      "poem": [
+        "ui.yearEnd.lot.15.p1",
+        "ui.yearEnd.lot.15.p2"
+      ],
+      "say": "ui.yearEnd.lot.15.say"
+    },
+    {
+      "id": "lot_16",
+      "grade": "ui.yearEnd.lot.grade.xiaoji",
+      "poem": [
+        "ui.yearEnd.lot.16.p1",
+        "ui.yearEnd.lot.16.p2"
+      ],
+      "say": "ui.yearEnd.lot.16.say"
+    },
+    {
+      "id": "lot_17",
+      "grade": "ui.yearEnd.lot.grade.shangji",
+      "poem": [
+        "ui.yearEnd.lot.17.p1",
+        "ui.yearEnd.lot.17.p2"
+      ],
+      "say": "ui.yearEnd.lot.17.say"
+    },
+    {
+      "id": "lot_18",
+      "grade": "ui.yearEnd.lot.grade.zhongji",
+      "poem": [
+        "ui.yearEnd.lot.18.p1",
+        "ui.yearEnd.lot.18.p2"
+      ],
+      "say": "ui.yearEnd.lot.18.say"
+    },
+    {
+      "id": "lot_19",
+      "grade": "ui.yearEnd.lot.grade.daji",
+      "poem": [
+        "ui.yearEnd.lot.19.p1",
+        "ui.yearEnd.lot.19.p2"
+      ],
+      "say": "ui.yearEnd.lot.19.say"
+    },
+    {
+      "id": "lot_20",
+      "grade": "ui.yearEnd.lot.grade.xiaoji",
+      "poem": [
+        "ui.yearEnd.lot.20.p1",
+        "ui.yearEnd.lot.20.p2"
+      ],
+      "say": "ui.yearEnd.lot.20.say"
+    },
+    {
+      "id": "lot_21",
+      "grade": "ui.yearEnd.lot.grade.ji",
+      "poem": [
+        "ui.yearEnd.lot.21.p1",
+        "ui.yearEnd.lot.21.p2"
+      ],
+      "say": "ui.yearEnd.lot.21.say"
+    },
+    {
+      "id": "lot_22",
+      "grade": "ui.yearEnd.lot.grade.shangji",
+      "poem": [
+        "ui.yearEnd.lot.22.p1",
+        "ui.yearEnd.lot.22.p2"
+      ],
+      "say": "ui.yearEnd.lot.22.say"
+    },
+    {
+      "id": "lot_23",
+      "grade": "ui.yearEnd.lot.grade.zhongji",
+      "poem": [
+        "ui.yearEnd.lot.23.p1",
+        "ui.yearEnd.lot.23.p2"
+      ],
+      "say": "ui.yearEnd.lot.23.say"
+    },
+    {
+      "id": "lot_24",
+      "grade": "ui.yearEnd.lot.grade.xiaoji",
+      "poem": [
+        "ui.yearEnd.lot.24.p1",
+        "ui.yearEnd.lot.24.p2"
+      ],
+      "say": "ui.yearEnd.lot.24.say"
+    },
+    {
+      "id": "lot_25",
+      "grade": "ui.yearEnd.lot.grade.zhongji",
+      "poem": [
+        "ui.yearEnd.lot.25.p1",
+        "ui.yearEnd.lot.25.p2"
+      ],
+      "say": "ui.yearEnd.lot.25.say"
+    },
+    {
+      "id": "lot_26",
+      "grade": "ui.yearEnd.lot.grade.daji",
+      "poem": [
+        "ui.yearEnd.lot.26.p1",
+        "ui.yearEnd.lot.26.p2"
+      ],
+      "say": "ui.yearEnd.lot.26.say"
+    },
+    {
+      "id": "lot_27",
+      "grade": "ui.yearEnd.lot.grade.zhongji",
+      "poem": [
+        "ui.yearEnd.lot.27.p1",
+        "ui.yearEnd.lot.27.p2"
+      ],
+      "say": "ui.yearEnd.lot.27.say"
+    },
+    {
+      "id": "lot_28",
+      "grade": "ui.yearEnd.lot.grade.xiaoji",
+      "poem": [
+        "ui.yearEnd.lot.28.p1",
+        "ui.yearEnd.lot.28.p2"
+      ],
+      "say": "ui.yearEnd.lot.28.say"
+    },
+    {
+      "id": "lot_29",
+      "grade": "ui.yearEnd.lot.grade.ji",
+      "poem": [
+        "ui.yearEnd.lot.29.p1",
+        "ui.yearEnd.lot.29.p2"
+      ],
+      "say": "ui.yearEnd.lot.29.say"
+    },
+    {
+      "id": "lot_30",
+      "grade": "ui.yearEnd.lot.grade.shangji",
+      "poem": [
+        "ui.yearEnd.lot.30.p1",
+        "ui.yearEnd.lot.30.p2"
+      ],
+      "say": "ui.yearEnd.lot.30.say"
+    },
+    {
+      "id": "lot_31",
+      "grade": "ui.yearEnd.lot.grade.zhongji",
+      "poem": [
+        "ui.yearEnd.lot.31.p1",
+        "ui.yearEnd.lot.31.p2"
+      ],
+      "say": "ui.yearEnd.lot.31.say"
+    },
+    {
+      "id": "lot_32",
+      "grade": "ui.yearEnd.lot.grade.xiaoji",
+      "poem": [
+        "ui.yearEnd.lot.32.p1",
+        "ui.yearEnd.lot.32.p2"
+      ],
+      "say": "ui.yearEnd.lot.32.say"
+    },
+    {
+      "id": "lot_33",
+      "grade": "ui.yearEnd.lot.grade.daji",
+      "poem": [
+        "ui.yearEnd.lot.33.p1",
+        "ui.yearEnd.lot.33.p2"
+      ],
+      "say": "ui.yearEnd.lot.33.say"
+    },
+    {
+      "id": "lot_34",
+      "grade": "ui.yearEnd.lot.grade.ji",
+      "poem": [
+        "ui.yearEnd.lot.34.p1",
+        "ui.yearEnd.lot.34.p2"
+      ],
+      "say": "ui.yearEnd.lot.34.say"
+    },
+    {
+      "id": "lot_35",
+      "grade": "ui.yearEnd.lot.grade.shangji",
+      "poem": [
+        "ui.yearEnd.lot.35.p1",
+        "ui.yearEnd.lot.35.p2"
+      ],
+      "say": "ui.yearEnd.lot.35.say"
+    },
+    {
+      "id": "lot_36",
+      "grade": "ui.yearEnd.lot.grade.xiaoji",
+      "poem": [
+        "ui.yearEnd.lot.36.p1",
+        "ui.yearEnd.lot.36.p2"
+      ],
+      "say": "ui.yearEnd.lot.36.say"
+    },
+    {
+      "id": "lot_37",
+      "grade": "ui.yearEnd.lot.grade.zhongji",
+      "poem": [
+        "ui.yearEnd.lot.37.p1",
+        "ui.yearEnd.lot.37.p2"
+      ],
+      "say": "ui.yearEnd.lot.37.say"
+    },
+    {
+      "id": "lot_38",
+      "grade": "ui.yearEnd.lot.grade.daji",
+      "poem": [
+        "ui.yearEnd.lot.38.p1",
+        "ui.yearEnd.lot.38.p2"
+      ],
+      "say": "ui.yearEnd.lot.38.say"
+    },
+    {
+      "id": "lot_39",
+      "grade": "ui.yearEnd.lot.grade.ji",
+      "poem": [
+        "ui.yearEnd.lot.39.p1",
+        "ui.yearEnd.lot.39.p2"
+      ],
+      "say": "ui.yearEnd.lot.39.say"
+    },
+    {
+      "id": "lot_40",
+      "grade": "ui.yearEnd.lot.grade.shangji",
+      "poem": [
+        "ui.yearEnd.lot.40.p1",
+        "ui.yearEnd.lot.40.p2"
+      ],
+      "say": "ui.yearEnd.lot.40.say"
+    }
+  ],
+  "zh": {
+    "ui.yearEnd.lot.01.p1": "茶館有緣",
+    "ui.yearEnd.lot.01.p2": "戰場不慌",
+    "ui.yearEnd.lot.01.say": "坐著喝茶也能白撈一筆。",
+    "ui.yearEnd.lot.02.p1": "寶箱常開",
+    "ui.yearEnd.lot.02.p2": "金幣自來",
+    "ui.yearEnd.lot.02.say": "財神爺天天敲你家大門。",
+    "ui.yearEnd.lot.03.p1": "灶上粥剛滾",
+    "ui.yearEnd.lot.03.p2": "炊煙迎客來",
+    "ui.yearEnd.lot.03.say": "肚子剛餓就聞到香噴噴的糙米粥。",
+    "ui.yearEnd.lot.04.p1": "偶爾迷路",
+    "ui.yearEnd.lot.04.p2": "遇見好康",
+    "ui.yearEnd.lot.04.say": "走錯路往往有意外驚喜。",
+    "ui.yearEnd.lot.05.p1": "撿到舊草鞋",
+    "ui.yearEnd.lot.05.p2": "走路步步輕",
+    "ui.yearEnd.lot.05.say": "鞋跟剛好合腳，今天出門不磨腳。",
+    "ui.yearEnd.lot.06.p1": "籬笆生小菇",
+    "ui.yearEnd.lot.06.p2": "今晚添菜香",
+    "ui.yearEnd.lot.06.say": "院子裡的野菇鮮嫩得恰到好處。",
+    "ui.yearEnd.lot.07.p1": "睡到自然醒",
+    "ui.yearEnd.lot.07.p2": "數錢數到手軟",
+    "ui.yearEnd.lot.07.say": "躺著也能把錢賺進口袋。",
+    "ui.yearEnd.lot.08.p1": "院中母雞鳴",
+    "ui.yearEnd.lot.08.p2": "雙蛋落草窠",
+    "ui.yearEnd.lot.08.say": "一大早就有雙黃蛋可以煎來吃。",
+    "ui.yearEnd.lot.09.p1": "吃飽不胖",
+    "ui.yearEnd.lot.09.p2": "喝水變瘦",
+    "ui.yearEnd.lot.09.say": "身材和美食可以全都要。",
+    "ui.yearEnd.lot.10.p1": "井水湧甘甜",
+    "ui.yearEnd.lot.10.p2": "洗面神清爽",
+    "ui.yearEnd.lot.10.say": "清晨第一桶井水涼爽又甘甜。",
+    "ui.yearEnd.lot.11.p1": "晒穀遇晴天",
+    "ui.yearEnd.lot.11.p2": "風吹稻香飄",
+    "ui.yearEnd.lot.11.say": "今年收成很好，晒場滿滿都是稻香。",
+    "ui.yearEnd.lot.12.p1": "老黃牛打盹",
+    "ui.yearEnd.lot.12.p2": "草料剩大半",
+    "ui.yearEnd.lot.12.say": "牛兒今天特別乖，早早就吃飽歇息。",
+    "ui.yearEnd.lot.13.p1": "補破襖針密",
+    "ui.yearEnd.lot.13.p2": "寒風吹不透",
+    "ui.yearEnd.lot.13.say": "縫衣服的針腳細密，穿著暖烘烘的。",
+    "ui.yearEnd.lot.14.p1": "牆頭探紅杏",
+    "ui.yearEnd.lot.14.p2": "春風拂面來",
+    "ui.yearEnd.lot.14.say": "鄰居家的花枝探過來，看了心情真好。",
+    "ui.yearEnd.lot.15.p1": "溪邊洗羅裙",
+    "ui.yearEnd.lot.15.p2": "水清魚兒游",
+    "ui.yearEnd.lot.15.say": "洗衣服時有小魚在腳邊游來游去。",
+    "ui.yearEnd.lot.16.p1": "走路撿到錢",
+    "ui.yearEnd.lot.16.p2": "花完又有錢",
+    "ui.yearEnd.lot.16.say": "財運像流水一樣源源不絕。",
+    "ui.yearEnd.lot.17.p1": "竹床午覺甜",
+    "ui.yearEnd.lot.17.p2": "夢見吃大餅",
+    "ui.yearEnd.lot.17.say": "夏日竹床上小憩，醒來口水都流了出來。",
+    "ui.yearEnd.lot.18.p1": "木勺舀清泉",
+    "ui.yearEnd.lot.18.p2": "解渴心頭涼",
+    "ui.yearEnd.lot.18.say": "大汗淋漓時喝上一大瓢井水最痛快。",
+    "ui.yearEnd.lot.19.p1": "新蒸黃米糕",
+    "ui.yearEnd.lot.19.p2": "香氣飄滿巷",
+    "ui.yearEnd.lot.19.say": "剛出爐的黃米糕軟糯香甜。",
+    "ui.yearEnd.lot.20.p1": "貓咪來蹭飯",
+    "ui.yearEnd.lot.20.p2": "狗狗來撒嬌",
+    "ui.yearEnd.lot.20.say": "貓狗圍爐，不幹活也爽。",
+    "ui.yearEnd.lot.21.p1": "風吹竹葉響",
+    "ui.yearEnd.lot.21.p2": "雀鳥歇枝頭",
+    "ui.yearEnd.lot.21.say": "坐在廊下乘涼，聽聽鳥叫也是樂事。",
+    "ui.yearEnd.lot.22.p1": "買得好茶磚",
+    "ui.yearEnd.lot.22.p2": "煮出滿屋香",
+    "ui.yearEnd.lot.22.say": "今天市集買到好茶葉，泡起來真潤喉。",
+    "ui.yearEnd.lot.23.p1": "出門遇彩虹",
+    "ui.yearEnd.lot.23.p2": "回家有熱湯",
+    "ui.yearEnd.lot.23.say": "溫馨又美好的日常在等你。",
+    "ui.yearEnd.lot.24.p1": "忘記帶傘",
+    "ui.yearEnd.lot.24.p2": "剛好雨停",
+    "ui.yearEnd.lot.24.say": "運氣總是能在關鍵時刻發揮。",
+    "ui.yearEnd.lot.25.p1": "院裡晒蘿蔔",
+    "ui.yearEnd.lot.25.p2": "乾脆好下酒",
+    "ui.yearEnd.lot.25.say": "自家晒的蘿蔔乾香脆爽口。",
+    "ui.yearEnd.lot.26.p1": "新砍柴捆扎",
+    "ui.yearEnd.lot.26.p2": "燒火特別旺",
+    "ui.yearEnd.lot.26.say": "乾柴烈火，煮飯一下子就熟了。",
+    "ui.yearEnd.lot.27.p1": "舊衣翻出錢",
+    "ui.yearEnd.lot.27.p2": "口袋藏驚喜",
+    "ui.yearEnd.lot.27.say": "意外之財讓心情超級好。",
+    "ui.yearEnd.lot.28.p1": "肚子咕咕叫",
+    "ui.yearEnd.lot.28.p2": "正好開飯局",
+    "ui.yearEnd.lot.28.say": "美食和胃口完美相遇。",
+    "ui.yearEnd.lot.29.p1": "挑水穩當當",
+    "ui.yearEnd.lot.29.p2": "半滴也未灑",
+    "ui.yearEnd.lot.29.say": "今天運氣真好，雙桶滿水一路平穩。",
+    "ui.yearEnd.lot.30.p1": "廊下掛蒜頭",
+    "ui.yearEnd.lot.30.p2": "蒜瓣顆顆飽",
+    "ui.yearEnd.lot.30.say": "今年收的大蒜又大又辣。",
+    "ui.yearEnd.lot.31.p1": "竹籃摘野果",
+    "ui.yearEnd.lot.31.p2": "酸甜正開胃",
+    "ui.yearEnd.lot.31.say": "山坡上摘的野果新鮮多汁。",
+    "ui.yearEnd.lot.32.p1": "微風輕輕吹",
+    "ui.yearEnd.lot.32.p2": "心情好放鬆",
+    "ui.yearEnd.lot.32.say": "偷得浮生半日閒的悠哉。",
+    "ui.yearEnd.lot.33.p1": "縫鞋補舊襪",
+    "ui.yearEnd.lot.33.p2": "針腳整齊齊",
+    "ui.yearEnd.lot.33.say": "燈火下把破洞都補得平平整整。",
+    "ui.yearEnd.lot.34.p1": "院中晒被單",
+    "ui.yearEnd.lot.34.p2": "太陽暖洋洋",
+    "ui.yearEnd.lot.34.say": "蓋著晒過太陽的被子最好睡。",
+    "ui.yearEnd.lot.35.p1": "買得好墨硯",
+    "ui.yearEnd.lot.35.p2": "寫字特別順",
+    "ui.yearEnd.lot.35.say": "磨出來的墨汁濃郁不暈紙。",
+    "ui.yearEnd.lot.36.p1": "睡覺做美夢",
+    "ui.yearEnd.lot.36.p2": "醒來笑出聲",
+    "ui.yearEnd.lot.36.say": "連作夢都能笑醒的好日子。",
+    "ui.yearEnd.lot.37.p1": "清泉漫石階",
+    "ui.yearEnd.lot.37.p2": "赤腳踩水涼",
+    "ui.yearEnd.lot.37.say": "夏天踩在清涼的水渠邊真舒服。",
+    "ui.yearEnd.lot.38.p1": "炊煙繞村頭",
+    "ui.yearEnd.lot.38.p2": "晚飯香味濃",
+    "ui.yearEnd.lot.38.say": "家家戶戶飄出飯菜香，肚子咕咕叫。",
+    "ui.yearEnd.lot.39.p1": "打掃庭院淨",
+    "ui.yearEnd.lot.39.p2": "迎客笑相逢",
+    "ui.yearEnd.lot.39.say": "把屋子收拾得乾乾淨淨迎賓客。",
+    "ui.yearEnd.lot.40.p1": "新磨豆腐嫩",
+    "ui.yearEnd.lot.40.p2": "沾醬最對味",
+    "ui.yearEnd.lot.40.say": "剛出爐的白嫩豆腐配上醬油真香。",
+    "ui.yearEnd.lot.grade.daji": "大吉",
+    "ui.yearEnd.lot.grade.shangshang": "上上",
+    "ui.yearEnd.lot.grade.shangji": "上吉",
+    "ui.yearEnd.lot.grade.xiaoji": "小吉",
+    "ui.yearEnd.lot.grade.ji": "吉",
+    "ui.yearEnd.lot.grade.zhongji": "中吉"
+  }
+}

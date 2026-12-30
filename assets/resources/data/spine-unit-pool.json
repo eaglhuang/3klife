@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "_note": "戰場 Spine 閒置骨架池每路徑上限（SpineGeneralOverlay）。超過上限的閒置節點直接銷毀；上限需 ≥ 一個小隊節點數（步兵一隊 3 個），讓單位補位時不必現場新建。桌機 12（約四個步兵小隊）、手機 9（約三個步兵小隊）。",
+  "desktop": { "maxPerPath": 12 },
+  "mobile": { "maxPerPath": 9 }
+}

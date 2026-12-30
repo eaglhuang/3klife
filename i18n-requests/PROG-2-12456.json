@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12456",
+  "requests": [
+    {
+      "key": "save.reattached.body",
+      "zhTW": "上次沒存好，已幫你接回來",
+      "screen": "save",
+      "maxWidth": 20,
+      "note": "標題畫面提示：開機時發現上次還原沒做完，已接回玩家原本那局。一句話，口氣白話、讓人放心"
+    }
+  ]
+}

@@ -1,0 +1,637 @@
+{
+  "schemaVersion": 1,
+  "_note": "名將歷史師承表（只放資料，尚未接畫面）。grade：history 正史、romance 演義、folk 傳說或虛構；folk 要再標 folkKind：legend 傳說（評書、戲曲、民間說法）或 fiction 虛構（遊戲補寫）。老師在武將總表就用總表 id，不在就放 npcMentors。同一位武將最多 2 筆。文字走 i18n 申請檔分檔 MENTORLINE。",
+  "entries": [
+    {
+      "generalId": "cao-cao",
+      "mentorId": "npc-qiao-xuan",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.cao_cao.reason",
+      "sourceNote": "史書記橋玄很賞識年輕的曹操；正式師徒是遊戲改編"
+    },
+    {
+      "generalId": "liu-bei",
+      "mentorId": "npc-lu-zhi",
+      "grade": "history",
+      "relation": "teacher",
+      "reasonKey": "mentorline.liu_bei.reason",
+      "sourceNote": "《三國志．先主傳》：與公孫瓚等人一起「事」故九江太守盧植"
+    },
+    {
+      "generalId": "sun-quan",
+      "mentorId": "zhang-zhao",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.sun_quan.reason",
+      "sourceNote": "張昭是孫策託付的重臣；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "zhuge-liang",
+      "mentorId": "npc-sima-hui",
+      "grade": "folk",
+      "folkKind": "legend",
+      "relation": "teacher",
+      "reasonKey": "mentorline.zhuge_liang.reason",
+      "sourceNote": "《襄陽記》（裴注）只記司馬徽與龐德公稱他「臥龍」；水鏡門下是民間傳說，遊戲學派沿用"
+    },
+    {
+      "generalId": "zhou-yu",
+      "mentorId": "npc-zhou-shang",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.zhou_yu.reason",
+      "sourceNote": "《三國志．周瑜傳》記周瑜曾去探望從父周尚；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "guan-yu",
+      "mentorId": "npc-pu-jing",
+      "grade": "romance",
+      "relation": "teacher",
+      "reasonKey": "mentorline.guan_yu.reason",
+      "sourceNote": "《三國演義》第七十七回；正史沒有普淨"
+    },
+    {
+      "generalId": "zhang-fei",
+      "mentorId": "liu-bei",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "senior",
+      "reasonKey": "mentorline.zhang_fei.reason",
+      "sourceNote": "正史沒有記載張飛的老師；以結義大哥為老師是遊戲改編"
+    },
+    {
+      "generalId": "zhao-yun",
+      "mentorId": "npc-tong-yuan",
+      "grade": "folk",
+      "folkKind": "legend",
+      "relation": "teacher",
+      "reasonKey": "mentorline.zhao_yun.reason",
+      "sourceNote": "評書、戲曲與民間傳說的說法；正史與《三國演義》都沒有童淵，最早出處沒查到"
+    },
+    {
+      "generalId": "lu-bu",
+      "mentorId": "npc-ding-yuan",
+      "grade": "romance",
+      "relation": "father",
+      "reasonKey": "mentorline.lu_bu.reason",
+      "sourceNote": "《三國演義》寫丁原與呂布為義父子；《三國志》只記呂布在丁原手下"
+    },
+    {
+      "generalId": "sima-yi",
+      "mentorId": "npc-yang-jun",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.sima_yi.reason",
+      "sourceNote": "《三國志．楊俊傳》：司馬懿十六七歲時，俊說「此非常之人也」；拜師是遊戲改編"
+    },
+    {
+      "generalId": "guo-jia",
+      "mentorId": "xun-yu",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.guo_jia.reason",
+      "sourceNote": "史書記荀彧向曹操推薦郭嘉；師徒身分是遊戲改編"
+    },
+    {
+      "generalId": "cao-zhi",
+      "mentorId": "npc-han-dan-chun",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.cao_zhi.reason",
+      "sourceNote": "《魏略》（王粲傳裴注）記曹植得邯鄲淳後與他談論天地與文章；正式拜師沒有記載"
+    },
+    {
+      "generalId": "diao-chan",
+      "mentorId": "npc-wang-yun",
+      "grade": "romance",
+      "relation": "father",
+      "reasonKey": "mentorline.diao_chan.reason",
+      "sourceNote": "《三國演義》第八回起的連環計；正史沒有貂蟬"
+    },
+    {
+      "generalId": "xiahou-dun",
+      "mentorId": "npc-xiangli-laoshi",
+      "grade": "history",
+      "relation": "teacher",
+      "reasonKey": "mentorline.xiahou_dun.reason",
+      "sourceNote": "《三國志．夏侯惇傳》：「年十四，就師學，人有辱其師者，惇殺之」"
+    },
+    {
+      "generalId": "cao-pi",
+      "mentorId": "npc-shi-a",
+      "grade": "history",
+      "relation": "teacher",
+      "reasonKey": "mentorline.cao_pi.reason",
+      "sourceNote": "《典論．自敘》（《三國志．文帝紀》裴注引）：「余從阿學之精熟」"
+    },
+    {
+      "generalId": "sima-shi",
+      "mentorId": "sima-yi",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.sima_shi.reason",
+      "sourceNote": "史書記父子同朝為官；親自教導沒有記載，是遊戲改編"
+    },
+    {
+      "generalId": "sima-zhao",
+      "mentorId": "sima-yi",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.sima_zhao.reason",
+      "sourceNote": "史書記父子同朝為官；親自教導沒有記載，是遊戲改編"
+    },
+    {
+      "generalId": "zhong-hui",
+      "mentorId": "zhang-chang-pu",
+      "grade": "history",
+      "relation": "teacher",
+      "reasonKey": "mentorline.zhong_hui.reason",
+      "sourceNote": "《三國志．鍾會傳》裴注引《會為其母傳》：年四歲授《孝經》，七歲誦《論語》"
+    },
+    {
+      "generalId": "wang-yuan-ji",
+      "mentorId": "npc-wang-su",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.wang_yuan_ji.reason",
+      "sourceNote": "史書記王元姬出身經學世家；親自教導沒查到，是遊戲改編"
+    },
+    {
+      "generalId": "chen-qun",
+      "mentorId": "npc-chen-ji",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.chen_qun.reason",
+      "sourceNote": "《三國志．陳群傳》記祖父陳寔、父陳紀都有盛名；親自教導沒有記載"
+    },
+    {
+      "generalId": "wang-lang",
+      "mentorId": "npc-yang-ci",
+      "grade": "history",
+      "relation": "teacher",
+      "reasonKey": "mentorline.wang_lang.reason",
+      "sourceNote": "《三國志．王朗傳》：「師太尉楊賜」"
+    },
+    {
+      "generalId": "xun-you",
+      "mentorId": "xun-yu",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "senior",
+      "reasonKey": "mentorline.xun_you.reason",
+      "sourceNote": "史書記荀攸是荀彧的姪子；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "xun-yu",
+      "mentorId": "npc-he-yong",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.xun_yu.reason",
+      "sourceNote": "《三國志．荀彧傳》：南陽何顒異之，曰「王佐才也」；拜師是遊戲改編"
+    },
+    {
+      "generalId": "jia-xu",
+      "mentorId": "npc-yan-zhong",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.jia_xu.reason",
+      "sourceNote": "《三國志．賈詡傳》：「漢陽閻忠異之，謂詡有良、平之奇」；拜師是遊戲改編"
+    },
+    {
+      "generalId": "zhang-liao",
+      "mentorId": "npc-ding-yuan",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.zhang_liao.reason",
+      "sourceNote": "《三國志．張遼傳》：并州刺史丁原召為從事，使將兵；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "zhang-he",
+      "mentorId": "npc-han-fu",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.zhang_he.reason",
+      "sourceNote": "史書記張郃早年隸屬韓馥；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "dian-wei",
+      "mentorId": "npc-zhang-miao",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.dian_wei.reason",
+      "sourceNote": "史書記典韋曾屬張邈；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "xu-zhu",
+      "mentorId": "npc-xiangli-laobei",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "teacher",
+      "reasonKey": "mentorline.xu_zhu.reason",
+      "sourceNote": "正史沒有記載許褚的老師，由遊戲補一位無名老輩"
+    },
+    {
+      "generalId": "deng-ai",
+      "mentorId": "sima-yi",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.deng_ai.reason",
+      "sourceNote": "史書記司馬懿徵辟鄧艾；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "cai-yan",
+      "mentorId": "npc-cai-yong",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.cai_yan.reason",
+      "sourceNote": "史書記蔡琰博學有才辯、是蔡邕之女；親自教導沒查到，是遊戲改編"
+    },
+    {
+      "generalId": "jiang-wei",
+      "mentorId": "zhuge-liang",
+      "grade": "romance",
+      "relation": "teacher",
+      "reasonKey": "mentorline.jiang_wei.reason",
+      "sourceNote": "《三國演義》第九十三回；正史只記諸葛亮很器重他"
+    },
+    {
+      "generalId": "pang-tong",
+      "mentorId": "npc-pang-degong",
+      "grade": "history",
+      "relation": "patron",
+      "reasonKey": "mentorline.pang_tong.reason",
+      "sourceNote": "《三國志．龐統傳》裴注引《襄陽記》：統，德公從子，德公重之，使往見司馬徽"
+    },
+    {
+      "generalId": "xu-shu",
+      "mentorId": "npc-sima-hui",
+      "grade": "folk",
+      "folkKind": "legend",
+      "relation": "teacher",
+      "reasonKey": "mentorline.xu_shu.reason",
+      "sourceNote": "民間傳說的說法；正史與《三國演義》都沒有明確的拜師記載"
+    },
+    {
+      "generalId": "ma-chao",
+      "mentorId": "ma-teng",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.ma_chao.reason",
+      "sourceNote": "《三國志．馬超傳》記父馬騰；親自教導沒有記載，是遊戲改編"
+    },
+    {
+      "generalId": "huang-zhong",
+      "mentorId": "liu-biao",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.huang_zhong.reason",
+      "sourceNote": "《三國志．黃忠傳》：本為劉表中郎將；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "wei-yan",
+      "mentorId": "liu-bei",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.wei_yan.reason",
+      "sourceNote": "《三國志．魏延傳》記他隨劉備入蜀立功；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "guan-xing",
+      "mentorId": "zhuge-liang",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.guan_xing.reason",
+      "sourceNote": "《三國志．關羽傳》附：興「少有令問，丞相諸葛亮深器異之」；拜師是遊戲改編"
+    },
+    {
+      "generalId": "zhang-bao",
+      "mentorId": "zhang-fei",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.zhang_bao.reason",
+      "sourceNote": "《三國志．張飛傳》只記「長子苞，早夭」；教導是遊戲改編"
+    },
+    {
+      "generalId": "huang-yue-ying",
+      "mentorId": "npc-huang-chengyan",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.huang_yue_ying.reason",
+      "sourceNote": "《襄陽記》（諸葛亮傳裴注）：黃承彥為沔南名士，女兒「才堪相配」；教導是遊戲改編"
+    },
+    {
+      "generalId": "guan-yin-ping",
+      "mentorId": "guan-yu",
+      "grade": "folk",
+      "folkKind": "legend",
+      "relation": "father",
+      "reasonKey": "mentorline.guan_yin_ping.reason",
+      "sourceNote": "民間傳說與戲曲的人物，正史沒有關銀屏"
+    },
+    {
+      "generalId": "sun-jian",
+      "mentorId": "npc-xiangli-laobei",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "teacher",
+      "reasonKey": "mentorline.sun_jian.reason",
+      "sourceNote": "正史沒有記載孫堅的老師，由遊戲補一位無名老輩"
+    },
+    {
+      "generalId": "sun-ce",
+      "mentorId": "zhu-jun",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.sun_ce.reason",
+      "sourceNote": "《三國志．朱治傳》記朱治隨孫堅征伐；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "lu-xun",
+      "mentorId": "npc-lu-kang-elder",
+      "grade": "history",
+      "relation": "patron",
+      "reasonKey": "mentorline.lu_xun.reason",
+      "sourceNote": "《三國志．陸遜傳》：「遜少孤，隨從祖廬江太守康在官」"
+    },
+    {
+      "generalId": "lu-kang",
+      "mentorId": "lu-xun",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.lu_kang.reason",
+      "sourceNote": "《三國志．陸抗傳》記陸遜去世時抗二十歲、領其部眾；親自教導是遊戲改編"
+    },
+    {
+      "generalId": "lu-meng",
+      "mentorId": "sun-quan",
+      "grade": "history",
+      "relation": "patron",
+      "reasonKey": "mentorline.lu_meng.reason",
+      "sourceNote": "《三國志．呂蒙傳》裴注引《江表傳》：權謂蒙「宜學問以自開益」"
+    },
+    {
+      "generalId": "gan-ning",
+      "mentorId": "npc-su-fei",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.gan_ning.reason",
+      "sourceNote": "《三國志．甘寧傳》：祖都督蘇飛數薦寧；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "zhou-tai",
+      "mentorId": "npc-jiang-qin",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "senior",
+      "reasonKey": "mentorline.zhou_tai.reason",
+      "sourceNote": "史書記周泰與蔣欽同隨孫策；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "taishi-ci",
+      "mentorId": "kong-rong",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.taishi_ci.reason",
+      "sourceNote": "史書記太史慈受孔融之託求救；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "lu-su",
+      "mentorId": "zhou-yu",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "patron",
+      "reasonKey": "mentorline.lu_su.reason",
+      "sourceNote": "史書記周瑜薦魯肅於孫權；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "zhuge-jin",
+      "mentorId": "npc-jingshi-laoshi",
+      "grade": "history",
+      "relation": "teacher",
+      "reasonKey": "mentorline.zhuge_jin.reason",
+      "sourceNote": "《三國志．諸葛瑾傳》裴注引《吳書》：「瑾少遊京師，治毛詩、尚書、左氏春秋」，未記老師姓名"
+    },
+    {
+      "generalId": "da-qiao",
+      "mentorId": "npc-qiao-gong",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.da_qiao.reason",
+      "sourceNote": "史書只記喬公是橋氏二女之父；教導是遊戲改編"
+    },
+    {
+      "generalId": "xiao-qiao",
+      "mentorId": "npc-qiao-gong",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.xiao_qiao.reason",
+      "sourceNote": "史書只記喬公是橋氏二女之父；教導是遊戲改編"
+    },
+    {
+      "generalId": "liu-biao",
+      "mentorId": "npc-wang-chang",
+      "grade": "history",
+      "relation": "teacher",
+      "reasonKey": "mentorline.liu_biao.reason",
+      "sourceNote": "《三國志．劉表傳》裴注引謝承《後漢書》：「表受學於同郡王暢」"
+    },
+    {
+      "generalId": "yuan-shao",
+      "mentorId": "npc-yuan-feng",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "father",
+      "reasonKey": "mentorline.yuan_shao.reason",
+      "sourceNote": "史書記袁紹出身汝南袁氏；老師身分是遊戲改編"
+    },
+    {
+      "generalId": "zhang-jue",
+      "mentorId": "npc-nanhua-laoxian",
+      "grade": "romance",
+      "relation": "teacher",
+      "reasonKey": "mentorline.zhang_jue.reason",
+      "sourceNote": "《三國演義》第一回；正史沒有南華老仙"
+    },
+    {
+      "generalId": "zuo-ci",
+      "mentorId": "npc-tianzhushan-xianren",
+      "grade": "romance",
+      "relation": "teacher",
+      "reasonKey": "mentorline.zuo_ci.reason",
+      "sourceNote": "《三國演義》第六十八回；正史沒有這段"
+    },
+    {
+      "generalId": "hua-tuo",
+      "mentorId": "npc-youfang-laoyi",
+      "grade": "folk",
+      "folkKind": "fiction",
+      "relation": "teacher",
+      "reasonKey": "mentorline.hua_tuo.reason",
+      "sourceNote": "《後漢書．華佗傳》只記他遊學徐土、兼通數經；老醫是遊戲補的"
+    }
+  ],
+  "npcMentors": [
+    {
+      "id": "npc-qiao-xuan",
+      "nameKey": "mentorline.npc.qiao_xuan.name"
+    },
+    {
+      "id": "npc-lu-zhi",
+      "nameKey": "mentorline.npc.lu_zhi.name"
+    },
+    {
+      "id": "npc-sima-hui",
+      "nameKey": "ui.academy.chronicle.person.sima-hui"
+    },
+    {
+      "id": "npc-zhou-shang",
+      "nameKey": "mentorline.npc.zhou_shang.name"
+    },
+    {
+      "id": "npc-pu-jing",
+      "nameKey": "mentorline.npc.pu_jing.name"
+    },
+    {
+      "id": "npc-tong-yuan",
+      "nameKey": "mentorline.npc.tong_yuan.name"
+    },
+    {
+      "id": "npc-ding-yuan",
+      "nameKey": "mentorline.npc.ding_yuan.name"
+    },
+    {
+      "id": "npc-yang-jun",
+      "nameKey": "mentorline.npc.yang_jun.name"
+    },
+    {
+      "id": "npc-han-dan-chun",
+      "nameKey": "mentorline.npc.han_dan_chun.name"
+    },
+    {
+      "id": "npc-wang-yun",
+      "nameKey": "mentorline.npc.wang_yun.name"
+    },
+    {
+      "id": "npc-xiangli-laoshi",
+      "nameKey": "mentorline.npc.xiangli_laoshi.name"
+    },
+    {
+      "id": "npc-shi-a",
+      "nameKey": "mentorline.npc.shi_a.name"
+    },
+    {
+      "id": "npc-wang-su",
+      "nameKey": "mentorline.npc.wang_su.name"
+    },
+    {
+      "id": "npc-chen-ji",
+      "nameKey": "mentorline.npc.chen_ji.name"
+    },
+    {
+      "id": "npc-yang-ci",
+      "nameKey": "mentorline.npc.yang_ci.name"
+    },
+    {
+      "id": "npc-he-yong",
+      "nameKey": "mentorline.npc.he_yong.name"
+    },
+    {
+      "id": "npc-yan-zhong",
+      "nameKey": "mentorline.npc.yan_zhong.name"
+    },
+    {
+      "id": "npc-han-fu",
+      "nameKey": "mentorline.npc.han_fu.name"
+    },
+    {
+      "id": "npc-zhang-miao",
+      "nameKey": "mentorline.npc.zhang_miao.name"
+    },
+    {
+      "id": "npc-xiangli-laobei",
+      "nameKey": "mentorline.npc.xiangli_laobei.name"
+    },
+    {
+      "id": "npc-cai-yong",
+      "nameKey": "mentorline.npc.cai_yong.name"
+    },
+    {
+      "id": "npc-pang-degong",
+      "nameKey": "ui.academy.chronicle.person.pang-degong"
+    },
+    {
+      "id": "npc-huang-chengyan",
+      "nameKey": "mentorline.npc.huang_chengyan.name"
+    },
+    {
+      "id": "npc-lu-kang-elder",
+      "nameKey": "mentorline.npc.lu_kang_elder.name"
+    },
+    {
+      "id": "npc-su-fei",
+      "nameKey": "mentorline.npc.su_fei.name"
+    },
+    {
+      "id": "npc-jiang-qin",
+      "nameKey": "mentorline.npc.jiang_qin.name"
+    },
+    {
+      "id": "npc-jingshi-laoshi",
+      "nameKey": "mentorline.npc.jingshi_laoshi.name"
+    },
+    {
+      "id": "npc-qiao-gong",
+      "nameKey": "mentorline.npc.qiao_gong.name"
+    },
+    {
+      "id": "npc-wang-chang",
+      "nameKey": "mentorline.npc.wang_chang.name"
+    },
+    {
+      "id": "npc-yuan-feng",
+      "nameKey": "mentorline.npc.yuan_feng.name"
+    },
+    {
+      "id": "npc-nanhua-laoxian",
+      "nameKey": "mentorline.npc.nanhua_laoxian.name"
+    },
+    {
+      "id": "npc-tianzhushan-xianren",
+      "nameKey": "mentorline.npc.tianzhushan_xianren.name"
+    },
+    {
+      "id": "npc-youfang-laoyi",
+      "nameKey": "mentorline.npc.youfang_laoyi.name"
+    }
+  ]
+}

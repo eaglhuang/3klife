@@ -1,0 +1,82 @@
+{
+  "task": "PROG-2-12411",
+  "requests": [
+    {
+      "key": "life.citymap.zone.gov",
+      "zhTW": "官署區",
+      "screen": "life-city-map",
+      "maxWidth": 8,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.zone.edu",
+      "zhTW": "文教廟宇",
+      "screen": "life-city-map",
+      "maxWidth": 8,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.zone.mil",
+      "zhTW": "軍營",
+      "screen": "life-city-map",
+      "maxWidth": 8,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.zone.mkt",
+      "zhTW": "市井區",
+      "screen": "life-city-map",
+      "maxWidth": 8,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.zone.home",
+      "zhTW": "住宅區",
+      "screen": "life-city-map",
+      "maxWidth": 8,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.zone.out",
+      "zhTW": "郊外",
+      "screen": "life-city-map",
+      "maxWidth": 8,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.zone.mtn",
+      "zhTW": "深山秘境",
+      "screen": "life-city-map",
+      "maxWidth": 8,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.count",
+      "zhTW": "{0} 處",
+      "screen": "life-city-map",
+      "maxWidth": 10,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.here",
+      "zhTW": "你在這裡",
+      "screen": "life-city-map",
+      "maxWidth": 8,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.tapHint",
+      "zhTW": "點一個地方，拉近去看",
+      "screen": "life-city-map",
+      "maxWidth": 20,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    },
+    {
+      "key": "life.citymap.citySuffix",
+      "zhTW": "城",
+      "screen": "life-city-map",
+      "maxWidth": 8,
+      "note": "城市地圖；{0} 是地點數。citySuffix 接在城名後面。"
+    }
+  ]
+}

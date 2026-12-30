@@ -1,0 +1,6 @@
+{
+  "id": "doc_task_5016",
+  "path": "docs/agent-briefs/tasks/PROG/PROG-2-11662.md",
+  "title": "[PROG-2-11662] 命令 outbox 持久化並與遙測佇列分離",
+  "category": "task"
+}

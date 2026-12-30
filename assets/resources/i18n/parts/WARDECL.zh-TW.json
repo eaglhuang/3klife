@@ -1,0 +1,7 @@
+{
+  "world.event.war_declare_formal.headline": "{actor}向主公下了戰書",
+  "world.event.war_declare_grievance.headline": "{actor}舉兵問罪，指主公失信",
+  "world.event.war_declare.choice.appease": "備厚禮求和",
+  "world.event.war_declare.choice.fight": "整軍迎戰",
+  "world.event.war_declare.choice.ally": "遣使請盟友相助"
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "life-pickplace-scene-reactions.v1",
+  "levelThreshold": { "love": 70, "hate": 25 },
+  "love": { "symbol": "S_HAPPY", "lineKey": "life.pickplace.love", "moodDelta": 3, "stayslots": 1, "returns": false },
+  "neutral": { "symbol": "S_QUESTION", "lineKey": "life.pickplace.neutral", "moodDelta": 0, "stayslots": 1, "returns": false },
+  "hate": { "symbol": "S_ANGRY", "lineKey": "life.pickplace.hate", "moodDelta": -3, "stayslots": 0, "returns": true },
+  "closed": { "symbol": "S_QUESTION", "lineKey": "life.pickplace.closed", "moodDelta": 0, "stayslots": 0, "returns": true },
+  "full": { "symbol": "S_QUESTION", "lineKey": "life.pickplace.full", "moodDelta": 0, "stayslots": 0, "returns": true },
+  "tooTired": { "symbol": "S_ZZZ", "lineKey": "life.pickplace.tooTired", "moodDelta": -2, "stayslots": 0, "returns": true },
+  "traitVariant": {
+    "Brave": { "hate": "life.pickplace.hate.brave" },
+    "Loyal": { "hate": "life.pickplace.hate.loyal" }
+  },
+  "propBonus": { "gestureChanceMul": 2 },
+  "eventChanceOnLove": 0.2,
+  "hateStreak": { "limit": 3, "refuseSlots": 1, "refuseSymbol": "S_HMPH", "refuseLineKey": "life.pickplace.refuse" },
+  "exhaustedAcceptsRestScenes": true
+}

@@ -1,0 +1,6 @@
+{
+  "task": "PROG-2-qa-hooks-6",
+  "requests": [
+    { "key": "battle.ally.settle_relation", "zhTW": "盟軍{0}戰後：與我方邦交 {1}", "screen": "battle-result", "maxWidth": 24, "note": "戰後結算彈窗與戰報的盟軍一行；{0} 是盟軍名，{1} 是邦交增減（帶正負號）" }
+  ]
+}

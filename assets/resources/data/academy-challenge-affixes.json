@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "_note": "開局自選『挑戰詞綴』（PM 暫定，待校準）。與輪替詞綴資料檔 academy-affixes.json 分開，本檔只讀不改後者。enabled 預設 false（feature flag）。效果型別沿用 AcademyAffix 的 effect 定義與 pointWeightTenths 換算，淨點數必須 <= 0（只加難、不送強度），換的是收集獎勵：稱號與圖鑑頁，不是數值。minClearGrade 以上評級結業才算通關。文案 key 為 ui.academy.challenge.*，語系檔 parts/CHALLAFFIX.<語系>.json。本批不接畫面。",
+  "enabled": false,
+  "maxSelectCount": 2,
+  "minClearGrade": "B",
+  "fullSetTitleKey": "ui.academy.challenge.title.full_set",
+  "fullSetCollectionPageId": "col_challenge_full_set",
+  "affixes": [
+    {
+      "id": "cx_iron_marathon",
+      "nameKey": "ui.academy.challenge.iron_marathon.name",
+      "descKey": "ui.academy.challenge.iron_marathon.desc",
+      "effects": [ { "type": "fatigueGainPct", "target": "all", "value": 30 } ],
+      "conflicts": [ "cx_insomnia" ],
+      "reward": { "titleKey": "ui.academy.challenge.title.iron_marathon", "collectionPageId": "col_challenge_iron_marathon" }
+    },
+    {
+      "id": "cx_lone_wolf",
+      "nameKey": "ui.academy.challenge.lone_wolf.name",
+      "descKey": "ui.academy.challenge.lone_wolf.desc",
+      "effects": [ { "type": "supportDisabled", "target": "all", "value": 1 } ],
+      "conflicts": [],
+      "reward": { "titleKey": "ui.academy.challenge.title.lone_wolf", "collectionPageId": "col_challenge_lone_wolf" }
+    },
+    {
+      "id": "cx_glass_body",
+      "nameKey": "ui.academy.challenge.glass_body.name",
+      "descKey": "ui.academy.challenge.glass_body.desc",
+      "effects": [
+        { "type": "injuryRatePct", "target": "all", "value": 40 },
+        { "type": "courseGainPct", "target": "all", "value": 10 }
+      ],
+      "conflicts": [],
+      "reward": { "titleKey": "ui.academy.challenge.title.glass_body", "collectionPageId": "col_challenge_glass_body" }
+    },
+    {
+      "id": "cx_slow_starter",
+      "nameKey": "ui.academy.challenge.slow_starter.name",
+      "descKey": "ui.academy.challenge.slow_starter.desc",
+      "effects": [ { "type": "courseGainPct", "target": "all", "value": -25 } ],
+      "conflicts": [],
+      "reward": { "titleKey": "ui.academy.challenge.title.slow_starter", "collectionPageId": "col_challenge_slow_starter" }
+    },
+    {
+      "id": "cx_tightrope",
+      "nameKey": "ui.academy.challenge.tightrope.name",
+      "descKey": "ui.academy.challenge.tightrope.desc",
+      "effects": [
+        { "type": "gambleSuccessPct", "target": "all", "value": -20 },
+        { "type": "injuryRatePct", "target": "all", "value": 15 }
+      ],
+      "conflicts": [],
+      "reward": { "titleKey": "ui.academy.challenge.title.tightrope", "collectionPageId": "col_challenge_tightrope" }
+    },
+    {
+      "id": "cx_insomnia",
+      "nameKey": "ui.academy.challenge.insomnia.name",
+      "descKey": "ui.academy.challenge.insomnia.desc",
+      "effects": [ { "type": "restRecoveryPct", "target": "all", "value": -30 } ],
+      "conflicts": [ "cx_iron_marathon" ],
+      "reward": { "titleKey": "ui.academy.challenge.title.insomnia", "collectionPageId": "col_challenge_insomnia" }
+    }
+  ]
+}

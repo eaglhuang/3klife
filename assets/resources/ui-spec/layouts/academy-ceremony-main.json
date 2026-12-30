@@ -1,0 +1,528 @@
+{
+  "id": "academy-ceremony-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "AcademyCeremonyRoot",
+    "widget": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "AcademyCeremonyRootBackdrop",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "skinSlot": "academy.ceremony.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "AcademyCeremonyRootTopBar",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": "88%"
+        },
+        "skinSlot": "academy.ceremony.bar.bg"
+      },
+      {
+        "type": "label",
+        "name": "CeremonyTitle",
+        "widget": {
+          "left": "3%",
+          "right": "39%",
+          "top": "1.5%",
+          "bottom": "89.5%"
+        },
+        "id": "ceremonyTitle",
+        "text": "",
+        "styleSlot": "academy.ceremony.label.title"
+      },
+      {
+        "type": "label",
+        "name": "CeremonySummary",
+        "widget": {
+          "left": "55%",
+          "right": "3%",
+          "top": "1.5%",
+          "bottom": "89.5%"
+        },
+        "id": "ceremonySummary",
+        "text": "",
+        "styleSlot": "academy.ceremony.label.bar"
+      },
+      {
+        "type": "label",
+        "name": "CeremonyGrade",
+        "widget": {
+          "left": "3%",
+          "right": "57%",
+          "top": "15%",
+          "bottom": "61%"
+        },
+        "id": "ceremonyGrade",
+        "text": "",
+        "styleSlot": "academy.ceremony.label.big"
+      },
+      {
+        "type": "label",
+        "name": "CeremonyHonor",
+        "widget": {
+          "left": "3%",
+          "right": "57%",
+          "top": "40%",
+          "bottom": "53%"
+        },
+        "id": "ceremonyHonor",
+        "text": "",
+        "styleSlot": "academy.ceremony.label.hint"
+      },
+      {
+        "type": "container",
+        "name": "CeremonyStatBlock",
+        "widget": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "children": [
+          {
+            "type": "label",
+            "name": "CeremonyStatName0",
+            "widget": {
+              "left": "3%",
+              "right": "88%",
+              "top": "49%",
+              "bottom": "44%"
+            },
+            "id": "ceremonyStatName0",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "panel",
+            "name": "CeremonyStatTrack0",
+            "widget": {
+              "left": "13%",
+              "right": "63%",
+              "top": "51.1%",
+              "bottom": "46.1%"
+            },
+            "skinSlot": "academy.ceremony.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "CeremonyStatFill0",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "ceremonyStatFill0",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.ceremony.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "CeremonyStatValue0",
+            "widget": {
+              "left": "38%",
+              "right": "55%",
+              "top": "49%",
+              "bottom": "44%"
+            },
+            "id": "ceremonyStatValue0",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.value"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyStatName1",
+            "widget": {
+              "left": "3%",
+              "right": "88%",
+              "top": "57.2%",
+              "bottom": "35.8%"
+            },
+            "id": "ceremonyStatName1",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "panel",
+            "name": "CeremonyStatTrack1",
+            "widget": {
+              "left": "13%",
+              "right": "63%",
+              "top": "59.3%",
+              "bottom": "37.9%"
+            },
+            "skinSlot": "academy.ceremony.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "CeremonyStatFill1",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "ceremonyStatFill1",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.ceremony.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "CeremonyStatValue1",
+            "widget": {
+              "left": "38%",
+              "right": "55%",
+              "top": "57.2%",
+              "bottom": "35.8%"
+            },
+            "id": "ceremonyStatValue1",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.value"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyStatName2",
+            "widget": {
+              "left": "3%",
+              "right": "88%",
+              "top": "65.4%",
+              "bottom": "27.6%"
+            },
+            "id": "ceremonyStatName2",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "panel",
+            "name": "CeremonyStatTrack2",
+            "widget": {
+              "left": "13%",
+              "right": "63%",
+              "top": "67.5%",
+              "bottom": "29.7%"
+            },
+            "skinSlot": "academy.ceremony.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "CeremonyStatFill2",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "ceremonyStatFill2",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.ceremony.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "CeremonyStatValue2",
+            "widget": {
+              "left": "38%",
+              "right": "55%",
+              "top": "65.4%",
+              "bottom": "27.6%"
+            },
+            "id": "ceremonyStatValue2",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.value"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyStatName3",
+            "widget": {
+              "left": "3%",
+              "right": "88%",
+              "top": "73.6%",
+              "bottom": "19.4%"
+            },
+            "id": "ceremonyStatName3",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "panel",
+            "name": "CeremonyStatTrack3",
+            "widget": {
+              "left": "13%",
+              "right": "63%",
+              "top": "75.7%",
+              "bottom": "21.5%"
+            },
+            "skinSlot": "academy.ceremony.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "CeremonyStatFill3",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "ceremonyStatFill3",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.ceremony.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "CeremonyStatValue3",
+            "widget": {
+              "left": "38%",
+              "right": "55%",
+              "top": "73.6%",
+              "bottom": "19.4%"
+            },
+            "id": "ceremonyStatValue3",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.value"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyStatName4",
+            "widget": {
+              "left": "3%",
+              "right": "88%",
+              "top": "81.8%",
+              "bottom": "11.2%"
+            },
+            "id": "ceremonyStatName4",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "panel",
+            "name": "CeremonyStatTrack4",
+            "widget": {
+              "left": "13%",
+              "right": "63%",
+              "top": "83.9%",
+              "bottom": "13.3%"
+            },
+            "skinSlot": "academy.ceremony.track.bg",
+            "children": [
+              {
+                "type": "panel",
+                "name": "CeremonyStatFill4",
+                "widget": {
+                  "left": 0,
+                  "top": 0,
+                  "bottom": 0
+                },
+                "id": "ceremonyStatFill4",
+                "width": 10,
+                "height": 20,
+                "skinSlot": "academy.ceremony.fill.bg"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "CeremonyStatValue4",
+            "widget": {
+              "left": "38%",
+              "right": "55%",
+              "top": "81.8%",
+              "bottom": "11.2%"
+            },
+            "id": "ceremonyStatValue4",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.value"
+          }
+        ]
+      },
+      {
+        "type": "panel",
+        "name": "CeremonySection",
+        "widget": {
+          "left": "47%",
+          "right": "3%",
+          "top": "15%",
+          "bottom": "19%"
+        },
+        "id": "ceremonySection",
+        "skinSlot": "academy.ceremony.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "CeremonySectionTitle",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "3%",
+              "bottom": "88%"
+            },
+            "id": "ceremonySectionTitle",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.hint"
+          },
+          {
+            "type": "label",
+            "name": "CeremonySectionNote",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "13%",
+              "bottom": "76%"
+            },
+            "id": "ceremonySectionNote",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyLine0",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "26%",
+              "bottom": "64%"
+            },
+            "id": "ceremonyLine0",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyLine1",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "37%",
+              "bottom": "53%"
+            },
+            "id": "ceremonyLine1",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyLine2",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "48%",
+              "bottom": "42%"
+            },
+            "id": "ceremonyLine2",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyLine3",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "59%",
+              "bottom": "31%"
+            },
+            "id": "ceremonyLine3",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyLine4",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "70%",
+              "bottom": "20%"
+            },
+            "id": "ceremonyLine4",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          },
+          {
+            "type": "label",
+            "name": "CeremonyLine5",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "81%",
+              "bottom": "9%"
+            },
+            "id": "ceremonyLine5",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.body"
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "name": "CeremonyStepInfo",
+        "widget": {
+          "left": "47%",
+          "right": "29%",
+          "top": "84%",
+          "bottom": "7%"
+        },
+        "id": "ceremonyStepInfo",
+        "text": "",
+        "styleSlot": "academy.ceremony.label.small"
+      },
+      {
+        "type": "button",
+        "name": "CeremonyNext",
+        "widget": {
+          "left": "72%",
+          "right": "3%",
+          "top": "83%",
+          "bottom": "6%"
+        },
+        "id": "ceremonyNext",
+        "skinSlot": "academy.ceremony.btn.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "CeremonyNextLabel",
+            "widget": {
+              "left": "4%",
+              "right": "4%",
+              "top": "10%",
+              "bottom": "10%"
+            },
+            "id": "ceremonyNextLabel",
+            "text": "",
+            "styleSlot": "academy.ceremony.label.btn"
+          }
+        ]
+      }
+    ]
+  }
+}

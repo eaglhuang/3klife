@@ -1,0 +1,11 @@
+{
+  "TREATY.reason.UNKNOWN_NATION": "找不到这个国家",
+  "TREATY.reason.ALREADY_ALLIED": "你们已经是盟友了",
+  "TREATY.reason.FALLEN": "对方已经灭亡，无法结盟",
+  "TREATY.reason.AT_WAR": "双方还在交战中",
+  "TREATY.reason.RELATION_TOO_LOW": "关系还不够好",
+  "TREATY.reason.ALLIANCE_FULL": "盟约的名额已满",
+  "TREATY.reason.PROPOSAL_BLOCKED": "对方这阵子不想谈",
+  "TREATY.reason.REJOIN_BLOCKED": "刚退出盟约，还不能再加入",
+  "TREATY.reason.NOT_ALLIED": "还不是盟友"
+}

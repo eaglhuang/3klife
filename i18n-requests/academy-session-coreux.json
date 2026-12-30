@@ -1,0 +1,14 @@
+{
+  "task": "feat/academy-session-coreux",
+  "requests": [
+    { "key": "ui.academy.session.title", "zhTW": "學府修業・第 {0} 季", "screen": "academy", "maxWidth": 12, "note": "Heading of the academy session main screen; {0} is the season number." },
+    { "key": "ui.academy.session.week", "zhTW": "第 {0} 週", "screen": "academy", "maxWidth": 6, "note": "Week cell label on the four-week grid; {0} is the week number 1-4." },
+    { "key": "ui.academy.session.week_done", "zhTW": "已完成", "screen": "academy", "maxWidth": 5, "note": "Status under a week cell that has already passed." },
+    { "key": "ui.academy.session.week_now", "zhTW": "本週", "screen": "academy", "maxWidth": 4, "note": "Status under the current week cell." },
+    { "key": "ui.academy.session.week_todo", "zhTW": "未到", "screen": "academy", "maxWidth": 4, "note": "Status under a week cell not yet reached." },
+    { "key": "ui.academy.session.mentor", "zhTW": "教官：{0}", "screen": "academy", "maxWidth": 8, "note": "Speaker label above the mentor dialogue; {0} is the mentor name." },
+    { "key": "ui.academy.session.mentor_none", "zhTW": "無教官", "screen": "academy", "maxWidth": 6, "note": "Speaker label when no mentor is assigned." },
+    { "key": "ui.academy.session.btn_rest", "zhTW": "休息", "screen": "academy", "maxWidth": 4, "note": "Button: rest this week. Short verb." },
+    { "key": "ui.academy.session.btn_train", "zhTW": "修習", "screen": "academy", "maxWidth": 4, "note": "Button: study/train this week. Short verb." }
+  ]
+}

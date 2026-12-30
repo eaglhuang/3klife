@@ -1,0 +1,1730 @@
+{
+ "guan-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "liu-bei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "zhao-yun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "bao-san-niang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "bian-fu-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。",
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。"
+   ]
+  }
+ },
+ "bu-lian-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "bu-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "cao-ang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "cao-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "cao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "cao-pi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "cao-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "cao-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "chen-qun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "chen-tai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "chen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "chen-zhi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "博戲講究算計，這副賭具拿來解悶最好。",
+    "這賭具做得精巧，我留著和同僚消遣。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "cheng-bing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "cheng-pu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "cheng-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "deng-ai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "deng-zhi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "ding-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "dong-yun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "dong-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "du-qiong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "此物非正道，我身為文官，還是避嫌為上。"
+   ]
+  }
+ },
+ "fan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "fei-guan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "fei-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "fei-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "gao-gan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。"
+   ]
+  }
+ },
+ "gu-yong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "guan-ning": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "此物非正道，我身為文官，還是避嫌為上。"
+   ]
+  }
+ },
+ "guan-xing": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。"
+   ]
+  }
+ },
+ "guan-yin-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "guo-huai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "guo-nu-wang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭博傷家，我不希望家裡有這種東西，還請收回。",
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。"
+   ]
+  }
+ },
+ "guo-tu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "此物非正道，我身為文官，還是避嫌為上。"
+   ]
+  }
+ },
+ "han-dang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "han-hao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "han-sui": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "博戲講究膽識，這份我收了，改日來一局。",
+    "骰子！來來來，咱們賭兩把，我先押一注！"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "han-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "he-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "hua-xin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "此物非正道，我身為文官，還是避嫌為上。"
+   ]
+  }
+ },
+ "huang-quan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "huang-yue-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "jian-yong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這賭具做得精巧，我留著和同僚消遣。",
+    "博戲講究算計，這副賭具拿來解悶最好。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "jiang-wan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "jiang-wei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。"
+   ]
+  }
+ },
+ "jin-xuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "le-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "li-dian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "li-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。"
+   ]
+  }
+ },
+ "li-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "liao-li": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "ling-tong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。"
+   ]
+  }
+ },
+ "liu-ba": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "liu-du": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。"
+   ]
+  }
+ },
+ "liu-yan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "liu-ye": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "lu-kang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "lu-meng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "lu-su": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。",
+    "此物非正道，我身為文官，還是避嫌為上。"
+   ]
+  }
+ },
+ "lu-yin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "lv-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "此物非正道，我身為文官，還是避嫌為上。"
+   ]
+  }
+ },
+ "lv-kai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "ma-liang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "man-chong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "mao-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "meng-da": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "博戲講究膽識，這份我收了，改日來一局。",
+    "好賭具！沙場上的膽子，都是這樣練出來的。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-heng": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "骰子配茶，閒來一局正好，謝謝你想著我。",
+    "牌九講究運與謀，這份我收下，有空切磋切磋。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "mi-zhu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "pang-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "骰子配茶，閒來一局正好，謝謝你想著我。",
+    "牌九講究運與謀，這份我收下，有空切磋切磋。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "peng-yang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "qin-mi": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "牌九講究運與謀，這份我收下，有空切磋切磋。",
+    "這賭具做得精巧，我留著和同僚消遣。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "quan-cong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "shen-pei": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "sima-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "sima-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "sun-ce": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好賭具！沙場上的膽子，都是這樣練出來的。",
+    "博戲講究膽識，這份我收了，改日來一局。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-huan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "sun-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "sun-lu-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "sun-qian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "sun-shao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "sun-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "taishi-ci": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "tao-qian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "tian-chou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "tian-feng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "wang-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "wang-ping": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。"
+   ]
+  }
+ },
+ "wang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "wang-yuan-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "wei-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "wen-pin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "xiahou-ling-nv": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭博傷家，我不希望家裡有這種東西，還請收回。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "xin-xian-ying": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。"
+   ]
+  }
+ },
+ "xu-huang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "xu-sheng": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "xu-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "xue-zong": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "xun-you": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "xun-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "yang-hui-yu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭博傷家，我不希望家裡有這種東西，還請收回。",
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。"
+   ]
+  }
+ },
+ "yang-yi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "yi-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "此物非正道，我身為文官，還是避嫌為上。"
+   ]
+  }
+ },
+ "yin-mo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "yu-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "此物非正道，我身為文官，還是避嫌為上。"
+   ]
+  }
+ },
+ "yu-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "此物非正道，我身為文官，還是避嫌為上。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "yuan-shang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "yuan-xi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "zhang-bao-enemy": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。"
+   ]
+  }
+ },
+ "zhang-chun-hua": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。"
+   ]
+  }
+ },
+ "zhang-he": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。",
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。"
+   ]
+  }
+ },
+ "zhang-liao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "zhang-xian": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。",
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。"
+   ]
+  }
+ },
+ "zhang-zhao": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "zhao-fan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。"
+   ]
+  }
+ },
+ "zhu-jun": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些博戲玩意兒我沒興趣，你還是多練練兵吧。",
+    "骰子？沙場上靠的是刀，不是賭運氣，這份你拿去玩吧。"
+   ]
+  }
+ },
+ "zhu-ran": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "牌九一上桌我就忍不住下重注，還是別送了，謝啦。",
+    "賭具我不碰，輸了還得拿兵餉去補，划不來。"
+   ]
+  }
+ },
+ "zhuge-jin": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。",
+    "骰子一響人就心浮氣躁，我不敢沾，還請見諒。"
+   ]
+  }
+ },
+ "zhuge-ke": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "博戲耗時又傷財，府中事務還多，這份我就不收了。",
+    "賭具不宜擺在公廳，傳出去像什麼話，還請收回。"
+   ]
+  }
+ },
+ "zuo-ci": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "骰子配茶，閒來一局正好，謝謝你想著我。",
+    "這賭具做得精巧，我留著和同僚消遣。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "zhen-jiang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "tang-ji": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。",
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。"
+   ]
+  }
+ },
+ "fu-huanghou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "dong-gui-ren": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭博傷家，我不希望家裡有這種東西，還請收回。",
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。"
+   ]
+  }
+ },
+ "jing-ai-zhang": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "hou-zhang-huanghou": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭博傷家，我不希望家裡有這種東西，還請收回。",
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。"
+   ]
+  }
+ },
+ "mu-huanghou-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。"
+   ]
+  }
+ },
+ "ding-furen": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "ang-mu-liu-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "xiahou-hui": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭博傷家，我不希望家裡有這種東西，還請收回。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "zhang-chang-pu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "xun-cai": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。"
+   ]
+  }
+ },
+ "yan-shi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。"
+   ]
+  }
+ },
+ "liu-furen-yuan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "wang-furen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。"
+   ]
+  }
+ },
+ "quan-hui-jie": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "賭博傷家，我不希望家裡有這種東西，還請收回。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "teng-fang-lan": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。",
+    "賭博傷家，我不希望家裡有這種東西，還請收回。"
+   ]
+  }
+ },
+ "zhao-furen-wu": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。",
+    "妾身不懂博戲，東西放著只會惹是非，勞你拿走。"
+   ]
+  }
+ },
+ "xu-yun-qi": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。",
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。"
+   ]
+  }
+ },
+ "yu-shi-goguryeo": {
+  "relation": "disliked",
+  "lines": {
+   "loved": [],
+   "liked": [],
+   "neutral": [],
+   "disliked": [
+    "這些賭具是男人家的玩意兒，我可不敢碰，拿走吧。",
+    "骰子叮噹作響聽得我心慌，還是別擺在這裡了。"
+   ]
+  }
+ }
+}

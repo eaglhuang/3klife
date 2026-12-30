@@ -1,0 +1,38 @@
+{
+ "zhou-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好船模！江东水军正需这样的图样，多谢。",
+    "船做得精巧，我收下了，改日与你论水战。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ling-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好船！俺水上功夫好，正想要一艘，谢啦！",
+    "船模不错，俺收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-quan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好船！江东水军正需这样的船，孤收下了，多谢。",
+    "船做得精致，孤很喜欢。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

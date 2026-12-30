@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "hu-zun",
+ "lines": {
+  "tavern": [
+   "酒我備好了，不過可別又喝到忘了正事啊。"
+  ],
+  "teahouse": [],
+  "smithy": [],
+  "pharmacy": []
+ }
+}

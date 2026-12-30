@@ -1,0 +1,80 @@
+{
+  "schemaId": "atm.localCapsuleManifest",
+  "specVersion": "0.2.0",
+  "capsuleId": "H2U-CAPSULE-RESOLVE-UPDATE-COVERAGE-BASELINE",
+  "symbolName": "resolveUpdateCoverageBaseline",
+  "anchorId": "H2U-ANCHOR-CLI-SHELL-CONTEXT-74C85A60",
+  "moduleSlug": "cli-shell-context-74c85a60",
+  "source": {
+    "file": "tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js",
+    "sourceRange": {
+      "startLine": 499,
+      "endLine": 517
+    },
+    "semanticFingerprint": "sf:sha256:afcbedf39d729c2aedfa9fb43ec79b7f47b7c76dd33e05812d22943c37bb0e3c"
+  },
+  "tier": "local-capsule",
+  "recommendedTier": "local-capsule",
+  "targetWorkbenchRoot": "atomic_workbench",
+  "reasons": [
+    "stable-behavior-name",
+    "side-effect-risk",
+    "return-contract"
+  ],
+  "testStrategy": [
+    "source-range-fingerprint",
+    "capsule-metadata",
+    "side-effect-boundary"
+  ],
+  "requiredCaseSets": [
+    "boundary",
+    "invalid"
+  ],
+  "classification": {
+    "exported": false,
+    "lineCount": 19,
+    "severity": "advisory",
+    "riskScore": 35,
+    "sideEffectRisk": true
+  },
+  "behaviorContract": {
+    "oracleMode": "template-contract",
+    "manualTestRequired": false,
+    "templateCompletenessRequired": true
+  },
+  "splitPolicy": null,
+  "splitPolicyReason": null,
+  "usageRefs": [
+    "workflow:tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js#L687",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/workflow-main.js#L23",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/workflow-main.js#L208"
+  ],
+  "usageRefStats": {
+    "totalRefs": 3,
+    "distinctFiles": 2,
+    "distinctKinds": 1,
+    "externalRefs": 2,
+    "kinds": [
+      "workflow"
+    ]
+  },
+  "duplicateResolution": null,
+  "policyFindings": [
+    {
+      "severity": "info",
+      "message": "policy hook evaluated resolveUpdateCoverageBaseline"
+    }
+  ],
+  "lineage": {
+    "bornBy": "authoring-time-auto-atomization",
+    "parentRefs": [
+      "legacy://3KLife/tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js#L499-L517"
+    ]
+  },
+  "promotion": {
+    "currentTier": "local-capsule",
+    "history": [],
+    "sourceIdentityStable": true,
+    "semanticFingerprint": "sf:sha256:afcbedf39d729c2aedfa9fb43ec79b7f47b7c76dd33e05812d22943c37bb0e3c"
+  }
+}

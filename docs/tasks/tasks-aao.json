@@ -1,0 +1,1464 @@
+{
+  "shard": "AAO",
+  "generated": "2026-06-01",
+  "summary": {
+    "done": 2,
+    "in_progress": 7,
+    "open": 16,
+    "total": 29
+  },
+  "tasks": [
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0092",
+      "title": "D2 adapter spec — atm-markdown-task-source plugin 接入評估",
+      "owner": "GitHubCopilot",
+      "priority": "P1",
+      "status": "blocked",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-05-30",
+      "created_by_agent": "GitHubCopilot",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "",
+      "related": [
+        "TASK-CID-0005",
+        "TASK-AAO-0128",
+        "TASK-AAO-0129"
+      ],
+      "depends": [
+        "TASK-CID-0005"
+      ],
+      "acceptance": [
+        "Phase 0 planning card opens cleanly in 3KLife only.",
+        "Phase 1 stays read-only advisor scope and does not become a scheduler.",
+        "No tasks-cid ledger or shard is created for this card.",
+        "No AI-Atomic-Framework source is touched in Phase 0."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0130-cid-first-parallel-conflict-advisor-cli-mvp.task.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-05-30 | 狀態: open | 驗證: pending | 變更: task-card-opener 產生骨架 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "id": "TASK-AAO-0093",
+      "priority": "P1",
+      "phase": "D2",
+      "owner": "antigravity-gemini-3.5-flash",
+      "status": "in-progress",
+      "created": "2026-05-30",
+      "created_by_agent": "antigravity-gemini-3.5-flash",
+      "started_at": "2026-05-30T17:58:57+08:00",
+      "started_by_agent": "antigravity-gemini-3.5-flash",
+      "type": "implementation",
+      "title": "D2 plugin 接入 + shadow 雙跑",
+      "description": "依 TASK-AAO-0092 adapter-spec.md 第 6 段定義範圍，落地 D2系列第 2 卡：接入 plugin 為 shadow runner，輸出 advisory diff 至 stderr。",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0092"
+      ],
+      "acceptance": [
+        "Upstream plugin successfully consumed in 3KLife CWD without crash",
+        "d2-shadow-advisor.js integrated into task-card-opener.js end section",
+        "Validator commands exit 0"
+      ],
+      "deliverables": [
+        "tools_node/task-card-opener.js",
+        "tools_node/d2-shadow-advisor.js",
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0093-d2-plugin-shadow-integration.task.md"
+      ],
+      "notes": "2026-05-30 | 狀態: in-progress | 驗證: pending | 變更: 開卡完成，準備 Phase 1 接入實作 | 阻塞: 無"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0095",
+      "title": "tasks.ts wave 3-A parse-options cluster split",
+      "owner": "antigravity-gemini-3.5-flash",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "refactor",
+      "phase": "M2",
+      "created": "2026-05-30",
+      "created_by_agent": "GitHubCopilot",
+      "started_at": "2026-05-30T20:08:58+08:00",
+      "started_by_agent": "GitHubCopilot",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "tasks.ts 已達 5305 行，wave 3 啟動。本卡（3-A）切出 parse-options cluster (~600 行純解析函數)。",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0077"
+      ],
+      "acceptance": [
+        "parse-options cluster successfully extracted to task-option-parsers.ts",
+        "tasks.ts backward compatibility maintained",
+        "atom map updated"
+      ],
+      "deliverables": [
+        "packages/cli/src/commands/tasks.ts",
+        "packages/cli/src/commands/tasks/task-option-parsers.ts",
+        "packages/cli/src/commands/tasks/task-option-parsers.test.ts",
+        "atomic_workbench/atomization-coverage/path-to-atom-map.json"
+      ],
+      "notes": "2026-05-30 | 狀態: in-progress | 驗證: pending | 變更: task-card-opener 產生骨架 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0096",
+      "title": "LegacyRoutePlan for tasks.ts — 工具實戰 + 校驗",
+      "owner": "GitHubCopilot",
+      "priority": "P1",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-05-30",
+      "created_by_agent": "GitHubCopilot",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "跑 atm start --legacy-flow 對 tasks.ts (5305 行) 產出 LegacyRoutePlan JSON，作為後續 wave 3-B/C/D 的共用 plan。同時拿 0095 已切的 parse-options 對照 plan 建議，驗證工具判斷準確性。",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0095"
+      ],
+      "acceptance": [
+        "node atm.mjs hook pre-commit --json → ok:true",
+        "npm run typecheck",
+        "node atm.mjs atomize score → score ≥ 95",
+        "plan JSON 檔 valid + 非空",
+        "cross-check.md 6 段齊備"
+      ],
+      "deliverables": [
+        ".atm/history/guidance/TASK-AAO-0096-legacy-route-plan.json",
+        ".atm/history/guidance/TASK-AAO-0096-cross-check.md"
+      ],
+      "notes": "2026-05-30 | 狀態: open | 驗證: pending | 變更: task-card-opener 產生骨架 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "doc_other_1452",
+      "id": "TASK-AAO-0097",
+      "title": "tasks.ts wave 3-B file-I/O helpers split",
+      "owner": "GitHubCopilot",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "refactor",
+      "phase": "M2",
+      "created": "2026-05-30",
+      "created_by_agent": "GitHubCopilot",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "延續 wave 3 切片飛輪。0096 LegacyRoutePlan 標記 37 個 safeFirstAtoms。本卡（3-B）切出 file-I/O cluster 7 個函數至新檔 packages/cli/src/commands/tasks/task-file-io-helpers.ts，原 tasks.ts re-export 維持向後相容。",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0096"
+      ],
+      "acceptance": [
+        "npm run typecheck",
+        "npm run validate:cli",
+        "npm run validate:git-head-evidence",
+        "node atm.mjs hook pre-commit --json → ok:true",
+        "node atm.mjs atomize score → score ≥ 95",
+        "新 test 全綠"
+      ],
+      "deliverables": [
+        "packages/cli/src/commands/tasks.ts",
+        "packages/cli/src/commands/tasks/task-file-io-helpers.ts",
+        "tests/unit/task-file-io-helpers.unit.test.ts",
+        "atomic_workbench/atomization-coverage/path-to-atom-map.json"
+      ],
+      "notes": "2026-05-30 | 狀態: in-progress | 驗證: pending | 變更: 開卡完成，準備 Phase 1 移出實作 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0098",
+      "title": "MRP pilot — leaf-by-leaf governed extraction（target by atm candidates rank）",
+      "owner": "antigravity-gemini-3.5-flash",
+      "priority": "high",
+      "status": "in-progress",
+      "type": "refactor",
+      "phase": "M2",
+      "created": "2026-05-30",
+      "created_by_agent": "antigravity-gemini-3.5-flash",
+      "started_at": "2026-05-30T21:51:28+08:00",
+      "started_by_agent": "antigravity-gemini-3.5-flash",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Captain 校正：放棄手切 wave 3-B，改用「sanguo-rag 實證的 leaf-by-leaf governed extraction」workflow，由 ATM 自己的 `atm candidates rank` 排序選 target。本卡是 pilot 試水溫，不直接套 v2-r2 全套 map workflow。",
+      "related": [],
+      "depends": [
+        "TASK-MRP-0007",
+        "TASK-MRP-0011",
+        "TASK-MRP-0026"
+      ],
+      "acceptance": [
+        "node atm.mjs hook pre-commit --json → ok:true",
+        "node atm.mjs atomize score → ≥95/A 不退步",
+        "npm run typecheck → exit 0",
+        "candidates rank 4 報告完整",
+        "extracted leaf 之單元測試或行為 smoke 通過",
+        "rollback patch exit 0 (git apply --check --reverse)"
+      ],
+      "deliverables": [
+        "candidate ranking JSON + source-inventory + police-family + guidance-drift-police 4 報告",
+        "1 leaf 函數從 top candidate 抽取至獨立 helper 模組",
+        "smoke evidence 2 份（governance dry-run + leaf behavior）",
+        "rollback-ready patch + rollback-proof JSON（git apply --check --reverse exit 0）",
+        "actual-patch-evidence 彙整 JSON"
+      ],
+      "notes": "2026-05-30 | 狀態: in-progress | 驗證: pending | 變更: 開卡完成 (Phase 0) | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "id": "TASK-AAO-0099",
+      "priority": "high",
+      "phase": "M2",
+      "owner": "antigravity-gemini-3.5-flash",
+      "status": "in-progress",
+      "created": "2026-05-30",
+      "created_by_agent": "antigravity-gemini-3.5-flash",
+      "started_at": "2026-05-30T22:30:47+08:00",
+      "started_by_agent": "antigravity-gemini-3.5-flash",
+      "type": "refactor",
+      "title": "MRP batch-3 leaf extraction（3× throughput pilot）",
+      "description": "MRP batch-3 leaf extraction on top candidates, improving throughput with 3 concurrent leaf extractions.",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0098"
+      ],
+      "acceptance": [
+        "node atm.mjs hook pre-commit --json → ok:true",
+        "node atm.mjs atomize score → ≥95/A 不退步",
+        "npm run typecheck → exit 0",
+        "3 leaf helper 模組抽取且 re-export 無破壞",
+        "3 leaf 單元測試全數通過",
+        "batch-level envelope JSON 與 3 組 evidence 完整備齊"
+      ],
+      "deliverables": [
+        "candidates rank 4 報告（ranking + source-inventory + police-family + guidance-drift-police）",
+        "3 個 leaf 函數從 top candidate 抽取至 helper module(s)",
+        "per-leaf smoke evidence 各 2 份（共 6 份 logs）",
+        "per-leaf rollback-ready patch 各 1 份（共 3 份）",
+        "per-leaf rollback-proof JSON 各 1 份（共 3 份）",
+        "per-leaf actual-patch-evidence JSON 各 1 份（共 3 份）",
+        "batch-level envelope JSON（含 3 leaf 彙整 + batch rollback proof）",
+        "3 個 leaf 各自單元測試"
+      ],
+      "notes": "2026-05-30 | 狀態: in-progress | 驗證: pending | 變更: 開卡完成 (Phase 0) | 阻塞: 無"
+    },
+    {
+      "id": "TASK-AAO-0100",
+      "priority": "high",
+      "phase": "M2",
+      "owner": "antigravity-gemini-3.5-flash",
+      "status": "in-progress",
+      "created": "2026-05-31",
+      "created_by_agent": "antigravity-gemini-3.5-flash",
+      "started_at": "2026-05-31T09:48:25+08:00",
+      "started_by_agent": "antigravity-gemini-3.5-flash",
+      "type": "refactor",
+      "title": "Batch-10 LOC-ranked leaf extraction + atom map formation",
+      "description": "Extract 10 top LOC-ranked leaves from candidate modules and compile them into a unified micro-map.",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0099"
+      ],
+      "acceptance": [
+        "node atm.mjs hook pre-commit --json → ok:true",
+        "node atm.mjs atomize score → ≥95/A",
+        "npm run typecheck → exit 0",
+        "npm run validate:cli → exit 0",
+        "npm run validate:git-head-evidence → exit 0",
+        "10 個 leaf 單元測試全綠",
+        "batch rollback patch exit 0",
+        "atm test --map <mapId> 通過",
+        "tasks.ts 必須淨縮減（非淨增）— 否則 scope drift"
+      ],
+      "deliverables": [
+        "candidates rank 4 報告",
+        "10 個 leaf 函數抽取（按 LOC 降序、排除已抽 4 個）",
+        "10 個 helper modules（或 1-3 個 cluster modules，依語意分組）",
+        "10 個 unit test files",
+        "decomposition-plan.json（含 10 atom members + edges + entrypoints）",
+        "atm create-map --from-plan 形成 atm.<cluster>-helpers-map",
+        "atm test --map <mapId> 驗證 map",
+        "10 per-leaf evidence triad（共 50 份）",
+        "1 batch envelope + 1 batch rollback patch",
+        "ROI metric report（tasks.ts 縮減行數 vs helper LOC）"
+      ],
+      "notes": "2026-05-31 | 狀態: in-progress | 驗證: pending | 變更: 開卡完成 (Phase 0) | 阻塞: 無"
+    },
+    {
+      "id": "TASK-AAO-0101",
+      "priority": "high",
+      "phase": "M2",
+      "owner": "codex-gpt-5",
+      "status": "blocked",
+      "created": "2026-05-31",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "type": "implementation",
+      "title": "Map formation from TASK-AAO-0100 10 atoms",
+      "description": "Backfill the missing map-formation step from TASK-AAO-0100 by writing a plan, creating a map spec, and validating it with atm test --map.",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0100"
+      ],
+      "acceptance": [
+        "node atm.mjs spec --validate plans/TASK-AAO-0101-tasks-helpers-batch10.plan.json -> PASS",
+        "node atm.mjs create-map --from-plan plans/TASK-AAO-0101-tasks-helpers-batch10.plan.json -> emits map.spec.json",
+        "node atm.mjs test --map ATM-MAP-TASKS-HELPERS-BATCH10-0001 -> PASS",
+        "node atm.mjs hook pre-commit --json -> ok:true",
+        "node atm.mjs atomize score -> >=95/A",
+        "npm run typecheck -> exit 0"
+      ],
+      "deliverables": [
+        "plans/TASK-AAO-0101-tasks-helpers-batch10.plan.json (handwritten plan with the 10 atoms extracted in TASK-AAO-0100 as members)",
+        "atomic_workbench/maps/ATM-MAP-TASKS-HELPERS-BATCH10-0001/map.spec.json (generated by atm create-map --from-plan)",
+        "map.test.report.json (atm test --map result)",
+        "batch envelope JSON (TASK-AAO-0100 backfill + TASK-AAO-0101 formation record)",
+        "ROI report"
+      ],
+      "notes": "2026-05-31 | ??: blocked | ??: discovery stop | ??: 0101 ? slug mapId ? integration test ??????? 0102 / MRP-0028 ?? | ??: framework gaps"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0102",
+      "priority": "high",
+      "phase": "M2",
+      "owner": "codex-gpt-5",
+      "status": "open",
+      "created": "2026-05-31",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "type": "implementation",
+      "title": "Map formation retry — ATM-MAP-0003 + integration test stub",
+      "description": "Retry the map formation from TASK-AAO-0101 with sequential mapId ATM-MAP-0003 and a handwritten integration test stub so atm test --map can close in 3KLife scope.",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0100",
+        "TASK-AAO-0101"
+      ],
+      "acceptance": [
+        "node atm.mjs spec --validate -> PASS",
+        "node atm.mjs create-map --from-plan -> 產 map.spec.json",
+        "node atm.mjs test --map ATM-MAP-0003 -> PASS",
+        "node atm.mjs atomize score -> >=95/A",
+        "node atm.mjs hook pre-commit --json -> ok:true"
+      ],
+      "deliverables": [
+        "plans/TASK-AAO-0102-tasks-helpers-batch10.plan.json（mapId 改 ATM-MAP-0003）",
+        "atomic_workbench/maps/ATM-MAP-0003/map.spec.json（atm create-map 產出）",
+        "atomic_workbench/maps/ATM-MAP-0003/map.integration.test.ts（手寫 stub，imports + assert 10 members 存在）",
+        "atomic_workbench/maps/ATM-MAP-0003/map.test.report.json（atm test --map 產出）",
+        "batch envelope + ROI report",
+        "framework UX gap 紀錄（為 MRP-0028 鋪路）"
+      ],
+      "notes": "2026-05-31 | 狀態: open | 驗證: pending | 變更: Phase 0 開卡重試；mapId 改 ATM-MAP-0003；手寫 integration test stub；ledger 排在 0101 之後 | 阻塞: 無"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0103",
+      "priority": "high",
+      "phase": "M0",
+      "owner": "codex-gpt-5.4-mini",
+      "status": "done",
+      "created": "2026-06-01",
+      "created_by_agent": "codex-gpt-5.4-mini",
+      "started_at": "2026-06-20T12:00:00+08:00",
+      "started_by_agent": "cursor-gpt-5.2",
+      "type": "implementation",
+      "title": "Environment and workspace hygiene preflight",
+      "description": "Formalize a preflight hygiene workflow that checks node_modules integrity, tsc/ajv availability, package-lock drift policy, runner sync handling, and worktree diagnostics before starting ATM work.",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0027",
+        "TASK-AAO-0047",
+        "TASK-AAO-0060"
+      ],
+      "acceptance": [
+        "node_modules/.bin/tsc.cmd is checked before work begins",
+        "ajv presence is checked before work begins",
+        "ATM_RUNNER_SYNC_REQUIRED triggers build-and-rerun guidance",
+        "package-lock drift is explicitly adjudicated instead of silently absorbed",
+        "git status modified-with-empty-diff cases are diagnosed",
+        "untracked files are classified and not blanket-cleaned"
+      ],
+      "deliverables": [
+        "Environment preflight report",
+        "Workspace hygiene decision log",
+        "Package-lock drift ruling",
+        "Runner sync diagnosis",
+        "False-M diagnostic rule"
+      ],
+      "notes": "2026-06-20 | status: done | validation: pass | change: planning_repo close hygiene preflight card | blocker: none | risk: environment drift false positives"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0104",
+      "priority": "high",
+      "phase": "M0",
+      "owner": "github-copilot",
+      "status": "planned",
+      "created": "2026-06-01",
+      "created_by_agent": "github-copilot",
+      "started_at": "",
+      "started_by_agent": "",
+      "type": "refactor",
+      "title": "Function-bag atom capsule extraction wave 1",
+      "description": "Extract the first wave of helper and function-bag code into small atom capsules while keeping trunk lifecycle, routing, ledger, hook, police, and rescue flows untouched.",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0102"
+      ],
+      "acceptance": [
+        "Only leaf or helper functions from the ten listed candidate groups are extracted or repackaged.",
+        "Per-capsule atom ownership registration is created for each new or split helper capsule.",
+        "Focused unit coverage is added for the ten helper groups.",
+        "ROI report shows helper boundaries and non-interference with trunk flows.",
+        "Closure evidence proves validators passed and forbidden trunk files were untouched."
+      ],
+      "deliverables": [
+        "Batch-10 helper and capsule extraction plan for the ten existing task helper modules.",
+        "Per-capsule atom ownership registration for each new or split helper capsule.",
+        "Focused unit coverage for the ten helper groups, using fixtures or golden inputs where useful.",
+        "ROI report showing helper or capsule boundary, touched files, and trunk-flow non-interference.",
+        "Closure evidence proving validators passed and forbidden trunk files were untouched."
+      ],
+      "notes": "2026-06-01 | status: planned | validation: pending | change: phase 0 function-bag capsule extraction draft | blocker: none | risk: helper capsule scope drift"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0105",
+      "priority": "high",
+      "phase": "M0",
+      "owner": "codex-gpt-5",
+      "status": "open",
+      "created": "2026-06-01",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "type": "implementation",
+      "title": "Atom registry external-parts sharding",
+      "description": "Shard atomic-registry.json into external-parts mode so reader, writer, and merge can operate without hand-built single-document regeneration.",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0102"
+      ],
+      "acceptance": [
+        "atomic-registry.json can declare and validate external-parts layout and reader outputs an equivalent registry view.",
+        "Writer and merge flow in external-parts mode without requiring manual single-document rebuild.",
+        "Merged registry remains compatible with existing validators and CLI consumers.",
+        "Projection can regenerate atomic_workbench/registry-catalog.md but that file is not a manual source of truth.",
+        "Missing, duplicate, order-mismatch, or merge-failure cases emit actionable errors."
+      ],
+      "deliverables": [
+        "atomic-registry.json external-parts layout and reader or writer or merge strategy.",
+        "Registry parts layout and merge rules.",
+        "CLI and validator compatibility for external-parts registry mode.",
+        "Generated registry-catalog projection for compatibility."
+      ],
+      "notes": "2026-06-01 | status: open | validation: pending | change: external-parts registry sharding opened | blocker: none | risk: registry projection drift or silent override"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0106",
+      "priority": "high",
+      "phase": "M0",
+      "owner": "codex-gpt-5",
+      "status": "done",
+      "created": "2026-06-01",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "2026-06-09",
+      "started_by_agent": "008",
+      "type": "implementation",
+      "title": "Path-to-atom-map owner shards",
+      "description": "Split path-to-atom-map ownership into deterministic shards so CLI and validators can merge ownership without silent override.",
+      "related": [],
+      "depends": [
+        "TASK-AAO-0102"
+      ],
+      "acceptance": [
+        "Owner shards merge deterministically into a single projection equivalent to the current path-to-atom-map.json.",
+        "CLI, validator, score, and inventory tools can read shards or merged output without manual hand-merge.",
+        "Duplicate path or glob declarations must fail explicitly rather than silently overriding ownership.",
+        "Merged projection remains compatible with validate-atomization-coverage and validate-atom-id-to-cid.",
+        "Single-file projection remains a generated compatibility surface only."
+      ],
+      "deliverables": [
+        "Path-to-atom-map owner shards layout and merge rules.",
+        "Ownership collision detection and diagnostic validator behavior.",
+        "Path or glob ownership documentation for shard routing.",
+        "CLI and script compatibility for owner shards."
+      ],
+      "notes": "2026-06-09 | status: done | validation: pass | change: AAF delivery 8aa82b20 + ledger 69f64731 | blocker: none | risk: ownership collision and silent override"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0107",
+      "priority": "P0",
+      "phase": "M0",
+      "owner": "codex-gpt-5",
+      "status": "open",
+      "created": "2026-06-01",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "type": "maintenance",
+      "title": "Dependency security CI triage",
+      "description": "Restore clean npm ci install health and classify the open Dependabot security PRs for ESLint, @eslint/js, TypeScript, @types/node, and typescript-eslint.",
+      "related": [
+        "PR#5",
+        "PR#7",
+        "PR#9",
+        "PR#12",
+        "PR#14"
+      ],
+      "depends": [
+        "TASK-AAO-0103"
+      ],
+      "acceptance": [
+        "npm ci passes on a clean checkout",
+        "adopter-sentinel validate passes after install",
+        "PR #5, #7, #9, #12, and #14 each have merge/defer/supersede decisions",
+        "package-lock changes are intentional and documented",
+        "Node.js 20 Actions deprecation warning is not mistaken for the current root cause"
+      ],
+      "deliverables": [
+        "package-lock sync or documented lockfile decision",
+        "Dependabot PR triage report",
+        "validator evidence for dependency compatibility",
+        "CI root-cause note separating npm ci failure from GitHub visibility"
+      ],
+      "notes": "2026-06-01 | status: open | validation: pending | change: dependency security CI triage opened | blocker: package-lock missing @ai-atomic-framework/atm-markdown-task-source | risk: external adopters and AI tools may treat clean install failure as repo unusable"
+    },
+    {
+      "id": "TASK-AAO-0108",
+      "priority": "high",
+      "phase": "M2",
+      "owner": "atm-core",
+      "status": "open",
+      "created": "2026-06-01",
+      "created_by_agent": "antigravity-gemini-3.5-flash",
+      "started_at": "",
+      "started_by_agent": "",
+      "type": "implementation",
+      "title": "Recover ATM-MAP-0003 from preserved 0102 tag",
+      "description": "Recover the successful ATM-MAP-0003 map formation assets from local preserved tag broken-closure-packet-self-ref-2026-05-31 and close properly using MRP-0028 fixed engine.",
+      "related": [],
+      "depends": [
+        "TASK-MRP-0028",
+        "TASK-AAO-0102"
+      ],
+      "acceptance": [
+        "ATM-MAP-0003 assets correctly restored to AAF",
+        "atm test --map ATM-MAP-0003 passes",
+        "Closure packet generated cleanly without self-ref errors"
+      ],
+      "deliverables": [
+        "atomic_workbench/maps/ATM-MAP-0003/map.spec.json",
+        "atomic_workbench/maps/ATM-MAP-0003/map.integration.test.ts",
+        "atomic_workbench/maps/ATM-MAP-0003/map.test.report.json",
+        "plans/TASK-AAO-0102-tasks-helpers-batch10.plan.json"
+      ],
+      "notes": "2026-06-01 | 狀態: open | 驗證: pending | 變更: Phase 0 開卡；從 preserved tag 救援 ATM-MAP-0003 | 阻塞: 無"
+    },
+    {
+      "id": "TASK-AAO-0109",
+      "priority": "P0",
+      "phase": "M2",
+      "owner": "atm-core",
+      "status": "open",
+      "created": "2026-06-01",
+      "created_by_agent": "antigravity-gemini-3.5-flash",
+      "started_at": "",
+      "started_by_agent": "",
+      "type": "implementation",
+      "title": "Restore clean-checkout stable runner and CI workflow contract",
+      "description": "Evaluate pre-compiled runner artifact tracking vs build order pipeline setups to fix fresh clone runtimes and address atm-map-ci syntax issues.",
+      "related": [],
+      "depends": [
+        "TASK-MRP-0028",
+        "TASK-AAO-0108"
+      ],
+      "acceptance": [
+        "Clean clones can execute node atm.mjs doctor without missing module failures",
+        "Workflow files for adopter-sentinel, neutrality, and ci.yml run successfully",
+        "Syntax error bugs in atm-map-ci.yml are resolved"
+      ],
+      "deliverables": [
+        ".gitignore",
+        "atm.mjs",
+        ".github/workflows/ci.yml",
+        ".github/workflows/adopter-sentinel.yml",
+        ".github/workflows/neutrality.yml",
+        ".github/workflows/atm-map-ci.yml"
+      ],
+      "notes": "2026-06-01 | 狀態: open | 驗證: pending | 變更: Phase 0 開卡；修復 clean checkout 下的 stable runner 與 CI 語法錯誤 | 阻塞: 無"
+    },
+    {
+      "id": "TASK-AAO-0110",
+      "priority": "P1",
+      "phase": "M16",
+      "owner": "atm-core",
+      "status": "open",
+      "created": "2026-06-02",
+      "created_by_agent": "copilot-gpt-5.4-mini",
+      "started_at": "",
+      "started_by_agent": "",
+      "type": "implementation",
+      "title": "Goal-aligned legacy route selection for guided atomize",
+      "description": "Close the ATM next routing gap so explicit symbol guidance prefers goal-aligned / touched semantic leaves over generic helper leaves during guided atomize.",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "ATM next can distinguish safest leaf, goal-aligned leaf, and touched semantic leaf.",
+        "If a guidance goal explicitly mentions a symbol, that symbol's leaf proposal ranks ahead of a generic helper.",
+        "Review / proposal evidence exposes goalAlignment or overrideReason.",
+        "Blocked trunks such as kinship_pair_binding_supported are not atomized by mistake.",
+        "Focused guidance validation covers helper fallback, explicit-symbol preference, touched-symbol preference, and blocked-trunk protection."
+      ],
+      "deliverables": [
+        "packages/core/src/guidance/route-engine.ts",
+        "packages/core/src/guidance/guidance-packet.ts",
+        "scripts/validate-guidance.ts"
+      ],
+      "notes": "2026-06-02 | status: open | validation: pending | change: Phase 0 create card for ATM routing gap in ATM next leaf selection | blocker: none | risk: helper-leaf preference hides goal-aligned proposal. 2026-06-19 | required-adjustment: source scope repaired to packages/core/src/guidance/** plus validate-guidance; CLI, release, runtime, and active TASK-AAO-0135 broker lane remain out of scope. 2026-06-19 | metadata repair: deliverables are target-repo only so taskflow close can compute the historical delivery bundle; 3KLife card and ledger remain planning mirror metadata."
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0130",
+      "title": "CID-first parallel conflict advisor CLI MVP",
+      "owner": "atm-core",
+      "priority": "P0",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-05",
+      "created_by_agent": "codex-gpt-5.4-mini",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Open the Phase 0 planning card for the CID-first parallel conflict advisor CLI MVP. This card stays in 3KLife planning only and targets AI-Atomic-Framework for Phase 1 read-only advisor work.",
+      "related": [
+        "TASK-CID-0005",
+        "TASK-AAO-0128",
+        "TASK-AAO-0129"
+      ],
+      "depends": [
+        "TASK-CID-0005"
+      ],
+      "acceptance": [
+        "Phase 0 planning card opens cleanly in 3KLife only.",
+        "Phase 1 stays read-only advisor scope and does not become a scheduler.",
+        "No tasks-cid ledger or shard is created for this card.",
+        "No AI-Atomic-Framework source is touched in Phase 0."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0130-cid-first-parallel-conflict-advisor-cli-mvp.task.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-05 | status: open | validation: pending | change: Phase 0 open card for CID-first parallel conflict advisor CLI MVP | blocker: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0132",
+      "title": "frozen runner alignment before TASK-AAO-0018 clean redelivery",
+      "owner": "atm-core",
+      "priority": "P0",
+      "status": "open",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-05",
+      "created_by_agent": "codex-gpt-5.4-mini",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Open the Phase 0 planning card for frozen runner alignment before TASK-AAO-0018 clean redelivery. This card stays in 3KLife planning only and targets AI-Atomic-Framework for Phase 1 runner sync outputs.",
+      "related": [
+        "TASK-AAO-0018"
+      ],
+      "depends": [],
+      "acceptance": [
+        "npm run build can produce runner outputs.",
+        "node atm.mjs next --prompt \"TASK-AAO-0018 Neutrality scanner staged-only mode clean redelivery\" --json no longer reports ATM_RUNNER_SYNC_REQUIRED.",
+        "TASK-AAO-0018 source deliverables remain untouched by this card."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0132-frozen-runner-alignment-before-task-aao-0018-clean-redelivery.task.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-05 | status: open | validation: pending | change: Phase 0 open card for frozen runner alignment before TASK-AAO-0018 clean redelivery | blocker: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0135",
+      "title": "closure/evidence data integrity hardening and import active-claim safety",
+      "owner": "atm-core",
+      "priority": "P0",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-08",
+      "created_by_agent": "captain-incident-review-2026-06-08",
+      "started_at": "2026-06-18T18:00:00+08:00",
+      "started_by_agent": "cursor-gpt-5.2",
+      "completed_at": "2026-06-19T13:43:20+08:00",
+      "completed_by_agent": "cursor-gpt-5.2",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Open the Phase 0 planning card for closure/evidence data integrity hardening and import active-claim safety. Bundles sha256 lowercase normalization, validator error format clarity, repair-closure upstream-evidence-fix, and tasks import preserve-active-claim default.",
+      "related": [
+        "TASK-CID-0018",
+        "TASK-AAO-0123"
+      ],
+      "depends": [
+        "TASK-AAO-0123"
+      ],
+      "acceptance": [
+        "Phase 0 planning card opens cleanly in 3KLife only.",
+        "Evidence and closure-packet writers normalize sha256 hex to lowercase on write.",
+        "validateClosurePacket distinguishes invalidFormat from missing.",
+        "repair-closure fixes upstream evidence before rebuilding closure packet.",
+        "tasks import --write skips active claims by default; --force-overwrite-claims is explicit opt-in.",
+        "No AI-Atomic-Framework source is touched in Phase 0."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0135-closure-evidence-integrity-and-import-claim-safety.task.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-19 | status: done | validation: passed | change: governance close historical delivery f0d0e18c3 | blocker: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0137",
+      "title": "write-path atomicity and operator diagnostics",
+      "owner": "atm-core",
+      "priority": "P2",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-09",
+      "created_by_agent": "captain-incident-review-2026-06-08",
+      "started_at": "2026-06-19T15:00:00+08:00",
+      "started_by_agent": "cursor-gpt-5.2",
+      "completed_at": "2026-06-19T14:06:33+08:00",
+      "completed_by_agent": "cursor-gpt-5.2",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Open the Phase 0 planning card for close transaction atomicity, runner stale write fail-closed, tasks status triangulation, and scratch output gitignore.",
+      "related": [
+        "TASK-CID-0018",
+        "TASK-AAO-0135",
+        "TASK-AAO-0136"
+      ],
+      "depends": [
+        "TASK-AAO-0135"
+      ],
+      "acceptance": [
+        "Phase 0 planning card opens cleanly in 3KLife only.",
+        "tasks close/reconcile use close-journal transaction with rollback on failure.",
+        "Runner stale blocks write actions; read-only commands pass with warning.",
+        "tasks status triangulates live ledger, transition event, and planning frontmatter.",
+        "next --output defaults to .atm-temp/ and scratch outputs are gitignored.",
+        "No AI-Atomic-Framework source is touched in Phase 0."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0137-write-path-atomicity-and-operator-diagnostics.task.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-19 | status: done | validation: passed | change: governance close historical delivery 9aa7ed619 | blocker: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0138",
+      "title": "formal task opener and residue finalization UX",
+      "owner": "atm-core",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-10",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Open the Phase 0 planning card for official task opener auto-id/path allocation and residue/finalization UX so operators no longer need manual tail scans or ad-hoc historical cleanup reasoning.",
+      "related": [
+        "TASK-AAO-0135",
+        "TASK-AAO-0137",
+        "TASK-AAO-0055",
+        "TASK-AAO-0056"
+      ],
+      "depends": [
+        "TASK-AAO-0135",
+        "TASK-AAO-0137"
+      ],
+      "acceptance": [
+        "ATM provides a governed task opener that does not require manual task id and output path selection in the common case.",
+        "Residual task states are classified into clear buckets with one recommended governed next step each.",
+        "Close/finalization UX explains truth vs residue without encouraging manual .atm/history edits.",
+        "Fail-closed task-ledger governance remains intact.",
+        "No AI-Atomic-Framework source is touched in Phase 0."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0138-formal-task-opener-and-residue-finalization-ux.task.md",
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/README.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-10 | status: done | validation: passed | change: parent convergence for formal opener + residue/finalization UX via child cards 0138A/B/C | blocker: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0138A",
+      "title": "taskflow open delegated opener orchestration contract",
+      "owner": "atm-core",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-10",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Implement the taskflow open orchestration contract so ATM has one official formal opener entry, with explicit delegated-governed vs template-only-fallback mode reporting and reuse of tasks new generation.",
+      "related": [
+        "TASK-AAO-0138",
+        "TASK-AAO-0086",
+        "TASK-AAO-0112"
+      ],
+      "depends": [
+        "TASK-AAO-0135",
+        "TASK-AAO-0137"
+      ],
+      "acceptance": [
+        "taskflow open becomes the official operator-facing opener entry.",
+        "ATM explicitly reports delegated-governed vs template-only-fallback mode.",
+        "taskflow open reuses tasks new generation instead of creating a second generator path.",
+        "No host-specific numbering rules are implemented in this slice.",
+        "No AI-Atomic-Framework source is touched in Phase 0."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0138A-taskflow-open-delegated-opener-orchestration-contract.task.md",
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/README.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-10 | status: done | validation: passed | change: child card for taskflow open orchestration and entry-mode reporting | blocker: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0138B",
+      "title": "host opener fallback mode and numbering-path policy surface",
+      "owner": "atm-core",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-10",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Define the host-neutral opener policy contract for id allocation, canonical output path resolution, and roster sync mode, while reusing tasks new generation and TASK-AAO-0069 as the only roster sync path.",
+      "related": [
+        "TASK-AAO-0138",
+        "TASK-AAO-0069",
+        "TASK-AAO-0086"
+      ],
+      "depends": [
+        "TASK-AAO-0138A",
+        "TASK-AAO-0069"
+      ],
+      "acceptance": [
+        "ATM core exposes a host-neutral opener policy contract.",
+        "Host opener can provide numbering, path, and roster sync policy decisions.",
+        "Fallback mode is explicit when no host opener is available.",
+        "Roster sync reuses TASK-AAO-0069 direction as the single official write path.",
+        "No AI-Atomic-Framework source is touched in Phase 0."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0138B-host-opener-fallback-mode-and-numbering-path-policy-surface.task.md",
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/README.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-10 | status: done | validation: passed | change: host-neutral opener policy + tasks roster update wiring | blocker: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0138C",
+      "title": "residue classification and finalization operator flow",
+      "owner": "atm-core",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-10",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Add an operator-facing residue classification and finalization diagnosis flow that explains truth vs residue and routes each bucket to one governed next command without silent deletion.",
+      "related": [
+        "TASK-AAO-0138",
+        "TASK-AAO-0135",
+        "TASK-AAO-0137",
+        "TASK-AAO-0055",
+        "TASK-AAO-0056"
+      ],
+      "depends": [
+        "TASK-AAO-0135",
+        "TASK-AAO-0137",
+        "TASK-AAO-0138A"
+      ],
+      "acceptance": [
+        "ATM classifies residue into clear operator-facing buckets.",
+        "Each bucket maps to one governed next step.",
+        "Output distinguishes truth, residue, and next command.",
+        "No silent deletion path exists for ambiguous states.",
+        "No AI-Atomic-Framework source is touched in Phase 0."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0138C-residue-classification-and-finalization-operator-flow.task.md",
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/README.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-10 | status: done | validation: passed | change: child card for residue buckets and operator-facing finalization diagnosis flow | residue buckets now route to one governed next command",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0139",
+      "title": "preserve task-id casing across import, close verification, and pre-commit transition checks",
+      "owner": "atm-core",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-10",
+      "created_by_agent": "cursor-asp-runner",
+      "started_at": "2026-06-11",
+      "started_by_agent": "cursor-aao139",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Preserve authored task-id casing end-to-end so mixed-case planning cards can be imported, closed, and committed without rewriting ledger filenames or task-events directories.",
+      "related": [
+        "TASK-AAO-0135",
+        "TASK-AAO-0137",
+        "TASK-APO-0030"
+      ],
+      "depends": [
+        "TASK-AAO-0135"
+      ],
+      "acceptance": [
+        "Import keeps authored task-id casing in the persisted ledger record.",
+        "Close verification accepts case-only differences without rolling back a valid close.",
+        "Pre-commit transition pairing accepts staged event paths using case-insensitive matching.",
+        "Legacy uppercase ids remain valid without migration."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0139-task-id-casing-governance.task.md",
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/README.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-11 | status: done | validation: passed | change: AAF c8ad9d5b delivery + c655983b governance; preserve authored casing policy | blocker: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0140",
+      "title": "taskflow close planning mirror closeback orchestration",
+      "owner": "atm-core",
+      "priority": "P1",
+      "status": "done",
+      "type": "implementation",
+      "phase": "M17",
+      "created": "2026-06-11",
+      "created_by_agent": "codex-gpt-5",
+      "started_at": "",
+      "started_by_agent": "",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "Make taskflow close the single operator-facing closeback orchestration story so planning-mirror closeback, historical-delivery close, and residue repair are explained through one governed flow instead of split contract and writer cards.",
+      "related": [
+        "TASK-AAO-0138",
+        "TASK-AAO-0138A",
+        "TASK-AAO-0138B",
+        "TASK-AAO-0138C",
+        "TASK-AAO-0069"
+      ],
+      "depends": [
+        "TASK-AAO-0138B",
+        "TASK-AAO-0138C",
+        "TASK-AAO-0069"
+      ],
+      "acceptance": [
+        "taskflow close exists as the official operator-facing closeback orchestration surface.",
+        "The close plan can distinguish normal close, historical-delivery close, planning-mirror repair, and ambiguous/manual-review residue.",
+        "tasks close, tasks reconcile, and residue diagnostics remain the authoritative backends.",
+        "The planning-mirror writer story stays adopter-aware and does not become a second writer.",
+        "This follow-up remains a single card and is not split into separate contract/writer cards."
+      ],
+      "deliverables": [
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0140-taskflow-close-planning-mirror-closeback-orchestration.task.md",
+        "docs/ai_atomic_framework/atm-agent-first-operability/tasks/README.md",
+        "docs/tasks/tasks-aao.json"
+      ],
+      "notes": "2026-06-11 | status: done | validation: passed | change: taskflow close closeback orchestration with planning-mirror writer boundary | blocker: none",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0157",
+      "title": "Framework auto-stage must honor claim globs and include dirty release mirrors",
+      "owner": "cursor-captain-backlog",
+      "priority": "P0",
+      "status": "in_progress",
+      "type": "implementation",
+      "phase": "Backlog-P0",
+      "created": "2026-07-12",
+      "created_by_agent": "cursor-captain-backlog",
+      "started_at": "2026-07-12T00:30:00.000Z",
+      "started_by_agent": "cursor-captain-backlog",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "ATM-BUG-2026-07-11-108",
+      "description": "Fix framework auto-stage so claim globs such as release/** include dirty release mirrors and fail closed when claim-scoped dirty files remain.",
+      "related": [
+        "ATM-BUG-2026-07-11-108"
+      ],
+      "depends": [],
+      "acceptance": [
+        "Claim globs match concrete dirty paths during framework auto-stage.",
+        "Dirty tracked release mirrors are committed with --auto-stage, not only git-head.jsonl.",
+        "Focused regression covers claim release/** with dirty release mirrors.",
+        "Backlog ATM-BUG-2026-07-11-108 marked Fixed in TASK-AAO-0157."
+      ],
+      "card_path": "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0157-framework-auto-stage-claim-glob-and-release-mirrors.task.md",
+      "planning_repo": "3KLife",
+      "target_repo": "AI-Atomic-Framework",
+      "closure_authority": "target_repo"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0158",
+      "title": "Governance validator parallelism, progress, and cancellation",
+      "owner": "atm-core",
+      "priority": "P0",
+      "status": "planned",
+      "type": "implementation",
+      "phase": "Backlog-P0",
+      "created": "2026-07-12",
+      "created_by_agent": "codex-backlog-captain",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "ATM-BUG-2026-07-12-122",
+      "description": "Parallelize independent governance-validator fixture groups, surface phase progress, and provide cancellation with durable failure evidence while preserving the full deterministic lane.",
+      "related": [
+        "ATM-BUG-2026-07-12-122"
+      ],
+      "depends": [],
+      "acceptance": [
+        "Independent fixture groups run through a bounded parallel scheduler while shared-state groups remain serialized.",
+        "Progress, cancellation, and failure summaries identify phase ids and elapsed time.",
+        "The warm default lane completes under 30 seconds or retains measured dominant-phase evidence.",
+        "Backlog ATM-BUG-2026-07-12-122 is updated only after command-backed acceptance evidence passes."
+      ],
+      "card_path": "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0158-governance-validator-parallel-progress-and-cancellation.task.md",
+      "planning_repo": "3KLife",
+      "target_repo": "AI-Atomic-Framework",
+      "closure_authority": "target_repo"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0159",
+      "title": "Scope-aware encoding guard and temporary artifact isolation",
+      "owner": "atm-core",
+      "priority": "P0",
+      "status": "planned",
+      "type": "implementation",
+      "phase": "Backlog-P0",
+      "created": "2026-07-12",
+      "created_by_agent": "codex-backlog-captain",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "ATM-BUG-2026-07-12-123",
+      "description": "Make encoding checks task-scope-aware and classify foreign temporary artifacts without deleting or modifying another actor's files.",
+      "related": [
+        "ATM-BUG-2026-07-12-123"
+      ],
+      "depends": [],
+      "acceptance": [
+        "Claimed or staged task files are checked without foreign temporary artifacts becoming task failures.",
+        "Explicit and whole-worktree modes retain fail-closed malformed-file detection.",
+        "Candidate output distinguishes checked, quarantined temporary, and unsupported files.",
+        "Canonical backlog/map closeback is added only through a later ATM scope amendment after shared ownership releases."
+      ],
+      "card_path": "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0159-scope-aware-encoding-guard-and-temp-artifact-isolation.task.md",
+      "planning_repo": "3KLife",
+      "target_repo": "AI-Atomic-Framework",
+      "closure_authority": "target_repo"
+    },
+    {
+      "doc_id": "",
+      "id": "TASK-AAO-0160",
+      "title": "Governed commit audit deferral and lease renewal",
+      "owner": "atm-core",
+      "priority": "P0",
+      "status": "planned",
+      "type": "implementation",
+      "phase": "Backlog-P0",
+      "created": "2026-07-12",
+      "created_by_agent": "codex-backlog-captain",
+      "sensor_triggered_by": "ATM-BUG-2026-07-12-124",
+      "description": "Align commit bundle, protected-audit deferral, hook scope checks, and claim lease renewal for long governed commits.",
+      "related": ["ATM-BUG-2026-07-12-124"],
+      "depends": [],
+      "acceptance": ["Foreign protected audit is deferred without scope drift.", "Task-owned audit is consistently admitted.", "Long evidence or commit paths retain a valid claim lease or provide retry-safe renewal."],
+      "card_path": "docs/ai_atomic_framework/atm-agent-first-operability/tasks/TASK-AAO-0160-governed-commit-audit-deferral-and-lease-renewal.task.md",
+      "planning_repo": "3KLife",
+      "target_repo": "AI-Atomic-Framework",
+      "closure_authority": "target_repo"
+    }
+  ]
+}

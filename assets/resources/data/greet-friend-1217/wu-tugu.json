@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "wu-tugu",
+ "lines": {
+  "greet_friend": [
+   "喔！老朋友，過來過來，我請你吃肉！"
+  ],
+  "greet_friend_busy": [
+   "你忙吧，我點個頭就好，朋友！",
+   "喔，在忙啊？那我不吵你了！",
+   "嗯，朋友，你先忙，我晚點再找你！"
+  ]
+ }
+}

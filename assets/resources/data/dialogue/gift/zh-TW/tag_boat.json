@@ -1,0 +1,38 @@
+{
+ "zhou-yu": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "好船模！江東水師少不了這樣精巧的船。",
+    "船身做得細緻，我看了便想起當年的江上風光。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "ling-tong": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "船模不錯，改日我帶你乘船看江景，痛快！",
+    "好船！我最愛站在船頭迎風，謝謝你。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-quan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "此船做工精細，足見用心，孤收下了。",
+    "江東水師正需要這樣的船模參詳，你費心了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

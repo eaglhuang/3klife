@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "$note": "盟友請援數值（doc_spec_1596 §5.10）。全部為暫定、可逆，由 PM 設計。本檔只含「盟友請玩家出兵」（§5.10，雙向外交）的數值；§5.1 答應機率等其他段落尚未接線。",
+  "askHelp": {
+    "_status": "暫定",
+    "minRelation": 40,
+    "baseChance": 0.25,
+    "aggressionWeight": 0.2,
+    "cautionWeight": 0.15,
+    "chanceMin": 0.05,
+    "chanceMax": 0.6,
+    "cooldownSeasons": 4,
+    "acceptRelationGain": 5,
+    "acceptFoodCost": 300,
+    "refuse": {
+      "honorHighMin": 70,
+      "honorHighPenalty": -10,
+      "lowKeenHonorMax": 30,
+      "lowKeenCautionMin": 70,
+      "lowKeenPenalty": -3,
+      "normalPenalty": -6,
+      "repeatRefusalExtra": -4
+    }
+  }
+}

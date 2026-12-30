@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "_note": "提案數值（12/09，非使用者原話，待 PM 校準）。學府培育『受傷』：操練時有機率扭傷，持續 durationTurns 回合，期間訓練失敗率加 failBonusPct（百分點）、指定屬性成長乘 growthMulPct%。保健室歇息：本回合不訓練並立即痊癒（restClearsInjury）。武略對應的屬性欄位未定，暫用 str，待 PM 確認。",
+  "sprain": {
+    "triggerPct": 8,
+    "durationTurns": 2,
+    "failBonusPct": 20,
+    "growthStat": "str",
+    "growthMulPct": 80
+  },
+  "restClearsInjury": true
+}

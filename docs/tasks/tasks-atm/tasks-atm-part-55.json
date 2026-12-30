@@ -1,0 +1,165 @@
+[
+  {
+    "doc_id": "doc_task_0272",
+    "id": "ATM-5-0001",
+    "title": "Quick Start 與 API 文件",
+    "owner": "GitHubCopilot",
+    "priority": "P0",
+    "status": "done",
+    "type": "docs",
+    "phase": "ATM-5",
+    "created": "2026-05-05",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-09T19:54:33+08:00",
+    "started_by_agent": "codex-gpt-5",
+    "completed_at": "2026-05-09T20:02:55+08:00",
+    "completed_by_agent": "codex-gpt-5",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "補齊開源 repo Quick Start、API、Spec Guide，讓新使用者可從零跑 hello-world。",
+    "related": [],
+    "depends": [
+      "ATM-1-0007",
+      "ATM-2-0006"
+    ],
+    "acceptance": [
+      "30 分鐘內可跑 hello-world",
+      "文件不需要 3KLife 背景知識",
+      "所有命令可複製執行",
+      "Quick Start 不要求安裝 LangGraph、pgvector、Deno sandbox 或 observability stack 才能跑通 hello-world"
+    ],
+    "deliverables": [
+      "docs/QUICK_START.md",
+      "docs/API.md",
+      "docs/SPEC_GUIDE.md",
+      "README quick start section",
+      "Quick Start 對齊 v0.2 六週 MVP，明確區分 v0.1 alpha 必備能力與 optional plugin"
+    ],
+    "notes": "2026-05-05 | 狀態: open | 驗證: pending | 變更: 補 v0.2 companion 對應交付/驗收條件 | 阻塞: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM adapter/case/release 開卡",
+      "summary": "補齊開源 repo Quick Start、API、Spec Guide，讓新使用者可從零跑 hello-world。",
+      "position": "ATM-5",
+      "prereq": "ATM-1-0007、ATM-2-0006"
+    },
+    "contracts": {
+      "input": [
+        "上游 core package 與 plugin SDK 任務已開立"
+      ],
+      "output": [
+        "docs/QUICK_START.md",
+        "docs/API.md",
+        "docs/SPEC_GUIDE.md",
+        "README quick start section"
+      ],
+      "validation_cmd": "npm run check:encoding:touched; node tools_node/compute-gate.js --profile standard --agent-feedback",
+      "rollback_hint": "回退本卡 touched files；adapter 變更不得回寫 upstream core，需另開 upstream PR。",
+      "execution_steps": [
+        "確認 upstream/downstream 邊界",
+        "實作 adapter 或 case study artifact",
+        "跑 adapter/case 驗證",
+        "回寫 tracking notes"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [],
+      "validation_evidence": [],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    }
+  },
+  {
+    "doc_id": "doc_task_0284",
+    "id": "ATM-5-0005",
+    "title": "Living Spec 同步器與 PEV Loop",
+    "owner": "GitHubCopilot",
+    "priority": "P1",
+    "status": "done",
+    "type": "optional-feature",
+    "phase": "ATM-5",
+    "created": "2026-05-05",
+    "created_by_agent": "GitHubCopilot",
+    "started_at": "2026-05-09T23:32:00+08:00",
+    "started_by_agent": "codex-gpt-5",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "將 v0.2 的 Plan-Execute-Verify-Converge 流程與 Living Spec 輕量同步機制納入開源文件與後續 optional feature。",
+    "related": [],
+    "depends": [
+      "ATM-5-0001",
+      "ATM-2-0006"
+    ],
+    "acceptance": [
+      "PEV Loop 成為標準流程語彙",
+      "MVP 只要求 drift prompt，不要求自動雙向同步",
+      "Living Spec 不阻塞 v0.1 alpha release",
+      "docs/PEV_LOOP.md 必須定義 Plan-Execute-Verify-Converge 如何產生 PEV upgrade proposal",
+      "docs/LIVING_SPEC.md 必須說明 Living Spec sync 不得自動 promote；只能產生 reviewable proposal",
+      "Spec drift prompt schema 必須輸出 atom compatibility impact 與 semver recommendation",
+      "README workflow summary 必須連回 framework semver / atom compatibility / PEV proposal 文件"
+    ],
+    "deliverables": [
+      "docs/PEV_LOOP.md",
+      "docs/LIVING_SPEC.md",
+      "Spec drift prompt schema",
+      "README workflow summary",
+      "schemas/pev/upgrade-proposal-public.schema.json",
+      "schemas/pev/spec-drift-prompt.schema.json",
+      "PEV upgrade proposal 範例"
+    ],
+    "notes": "2026-05-05 | 狀態: open | 驗證: pending | 變更: task-card-opener 產生 HARN rich brief | 阻塞: none\n2026-05-06 v2 規劃書補丁：補 framework semver / atom compatibility / PEV upgrade proposal 公開規則\n2026-05-09 | status: in-progress | validation: pending | change: codex-gpt-5 started PEV loop / living spec / schema / README workflow summary | blocker: none\n2026-05-09 | status: done | validation: encoding/doc-shard/sync-check/rule-guard pass; compute-gate standard blocked at ts-syntax gate (existing baseline issue) | change: delivered PEV loop docs, living spec contract, schemas, template, and README workflow summary | blocker: none",
+    "brief": {
+      "style": "harn-rich",
+      "label": "ATM v0.2 整合開卡",
+      "summary": "將 v0.2 的 Plan-Execute-Verify-Converge 流程與 Living Spec 輕量同步機制納入開源文件與後續 optional feature。",
+      "position": "ATM-5",
+      "prereq": "ATM-5-0001、ATM-2-0006"
+    },
+    "contracts": {
+      "input": [
+        "v0.2 companion analysis 已確認可作務實化補充"
+      ],
+      "output": [
+        "docs/PEV_LOOP.md",
+        "docs/LIVING_SPEC.md",
+        "Spec drift prompt schema",
+        "README workflow summary",
+        "PEV upgrade proposal 範例，含 atom compatibility impact 與 semver recommendation"
+      ],
+      "validation_cmd": "npm.cmd run check:encoding:touched -- --files docs/agent-briefs/tasks/ATM/ATM-5-0005.md\nnode tools_node/compute-gate.js --profile standard --agent-feedback",
+      "rollback_hint": "回退本卡 touched files；若已分配 doc_id，使用 doc-id-registry 重建，不手動複製代號。",
+      "execution_steps": [
+        "確認 upstream/downstream 邊界",
+        "更新正式文件或 optional plugin 規格",
+        "同步 task shard/doc_id",
+        "跑 encoding 與 standard gate"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [
+        "docs/PEV_LOOP.md",
+        "docs/LIVING_SPEC.md",
+        "docs/templates/pev-upgrade-proposal-template.md",
+        "schemas/pev/upgrade-proposal-public.schema.json",
+        "schemas/pev/spec-drift-prompt.schema.json",
+        "README.md"
+      ],
+      "validation_evidence": [
+        "npm.cmd run check:encoding:touched -- --files docs/PEV_LOOP.md docs/LIVING_SPEC.md docs/templates/pev-upgrade-proposal-template.md schemas/pev/upgrade-proposal-public.schema.json schemas/pev/spec-drift-prompt.schema.json README.md docs/agent-briefs/tasks/ATM/ATM-5-0005.md docs/tasks/tasks-atm/tasks-atm-part-55.json docs/tasks/tasks-atm.json docs/ai_atomic_framework/atm-evolution-plan-shards/atm-framework-stabilization-milestones.md docs/doc-id-registry.json docs/doc-id-registry-shards/registry-other.json server/server_docs_reference.md",
+        "node tools_node/check-doc-shard-health.js",
+        "node tools_node/run-rule-guard.js --profile atm",
+        "node tools_node/sync-atm-stabilization-milestone.js --check --strict",
+        "node tools_node/compute-gate.js --profile standard --agent-feedback (blocked at ts-syntax gate)"
+      ],
+      "handoff_diff_status": "done",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    },
+    "completed_at": "2026-05-09T23:36:10+08:00",
+    "completed_by_agent": "codex-gpt-5"
+  }
+]

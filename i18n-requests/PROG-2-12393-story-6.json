@@ -1,0 +1,705 @@
+{
+  "task": "PROG-2-12393",
+  "requests": [
+    {
+      "key": "mission.story.f6ca18a8",
+      "zhTW": "你把燈火的規律記得清清楚楚，守將對你另眼相看。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「河岸瞭望」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0fc2076e",
+      "zhTW": "你在瞭望台上守到天亮，把該記的都記下了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「河岸瞭望」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2c370748",
+      "zhTW": "燈火看了大半夜，只能記下一部分，回報時還留了疑問。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「河岸瞭望」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b3a3d8eb",
+      "zhTW": "夜裡起了霧，什麼都看不清，你只好無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「河岸瞭望」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8050bfd6",
+      "zhTW": "你在瞭望台上打了盹，醒來時對岸已經有人摸過來，你慌忙逃下台階，扭傷了腳。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「河岸瞭望」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fc48c4e8",
+      "zhTW": "你在橋頭一戰打退了來襲的隊伍，還繳獲了不少對方的軍資。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「守橋」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.997be549",
+      "zhTW": "守軍死守橋頭，對方一退再退，最後撤回了對岸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「守橋」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.45475948",
+      "zhTW": "你在橋下設伏，先鋒剛過橋就被截住，守住了橋。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「守橋」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1fe84a5a",
+      "zhTW": "橋保住了，但守軍折了不少人，只能暫作休整。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「守橋」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.07f7cf34",
+      "zhTW": "對方主力來得比預期早，你只能退到後路重新布防。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「守橋」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0f197919",
+      "zhTW": "橋面被對方的衝車撞裂，你被卷進亂軍裡，身上多了幾道傷，只能先送回營中。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「守橋」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9e871af0",
+      "zhTW": "「夜襲敵軍前哨」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜襲敵軍前哨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.9cb2ff05",
+      "zhTW": "「夜襲敵軍前哨」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜襲敵軍前哨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.8fc50809",
+      "zhTW": "「夜襲敵軍前哨」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜襲敵軍前哨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.cd8401ea",
+      "zhTW": "「夜襲敵軍前哨」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜襲敵軍前哨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0a5f0d7d",
+      "zhTW": "「夜襲敵軍前哨」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜襲敵軍前哨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a66369f0",
+      "zhTW": "「夜襲敵軍前哨」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「夜襲敵軍前哨」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5a5c3d87",
+      "zhTW": "「驅逐越境游騎」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「驅逐越境游騎」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bbf1fe72",
+      "zhTW": "「驅逐越境游騎」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「驅逐越境游騎」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e0087a1c",
+      "zhTW": "「驅逐越境游騎」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「驅逐越境游騎」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.514dd46b",
+      "zhTW": "「驅逐越境游騎」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「驅逐越境游騎」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6be6138c",
+      "zhTW": "「驅逐越境游騎」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「驅逐越境游騎」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.fd0aae6d",
+      "zhTW": "「驅逐越境游騎」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「驅逐越境游騎」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c84451e9",
+      "zhTW": "「固守北面隘口」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「固守北面隘口」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4e59ffb0",
+      "zhTW": "「固守北面隘口」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「固守北面隘口」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7a45dde2",
+      "zhTW": "「固守北面隘口」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「固守北面隘口」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1a447891",
+      "zhTW": "「固守北面隘口」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「固守北面隘口」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f8798842",
+      "zhTW": "「固守北面隘口」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「固守北面隘口」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7542d717",
+      "zhTW": "「固守北面隘口」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「固守北面隘口」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2fa696bd",
+      "zhTW": "你當場示範刺法，新兵們服氣了，演練一下子齊整起來，還有人主動請教。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「兵器營操練」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0ddbccbd",
+      "zhTW": "新兵的站位與握法都調好了，演練順暢了許多。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「兵器營操練」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d98f578b",
+      "zhTW": "你把有毛病的長槍挑了出來，新兵們鬆了一口氣。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「兵器營操練」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2c12a405",
+      "zhTW": "演練勉強能看了，但新槍還是用得彆扭。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「兵器營操練」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3499d4b9",
+      "zhTW": "新兵越練越亂，你只好先停下來，再想辦法。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「兵器營操練」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e7c5c491",
+      "zhTW": "崩開的槍柄飛出來，砸中了你的肩膀，演練場上一時亂成一團。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「兵器營操練」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.31cc9eb7",
+      "zhTW": "「伏擊敵軍輜重」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「伏擊敵軍輜重」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2f23c382",
+      "zhTW": "「伏擊敵軍輜重」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「伏擊敵軍輜重」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.833098cc",
+      "zhTW": "「伏擊敵軍輜重」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「伏擊敵軍輜重」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7a7702bb",
+      "zhTW": "「伏擊敵軍輜重」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「伏擊敵軍輜重」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f8c5557c",
+      "zhTW": "「伏擊敵軍輜重」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「伏擊敵軍輜重」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.897314bd",
+      "zhTW": "「伏擊敵軍輜重」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「伏擊敵軍輜重」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.47efa2a4",
+      "zhTW": "「突圍解救被困友軍」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突圍解救被困友軍」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0e0b3729",
+      "zhTW": "「突圍解救被困友軍」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突圍解救被困友軍」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2bc14e7d",
+      "zhTW": "「突圍解救被困友軍」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突圍解救被困友軍」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.69695a9e",
+      "zhTW": "「突圍解救被困友軍」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突圍解救被困友軍」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.05149009",
+      "zhTW": "「突圍解救被困友軍」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突圍解救被困友軍」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b8510b4c",
+      "zhTW": "「突圍解救被困友軍」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「突圍解救被困友軍」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ab993d47",
+      "zhTW": "「強攻敵軍關隘」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「強攻敵軍關隘」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.e4fee7b2",
+      "zhTW": "「強攻敵軍關隘」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「強攻敵軍關隘」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.1a30dedc",
+      "zhTW": "「強攻敵軍關隘」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「強攻敵軍關隘」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ac27ef65",
+      "zhTW": "「強攻敵軍關隘」兵敗，主事者被敵人擒獲，需設法營救。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「強攻敵軍關隘」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3c1eba2b",
+      "zhTW": "「強攻敵軍關隘」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「強攻敵軍關隘」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f1ff424c",
+      "zhTW": "「強攻敵軍關隘」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「強攻敵軍關隘」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.eb3898ad",
+      "zhTW": "「強攻敵軍關隘」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「強攻敵軍關隘」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.90997c45",
+      "zhTW": "天公作美，一把火借著風勢燒了半個營盤。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6db6ca4c",
+      "zhTW": "火起之時恰有一陣怪風，竟也燒出了聲勢。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c43d0b45",
+      "zhTW": "火借風勢，敵營燒去三成。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c5bc1175",
+      "zhTW": "無風之夜火苗不旺，只燒掉幾座糧囤。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a3b22b24",
+      "zhTW": "柴濕火滯，只熏黑了幾根木柵，敵軍連警鑼都沒敲。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4be6bd4a",
+      "zhTW": "火沒燒起來，敵人的哨騎倒追了你二十里。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f0311065",
+      "zhTW": "風向忽轉，火頭反撲自家陣腳，主將被圍。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.b21d72b2",
+      "zhTW": "主將被敵軍擒獲，須設法營救。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3fd03dd4",
+      "zhTW": "主將帶傷突圍。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.f3474fc2",
+      "zhTW": "火勢未起，伏兵先出，主將帶傷突圍，折兵無數。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.301bc1d5",
+      "zhTW": "風起火燃，燒得敵營一片通紅。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6d2137b7",
+      "zhTW": "火攻得手，敵營去了大半糧草。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.34c0fedb",
+      "zhTW": "風向晚了半個時辰，火攻錯過時機，只得撤兵。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.ebe7b664",
+      "zhTW": "撤退時被追兵截住，主將被擒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.7c088eb5",
+      "zhTW": "撤退時遭追兵截擊，主將負傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6c648215",
+      "zhTW": "三更風起，火龍一路燒過連營，敵軍自相踐踏。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3a8c2946",
+      "zhTW": "你料天時如神，眾將皆呼「借風」之名，名震四方。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.0f484cbc",
+      "zhTW": "東風如約而至，連營大半成灰。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.6d844250",
+      "zhTW": "風是來了，敵營早有防備，火被截在柵外。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.201ae8b3",
+      "zhTW": "敵軍看穿你的算計，在上風頭設下伏兵。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c60e96d0",
+      "zhTW": "火牛衝入敵營，無風之夜也燒出一片混亂。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.facd5d5a",
+      "zhTW": "火牛衝亂了柵欄，燒掉了幾處糧囤。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c8fe1815",
+      "zhTW": "火牛半途受驚，掉頭衝回自家陣中。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.3e6f08a4",
+      "zhTW": "火牛反衝，主將被亂軍裹挾，落入敵手。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d9d5f24e",
+      "zhTW": "火牛反衝，主將被踏傷。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.56b0a727",
+      "zhTW": "趁換班空檔摸進營中，斬了值夜將領，順手牽走了整批軍馬。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.29052d47",
+      "zhTW": "繳獲的簿冊上，記著敵營下一處糧倉的位置。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2dec902f",
+      "zhTW": "劫營得手，帶回糧草軍械而去。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.c082ff58",
+      "zhTW": "夜哨比預想的警醒，無功而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.feab75e5",
+      "zhTW": "撤退時被敵騎咬住，殿後將士折損慘重。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.91a45fa5",
+      "zhTW": "等到一個難得的晴夜，火起得又快又旺。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.d8ed16f2",
+      "zhTW": "晴日未久，仍燒掉了外圍的幾座糧囤。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.39addeb4",
+      "zhTW": "一等就是半個月，雨沒停，士氣先散了。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.2f9ccfce",
+      "zhTW": "敵軍趁你按兵不動主動出擊，打了你一個措手不及。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.792ffa1d",
+      "zhTW": "一夜焚毀三座糧橋，敵營斷糧三日，將士怨聲載道。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4f7cf285",
+      "zhTW": "敵軍困窘之下，有校尉暗中遞來降書。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.a3af655b",
+      "zhTW": "糧道被斷，敵軍不得不退兵就食。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.30ac2cfa",
+      "zhTW": "糧隊早已改道，撲了個空。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.41ab73a8",
+      "zhTW": "糧道守軍竟有援兵，你的人馬被擊退。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「火燒連營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.da0acdf2",
+      "zhTW": "「水淹敵軍大營」大獲全勝，士卒歡聲雷動，連敵人的馬匹糧草都截了下來。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「水淹敵軍大營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.4483dd43",
+      "zhTW": "「水淹敵軍大營」得手，部伍整肅而返。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「水淹敵軍大營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.06b98237",
+      "zhTW": "「水淹敵軍大營」無功而返，所幸根本未損，只是白跑一趟。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「水淹敵軍大營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.bb1f820c",
+      "zhTW": "「水淹敵軍大營」兵敗，主事者被敵人擒獲，需設法營救。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「水淹敵軍大營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.188822b8",
+      "zhTW": "「水淹敵軍大營」不知對方底細，貿然進兵，中了埋伏，折損兵卒，主將帶傷而歸。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「水淹敵軍大營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.40f08053",
+      "zhTW": "「水淹敵軍大營」遇上意料之外的抵抗，折損兵卒。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「水淹敵軍大營」的結果敘事，你＝玩家"
+    },
+    {
+      "key": "mission.story.5d1ae502",
+      "zhTW": "「水淹敵軍大營」雖有準備，仍被敵人搶先一步，損失輕微。",
+      "screen": "missionResult",
+      "maxWidth": 60,
+      "note": "任務「水淹敵軍大營」的結果敘事，你＝玩家"
+    }
+  ]
+}

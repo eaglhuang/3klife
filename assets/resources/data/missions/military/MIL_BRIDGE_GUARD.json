@@ -1,0 +1,492 @@
+{
+  "schema": "mission-def.v1",
+  "id": "MIL_BRIDGE_GUARD",
+  "version": 1,
+  "theme": "military",
+  "difficulty": "NORMAL",
+  "tags": [
+    "military",
+    "bridge"
+  ],
+  "meta": {
+    "origin": "authored",
+    "note": "手寫任務：守橋，來襲時機依情報揭露。"
+  },
+  "text": {
+    "title": "守橋",
+    "brief": "一座木橋是東西兩路的要道，上面派下來守橋的任務，沒有人想接。",
+    "detail": "橋不大，守軍不多，要防的是對岸突然的一次衝擊。你要擬定守橋的站位，決定誰守橋頭，誰守後路。"
+  },
+  "facts": [
+    {
+      "key": "attack_timing",
+      "label": "來襲的時機",
+      "levels": [
+        {
+          "minIntel": 1,
+          "text": "對岸何時會動，沒有任何消息。"
+        },
+        {
+          "minIntel": 35,
+          "text": "據說對方的糧車會在三日後經過，護衛會比較鬆。"
+        },
+        {
+          "minIntel": 70,
+          "text": "對方的先鋒夜裡會先渡河探路，主力在天亮前才動。"
+        }
+      ],
+      "decoy": "對岸的人多半只是路過，不會真的動手。"
+    }
+  ],
+  "requirement": {
+    "slots": 1,
+    "keyStats": {
+      "lea": 1,
+      "str": 0.5
+    },
+    "preferTags": [
+      "chivalrous"
+    ],
+    "avoidTags": [
+      "reckless"
+    ]
+  },
+  "timing": {
+    "durationSeasons": 1,
+    "expireSeasons": 2
+  },
+  "variants": [
+    {
+      "id": "HOLD_FORT",
+      "weight": 50
+    },
+    {
+      "id": "AMBUSH",
+      "weight": 50
+    }
+  ],
+  "intel": {
+    "initial": 30,
+    "jitter": 10,
+    "sources": {
+      "wait": {
+        "delta": 20
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "B_MIL_BRIDGE_GUARD_LOW",
+      "when": {
+        "minIntel": 0,
+        "maxIntel": 34
+      },
+      "objective": {
+        "id": "hold_bridge",
+        "text": "先在橋頭守住，等對方露出動靜"
+      },
+      "presented": {
+        "hints": [
+          "對岸動靜不明，只能就地守著"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.12,
+        "rewardMul": 0.85,
+        "riskMul": 1.4
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.05,
+        "disasterRatio": 0.3,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你在橋頭一戰打退了來襲的隊伍，還繳獲了不少對方的軍資。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 50
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "bridge_held",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "HOLD_FORT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "守軍死守橋頭，對方一退再退，最後撤回了對岸。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 16
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "troops",
+                        "amount": -10
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "AMBUSH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你在橋下設伏，先鋒剛過橋就被截住，守住了橋。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      },
+                      {
+                        "kind": "fame",
+                        "amount": 2
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "橋保住了，但守軍折了不少人，只能暫作休整。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "troops",
+                  "amount": -30
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "對方主力來得比預期早，你只能退到後路重新布防。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "橋面被對方的衝車撞裂，你被卷進亂軍裡，身上多了幾道傷，只能先送回營中。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "troops",
+                "amount": -60
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_MIL_BRIDGE_GUARD_MID",
+      "when": {
+        "minIntel": 35,
+        "maxIntel": 69
+      },
+      "objective": {
+        "id": "set_ambush",
+        "text": "在橋下設伏，等對方的先鋒渡河"
+      },
+      "presented": {
+        "hints": [
+          "有人說對方的糧車會在三日後經過"
+        ]
+      },
+      "modifiers": {
+        "successDelta": -0.02,
+        "rewardMul": 1,
+        "riskMul": 1
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.08,
+        "disasterRatio": 0.2,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你在橋頭一戰打退了來襲的隊伍，還繳獲了不少對方的軍資。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 50
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "bridge_held",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "HOLD_FORT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "守軍死守橋頭，對方一退再退，最後撤回了對岸。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 16
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "troops",
+                        "amount": -10
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "AMBUSH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你在橋下設伏，先鋒剛過橋就被截住，守住了橋。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      },
+                      {
+                        "kind": "fame",
+                        "amount": 2
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "橋保住了，但守軍折了不少人，只能暫作休整。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "troops",
+                  "amount": -30
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "對方主力來得比預期早，你只能退到後路重新布防。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "橋面被對方的衝車撞裂，你被卷進亂軍裡，身上多了幾道傷，只能先送回營中。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "troops",
+                "amount": -60
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B_MIL_BRIDGE_GUARD_HIGH",
+      "when": {
+        "minIntel": 70
+      },
+      "objective": {
+        "id": "strike_vanguard",
+        "text": "在先鋒渡河的時候迎頭打下去，不等主力"
+      },
+      "presented": {
+        "hints": [
+          "先鋒夜裡會先渡河探路"
+        ]
+      },
+      "modifiers": {
+        "successDelta": 0.08,
+        "rewardMul": 1.3,
+        "riskMul": 0.6
+      },
+      "outcome": {
+        "kind": "roll",
+        "critRatio": 0.12,
+        "disasterRatio": 0.12,
+        "tiers": {
+          "critical": {
+            "kind": "effects",
+            "narrative": "你在橋頭一戰打退了來襲的隊伍，還繳獲了不少對方的軍資。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "grain",
+                "amount": 50
+              },
+              {
+                "kind": "fame",
+                "amount": 6
+              },
+              {
+                "kind": "flag",
+                "set": "bridge_held",
+                "value": true
+              }
+            ]
+          },
+          "success": {
+            "kind": "chance",
+            "p": 0.6,
+            "hit": {
+              "kind": "switch",
+              "on": "variant",
+              "cases": [
+                {
+                  "eq": "HOLD_FORT",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "守軍死守橋頭，對方一退再退，最後撤回了對岸。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 16
+                      },
+                      {
+                        "kind": "resource",
+                        "res": "troops",
+                        "amount": -10
+                      }
+                    ]
+                  }
+                },
+                {
+                  "eq": "AMBUSH",
+                  "then": {
+                    "kind": "effects",
+                    "narrative": "你在橋下設伏，先鋒剛過橋就被截住，守住了橋。",
+                    "effects": [
+                      {
+                        "kind": "generalExp",
+                        "amount": 14
+                      },
+                      {
+                        "kind": "fame",
+                        "amount": 2
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": {
+                "kind": "effects",
+                "effects": []
+              }
+            },
+            "miss": {
+              "kind": "effects",
+              "narrative": "橋保住了，但守軍折了不少人，只能暫作休整。",
+              "effects": [
+                {
+                  "kind": "resource",
+                  "res": "troops",
+                  "amount": -30
+                },
+                {
+                  "kind": "generalExp",
+                  "amount": 6
+                }
+              ]
+            }
+          },
+          "fail": {
+            "kind": "effects",
+            "narrative": "對方主力來得比預期早，你只能退到後路重新布防。",
+            "effects": [
+              {
+                "kind": "generalExp",
+                "amount": 5
+              }
+            ]
+          },
+          "disaster": {
+            "kind": "effects",
+            "narrative": "橋面被對方的衝車撞裂，你被卷進亂軍裡，身上多了幾道傷，只能先送回營中。",
+            "effects": [
+              {
+                "kind": "resource",
+                "res": "troops",
+                "amount": -60
+              },
+              {
+                "kind": "generalState",
+                "state": "injured",
+                "seasons": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

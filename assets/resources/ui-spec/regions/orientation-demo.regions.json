@@ -1,0 +1,24 @@
+{
+  "id": "orientation-demo",
+  "version": 1,
+  "orientations": {
+    "landscape": {
+      "designWidth": 1920,
+      "designHeight": 1080,
+      "regions": {
+        "header": { "top": 0, "left": 0, "right": 0, "height": 140, "safeArea": true },
+        "content": { "top": 160, "bottom": 200, "leftPct": 0.1, "rightPct": 0.1, "safeArea": true },
+        "footer": { "bottom": 0, "left": 0, "right": 0, "height": 180, "safeArea": true }
+      }
+    },
+    "portrait": {
+      "designWidth": 1080,
+      "designHeight": 1920,
+      "regions": {
+        "header": { "top": 0, "left": 0, "right": 0, "height": 220, "safeArea": true },
+        "content": { "top": 240, "bottom": 360, "left": 40, "right": 40, "safeArea": true },
+        "footer": { "bottom": 0, "left": 0, "right": 0, "height": 320, "safeArea": true }
+      }
+    }
+  }
+}

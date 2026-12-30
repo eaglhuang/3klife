@@ -1,0 +1,17 @@
+{
+  "id": "academy-ceremony-screen",
+  "version": 1,
+  "uiId": "AcademyCeremony",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-ceremony-main",
+  "skin": "academy-ceremony-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

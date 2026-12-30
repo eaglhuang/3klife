@@ -1,0 +1,5 @@
+{
+  "ui.kaimeng.observer_name": "Academy Master",
+  "ui.kaimeng.observer_note": "The Academy Master attends as witness; no partner bonus.",
+  "ui.kaimeng.fail.observer_side": "The Academy Master only witnesses; can't be the mentor side."
+}

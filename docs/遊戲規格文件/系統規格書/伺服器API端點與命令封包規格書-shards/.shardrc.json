@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "../伺服器API端點與命令封包規格書.md",
+  "indexTitle": "伺服器 API 端點與命令封包規格書（SRV-06，分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/伺服器API端點與命令封包規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-c",
+  "shards": [
+    { "name": "shard-a", "title": "1–4 定位／共通規則／端點總表／命令分級", "pattern": "^[1-4]\\." },
+    { "name": "shard-b", "title": "5 資料結構", "pattern": "^5\\." },
+    { "name": "shard-c", "title": "6–10 內部介面／錯誤碼／RemoteApiAdapter／契約測試／待決題", "pattern": "." }
+  ]
+}

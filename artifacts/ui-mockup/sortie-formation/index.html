@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>出征編制視窗模擬圖（PROG-2-11460，使用者裁決 2026-12-09）</title>
+<style>
+:root{--w:812;--h:375;--blue:#6aa9e9;--pink:#e98ab5;--gold:#d9b25a;--bg:#2a2118;--panel:#3a2e22;--line:#7a6445;--txt:#f3e7cf}
+*{box-sizing:border-box;margin:0}
+body{background:#111;color:var(--txt);font-family:"Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:6px}
+.bar{font-size:12px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar button{background:#444;color:#fff;border:1px solid #777;padding:4px 10px;border-radius:4px;cursor:pointer}
+.bar button.on{background:var(--gold);color:#222}
+#wrap{transform-origin:top center}
+#stage{width:calc(var(--w)*1px);height:calc(var(--h)*1px);background:var(--bg);position:relative;overflow:hidden;border:1px solid var(--line);font-size:calc(var(--h)/375*12px)}
+.top{position:absolute;left:0;right:0;top:0;height:12%;display:flex;align-items:center;padding:0 1.5%;gap:1.5%;background:#1d160f;border-bottom:1px solid var(--line)}
+.top .title{font-weight:700;font-size:1.25em}.top .sub{opacity:.75;flex:1}
+.btn{background:var(--panel);border:1px solid var(--gold);color:var(--txt);border-radius:4px;padding:0 .9em;min-height:max(48px,calc(var(--h)/375*30px));min-width:48px;cursor:pointer;font-size:1em;display:flex;align-items:center;justify-content:center;gap:.4em}
+.top .btn{min-height:calc(var(--h)*.1px*1.1);height:88%;min-height:36px}
+.btn.go{background:#8a2f22;border-color:#e8a58f;font-weight:700}
+.btn.inv{border-color:#7fd0ff}
+.left{position:absolute;left:0;top:12%;width:24%;height:60%;padding:1.5%;display:flex;flex-direction:column;align-items:center;gap:3%}
+.left .name{font-weight:700}.left .stat{opacity:.8;font-size:.9em}
+.main{position:absolute;left:24%;top:12%;width:76%;height:60%;padding:1% 1.5%}
+.slots{display:flex;gap:2%;height:66%}
+.slot{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:6px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;min-width:48px}
+.slot.sel,.sup.sel,.lead.sel{outline:2px solid #ffe08a;box-shadow:0 0 8px #ffe08a}
+.slot .unit{font-size:2em}.slot .cname{font-size:.85em;opacity:.85}
+.slot .av{position:absolute;left:4%;bottom:4%}
+.rare{position:absolute;right:4%;top:4%;font-size:.75em;color:var(--gold)}
+.row2{display:flex;gap:2%;margin-top:1.5%;align-items:center;height:30%}
+.sup{display:flex;align-items:center;gap:.6em;background:var(--panel);border:1px solid var(--line);border-radius:30px;padding:2px 10px 2px 2px;cursor:pointer;min-height:48px}
+.sup small{opacity:.8;display:block}
+.pred{margin-left:auto;text-align:right;font-size:.95em}
+.pred b{color:#9be28a}
+.av{--c:var(--blue);width:calc(var(--h)/375*44px);height:calc(var(--h)/375*44px);min-width:40px;min-height:40px;border-radius:50%;border:3px solid var(--c);background:radial-gradient(circle at 50% 38%,#e9c9a0 0 28%,transparent 29%),linear-gradient(#5a4a6a,#3a2e4a);position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center;font-size:.8em}
+.av.f{--c:var(--pink)}.av.big{width:calc(var(--h)/375*96px);height:calc(var(--h)/375*96px);min-width:80px;min-height:80px;font-size:1.1em}
+.av i{font-style:normal;position:absolute;bottom:-2px;background:#0009;border-radius:6px;padding:0 4px;font-size:.8em;white-space:nowrap}
+.tag{position:absolute;top:-4px;left:-4px;font-size:.7em;font-weight:700;padding:0 4px;border-radius:5px;color:#fff;z-index:2}
+.tag.new{background:#e5472f}.tag.lock{background:#555}.tag.cn{left:auto;right:-4px;background:#2d8a5a}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:28%;background:#1d160f;border-top:1px solid var(--line);padding:.6% 1%}
+.bhint{font-size:.8em;opacity:.7;height:14%}
+.strip{display:flex;gap:1%;overflow-x:auto;height:84%;align-items:center;scrollbar-width:thin;cursor:grab;padding-right:6%}
+.cell{flex:none;width:calc(var(--h)/375*74px);min-width:56px;display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative;padding-top:4px}
+.cell .nm{font-size:.85em}.cell.dis .av{filter:grayscale(1);opacity:.55}
+.cell .why{font-size:.7em;color:#ff8f7a;text-align:center;line-height:1.1}
+.cell.dim{opacity:.35}
+.cell .shield{position:absolute;right:6px;top:2px;font-size:.9em;z-index:2}
+.bestwrap{position:absolute;left:1.5%;bottom:30%;z-index:3;display:flex;gap:6px}
+.btn.best{background:#2f5a2a;border-color:#9be28a}
+.toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#000c;border:1px solid var(--gold);padding:6px 12px;border-radius:6px;display:none;z-index:9;white-space:nowrap}
+.ov{position:absolute;inset:0;background:#000a;display:none;z-index:8;align-items:center;justify-content:center}
+.ov.show{display:flex}
+.dlg{width:70%;height:76%;background:var(--panel);border:2px solid var(--gold);border-radius:8px;padding:2%;display:flex;flex-direction:column;gap:3%}
+.tabs{display:flex;gap:2%}.tabs .btn.on{background:var(--gold);color:#222}.tabs .btn.off{opacity:.4}
+.list{display:flex;gap:2%;flex:1;overflow-x:auto;align-items:center}
+.card{flex:none;width:calc(var(--h)/375*110px);min-width:90px;background:#2a2118;border:1px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:.85em}
+.card .st{font-size:.8em;opacity:.85;min-height:2.2em}
+.note{font-size:.8em;opacity:.8}
+.legend{font-size:11px;max-width:900px;margin-top:8px;opacity:.8;line-height:1.5}
+</style></head><body>
+<div class="bar">
+  <span>模擬圖：</span>
+  <button id="r812" class="on">812×375（手機橫式）</button>
+  <button id="r1920">1920×1080（桌面）</button>
+  <button id="tut">切換：教學戰</button>
+  <button id="lock">切換：關卡指定主將</button>
+  <span style="opacity:.7">點槽 → 點底列頭像放入；底列可拖曳／滑鼠滾輪橫滑；灰色頭像點了看不可出戰原因</span>
+</div>
+<div id="wrap"><div id="stage">
+  <div class="top"><span class="title">出征編制</span><span class="sub" id="sub">第三關 · 敵將 夏侯惇（騎兵為主）</span>
+    <button class="btn inv" id="inviteBtn">邀請援軍</button>
+    <button class="btn" id="cancel">取消</button><button class="btn go" id="go">出征</button></div>
+  <div class="left">
+    <div class="av big" id="leadAv" style="position:relative"><span class="tag lock" id="leadLock" style="display:none">鎖</span><i id="leadName">曹操</i></div>
+    <div class="name" id="leadN">主將 曹操</div><div class="stat">統 96 武 72 智 91 政 94</div>
+  </div>
+  <div class="bestwrap"><button class="btn best" id="best">一鍵最佳陣容</button><button class="btn" id="undo" style="display:none">復原</button></div>
+  <div class="main">
+    <div class="slots" id="slots"></div>
+    <div class="row2">
+      <div class="sup" id="supS" data-k="strategist"><div class="av" id="supSav"></div><div><b>參謀官</b><small id="supSt">不派</small></div></div>
+      <div class="sup" id="supD" data-k="deputy"><div class="av" id="supDav"></div><div><b>後勤官</b><small id="supDt">不派</small></div></div>
+      <div class="pred" id="pred">預測勝率 <b>62%</b><br><small>騎兵剋長槍，已排 2 隊長槍</small></div>
+    </div>
+  </div>
+  <div class="bottom"><div class="bhint">持有武將（左右滑動看更多；NEW 置頂；灰色＝暫時不能出戰）</div><div class="strip" id="strip"></div></div>
+  <div class="toast" id="toast"></div>
+  <div class="ov" id="ov"><div class="dlg">
+    <div class="tabs"><button class="btn on" id="tAlly">盟軍</button><button class="btn" id="tFriend">好友</button><span style="flex:1"></span><button class="btn" id="ovClose">關閉</button></div>
+    <div class="list" id="invList"></div>
+    <div class="note" id="invNote">一場只能請一位；盟軍第 2 回合自動到場，好友由 AI 代打（快照，不需在線）。</div>
+  </div></div>
+</div></div>
+<div class="legend">對應規格：docs/遊戲規格文件/系統規格書/戰場參謀官與後勤官出征配置SortieLoadout數值規格書.md 第二部（§8 版面、§9 一鍵陣容、§10 不可出戰原因與 NEW、§11 邀請援軍）。頭像為佔位圖，實作走 loadGeneralAvatar／qheadCandidates；底列實作為節點池。</div>
+<script>
+const G=[
+ {id:'cc',n:'曹操',f:0,new:0,ok:1,pw:95,ctr:0,u:'騎'},
+ {id:'xhd',n:'夏侯惇',f:0,new:0,ok:1,pw:90,ctr:0,u:'騎'},
+ {id:'zl',n:'張遼',f:0,new:1,ok:1,pw:92,ctr:1,u:'槍'},
+ {id:'dq',n:'大喬',f:1,new:1,ok:0,why:'精力不足',fix:'過一季或做休養就能恢復',pw:60,ctr:0,u:'弓'},
+ {id:'zy',n:'趙雲',f:0,new:0,ok:1,pw:93,ctr:1,u:'槍'},
+ {id:'xy',n:'荀彧',f:0,new:0,ok:1,pw:50,ctr:0,u:'謀',int:98},
+ {id:'cy',n:'程昱',f:0,new:0,ok:1,pw:55,ctr:0,u:'謀',int:94},
+ {id:'ly',n:'呂玲綺',f:1,new:1,ok:0,why:'正在忙別的',fix:'學府修業中，點一下可跳去',pw:80,ctr:1,u:'騎'},
+ {id:'dc',n:'貂蟬',f:1,new:0,ok:1,pw:40,ctr:0,u:'謀',int:80},
+ {id:'cr',n:'曹仁',f:0,new:0,ok:1,pw:84,ctr:1,u:'盾'},
+ {id:'xh',n:'許褚',f:0,new:0,ok:0,why:'還沒畢業',fix:'子嗣畢業後可出戰',pw:88,ctr:0,u:'盾'},
+ {id:'ha',n:'黃月英',f:1,new:0,ok:1,pw:45,ctr:0,u:'謀',int:90},
+ {id:'zf',n:'張飛',f:0,new:0,ok:1,pw:94,ctr:1,u:'槍'},
+ {id:'cw',n:'蔡文姬',f:1,new:0,ok:0,why:'培育中',fix:'培育結束後可用',pw:30,ctr:0,u:'謀'}
+];
+const st={lead:'cc',slots:[null,null,null,null],sup:{strategist:null,deputy:null},sel:'lead',tut:false,lockLead:false,aid:null,tab:'ally'};
+const $=id=>document.getElementById(id),gm=id=>G.find(g=>g.id===id);
+const SLOTS=[['騎','虎賁騎'],['槍','長槍衛'],['盾','鐵壁盾'],['弓','神射營']];
+function av(g,cls=''){return `<div class="av ${g.f?'f':''} ${cls}" title="${g.n}"><i>${g.n}</i></div>`}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function used(){return [st.lead,...st.slots,st.sup.strategist,st.sup.deputy].filter(Boolean)}
+function render(){
+  const L=gm(st.lead);$('leadAv').className='av big '+(L.f?'f':'')+(st.sel==='lead'?' sel':'');
+  $('leadAv').innerHTML=`<span class="tag lock" style="display:${st.lockLead||st.tut?'block':'none'}">鎖</span><i>${L.n}</i>`;
+  $('leadN').textContent='主將 '+L.n+(st.lockLead||st.tut?'（關卡指定）':'');
+  $('slots').innerHTML=st.slots.map((s,i)=>{const g=s&&gm(s);return `<div class="slot ${st.sel==='s'+i?'sel':''}" data-i="${i}"><span class="rare">${['★★★','★★','★★★★','★★'][i]}</span><div class="unit">${SLOTS[i][0]}</div><div class="cname">${SLOTS[i][1]}</div>${g?`<div class="av ${g.f?'f':''}" style="position:absolute;left:4%;bottom:4%"><i>${g.n}</i></div>`:'<div class="cname" style="position:absolute;left:6%;bottom:6%;opacity:.5">帶隊：空</div>'}</div>`}).join('');
+  ['strategist','deputy'].forEach((k,j)=>{const id=st.sup[k],g=id&&gm(id),a=$(j?'supDav':'supSav');a.className='av '+(g&&g.f?'f':'');a.innerHTML=g?`<i>${g.n}</i>`:'';$(j?'supDt':'supSt').textContent=g?(k==='strategist'?`計謀上限 +${Math.floor((g.int||60)*.7/10*.5)}、開局 +${Math.floor((g.int||60)/40)}（進戰場後生效）`:'額外軍糧 +9%'):'不派';$(j?'supD':'supS').classList.toggle('sel',st.sel===k)});
+  const order=[...G].sort((a,b)=>(b.ok-a.ok)||(b.new&&b.ok)-(a.new&&a.ok)||b.pw-a.pw);
+  $('strip').innerHTML=order.map(g=>{const u=used().includes(g.id);const dim=st.sel&&st.sel!=='lead'&&(st.sel==='strategist'||st.sel==='deputy')&&g.u!=='謀'&&g.ok;return `<div class="cell ${g.ok?'':'dis'} ${dim?'dim':''}" data-id="${g.id}">${g.new?'<span class="tag new">NEW</span>':''}${g.ctr&&g.ok?'<span class="shield" title="剋制本關敵方">🛡</span>':''}${av(g)}<div class="nm">${g.n}${u?' ✓':''}</div>${g.ok?'':`<div class="why">${g.why}</div>`}</div>`}).join('');
+  $('go').textContent=st.tut?'出征（教學戰）':'出征';$('inviteBtn').classList.toggle('off',st.tut);$('inviteBtn').style.opacity=st.tut?.4:1;
+  $('inviteBtn').textContent=st.aid?`援軍：${st.aid} ✓`:'邀請援軍';
+  $('sub').textContent=st.tut?'教學戰 · 穩贏':'第三關 · 敵將 夏侯惇（騎兵為主）';
+}
+function place(id){const g=gm(id);if(!g.ok){toast(`${g.n}：${g.why}。${g.fix}`);return}
+  const s=st.sel;const free=()=>{['lead'].forEach(()=>{});if(st.lead===id)st.lead=null;st.slots=st.slots.map(x=>x===id?null:x);if(st.sup.strategist===id)st.sup.strategist=null;if(st.sup.deputy===id)st.sup.deputy=null};
+  if(s==='lead'){if(st.tut||st.lockLead){toast('這一關是指定這位帶隊');return}free();st.lead=id}
+  else if(s==='strategist'||s==='deputy'){free();st.sup[s]=id}
+  else if(s&&s[0]==='s'){free();st.slots[+s.slice(1)]=id}
+  else toast('先點上面的槽，再點要放的人');
+  render()}
+$('strip').onclick=e=>{const c=e.target.closest('.cell');if(c&&!drag.moved)place(c.dataset.id)};
+$('slots').onclick=e=>{const c=e.target.closest('.slot');if(c){st.sel='s'+c.dataset.i;render()}};
+$('leadAv').onclick=()=>{st.sel='lead';render()};
+$('supS').onclick=()=>{st.sel='strategist';render()};$('supD').onclick=()=>{st.sel='deputy';render()};
+$('best').onclick=()=>{if(st.tut){toast('教學戰不用排，直接出征');}
+  st.prev=JSON.stringify([st.lead,st.slots,st.sup]);
+  const ok=G.filter(g=>g.ok);const ctr=ok.filter(g=>g.ctr).sort((a,b)=>b.pw-a.pw);const rest=ok.filter(g=>!g.ctr).sort((a,b)=>b.pw-a.pw);
+  const pool=[...ctr,...rest];if(!st.lockLead&&!st.tut)st.lead=pool[0].id;
+  const q=pool.filter(g=>g.id!==st.lead&&g.u!=='謀');st.slots=[0,1,2,3].map(i=>q[i]?q[i].id:null);
+  const sm=ok.filter(g=>g.u==='謀').sort((a,b)=>b.int-a.int);if(!st.tut){st.sup.strategist=sm[0].id;st.sup.deputy=sm[1]?sm[1].id:null}
+  $('undo').style.display='block';render();
+  const nw=G.find(g=>g.new&&g.ok);toast(`剋制優先：敵方騎兵多，派 ${ctr.slice(0,2).map(g=>g.n).join('、')} 這類長槍；`+(st.slots.includes(nw&&nw.id)||st.lead===(nw&&nw.id)?`新將 ${nw.n} 已上場`:`新將 ${nw&&nw.n} 沒上：戰力不及`));
+  setTimeout(()=>{$('undo').style.display='none'},5000)};
+$('undo').onclick=()=>{const [l,s,p]=JSON.parse(st.prev);st.lead=l;st.slots=s;st.sup=p;$('undo').style.display='none';render()};
+$('tut').onclick=e=>{st.tut=!st.tut;e.target.classList.toggle('on',st.tut);render()};
+$('lock').onclick=e=>{st.lockLead=!st.lockLead;e.target.classList.toggle('on',st.lockLead);render()};
+const drag={x:0,s:0,on:0,moved:0};const sp=$('strip');
+sp.addEventListener('pointerdown',e=>{drag.on=1;drag.moved=0;drag.x=e.clientX/scale;drag.s=sp.scrollLeft});
+addEventListener('pointermove',e=>{if(!drag.on)return;const d=e.clientX/scale-drag.x;if(Math.abs(d)>6)drag.moved=1;sp.scrollLeft=drag.s-d});
+addEventListener('pointerup',()=>{drag.on=0;setTimeout(()=>drag.moved=0,0)});
+sp.addEventListener('wheel',e=>{sp.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
+function renderInv(){
+  $('tAlly').className='btn '+(st.tab==='ally'?'on':'')+(st.aid&&st.aidSrc==='friend'?' off':'');
+  $('tFriend').className='btn '+(st.tab==='friend'?'on':'')+(st.aid&&st.aidSrc==='ally'?' off':'');
+  const A=[{n:'劉備軍·關羽',f:0,s:'可邀請'},{n:'孫權軍·周瑜',f:0,s:'冷卻中，還要 2 季',x:1},{n:'袁紹軍·顏良',f:0,s:'與敵方有盟約（兩難）'}];
+  const F=[{n:'小明 · 呂布',f:0,s:'快照 2 天前'},{n:'阿花 · 小喬',f:1,s:'舊資料（20 天前）'},{n:'老王 · 諸葛亮',f:0,s:'今天已借 3 次',x:1}];
+  const L=st.tab==='ally'?A:F;
+  $('invList').innerHTML=L.map((o,i)=>`<div class="card"><div class="av ${o.f?'f':''}"></div><b>${o.n}</b><div class="st">${o.s}</div><button class="btn" data-i="${i}" ${o.x||(st.aid&&st.aidSrc!==st.tab)?'disabled style="opacity:.4"':''}>${st.aid===o.n?'已答應':'邀請'}</button></div>`).join('');
+  $('invNote').textContent=st.aid?`已選定援軍：${st.aid}（另一頁籤已灰，可「取消邀請」重選）。`:(st.tab==='ally'?'盟軍：看個性與友好度決定答不答應；第 2 回合自動到場，全自動 AI。':'好友：借對方武將快照由 AI 代打，一定答應，不需對方在線；第 2 回合到場。');
+}
+$('inviteBtn').onclick=()=>{if(st.tut){toast('教學戰不用請人');return}renderInv();$('ov').classList.add('show')};
+$('ovClose').onclick=()=>$('ov').classList.remove('show');
+$('tAlly').onclick=()=>{st.tab='ally';renderInv()};$('tFriend').onclick=()=>{st.tab='friend';renderInv()};
+$('invList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const L=st.tab==='ally'?['劉備軍·關羽','孫權軍·周瑜','袁紹軍·顏良']:['小明 · 呂布','阿花 · 小喬','老王 · 諸葛亮'];
+  const nm=L[+b.dataset.i];b.textContent='邀請中…';setTimeout(()=>{if(st.tab==='ally'&&Math.random()<.35){toast(nm+' 婉拒了：兵力吃緊');renderInv();return}st.aid=nm;st.aidSrc=st.tab;renderInv();render();toast(nm+' 答應來幫忙，第 2 回合到場')},700)};
+$('go').onclick=()=>toast(st.aid?'出發！第 2 回合 '+st.aid+' 到場':'沒人來幫忙，自己上吧（照常開戰）');
+$('cancel').onclick=()=>toast('取消：本次旗標歸零');
+let scale=1;
+function fit(){const w=+getComputedStyle(document.documentElement).getPropertyValue('--w'),h=+getComputedStyle(document.documentElement).getPropertyValue('--h');scale=Math.min((innerWidth-20)/w,(innerHeight-110)/h,w>1000?1:2);$('wrap').style.transform=`scale(${scale})`;$('wrap').style.height=h*scale+'px';$('wrap').style.width=w*scale+'px';$('wrap').firstElementChild.style.transformOrigin='top left';$('wrap').style.transform='none';$('stage').style.transform=`scale(${scale})`;$('stage').style.transformOrigin='top left'}
+function setRes(w,h,id){document.documentElement.style.setProperty('--w',w);document.documentElement.style.setProperty('--h',h);$('r812').classList.toggle('on',id==='r812');$('r1920').classList.toggle('on',id==='r1920');fit()}
+$('r812').onclick=()=>setRes(812,375,'r812');$('r1920').onclick=()=>setRes(1920,1080,'r1920');
+addEventListener('resize',fit);render();fit();
+</script></body></html>

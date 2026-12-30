@@ -1,0 +1,78 @@
+{
+  "schemaId": "atm.localCapsuleManifest",
+  "specVersion": "0.2.0",
+  "capsuleId": "H2U-CAPSULE-DERIVE-BLOCKER-TAXONOMY",
+  "symbolName": "deriveBlockerTaxonomy",
+  "anchorId": "H2U-ANCHOR-CLI-SHELL-CONTEXT-74C85A60",
+  "moduleSlug": "cli-shell-context-74c85a60",
+  "source": {
+    "file": "tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js",
+    "sourceRange": {
+      "startLine": 578,
+      "endLine": 581
+    },
+    "semanticFingerprint": "sf:sha256:b507cc4cfb83f9a021271feaf79685163e7cdc3a05602b4f0ccdba00b5919538"
+  },
+  "tier": "local-capsule",
+  "recommendedTier": "local-capsule",
+  "targetWorkbenchRoot": "atomic_workbench",
+  "reasons": [
+    "pure-ish",
+    "return-contract"
+  ],
+  "testStrategy": [
+    "source-range-fingerprint",
+    "capsule-metadata",
+    "edge-cases"
+  ],
+  "requiredCaseSets": [],
+  "classification": {
+    "exported": false,
+    "lineCount": 4,
+    "severity": "advisory",
+    "riskScore": 25,
+    "sideEffectRisk": false
+  },
+  "behaviorContract": {
+    "oracleMode": "template-contract",
+    "manualTestRequired": false,
+    "templateCompletenessRequired": false
+  },
+  "splitPolicy": null,
+  "splitPolicyReason": null,
+  "usageRefs": [
+    "workflow:tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js#L32",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js#L695",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/quality-verdict-utils.js#L87",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/quality-verdict-utils.js#L255",
+    "workflow:tools_node/lib/html-to-ucuf/workflow/quality-verdict-utils.js#L310"
+  ],
+  "usageRefStats": {
+    "totalRefs": 5,
+    "distinctFiles": 2,
+    "distinctKinds": 1,
+    "externalRefs": 3,
+    "kinds": [
+      "workflow"
+    ]
+  },
+  "duplicateResolution": null,
+  "policyFindings": [
+    {
+      "severity": "info",
+      "message": "policy hook evaluated deriveBlockerTaxonomy"
+    }
+  ],
+  "lineage": {
+    "bornBy": "authoring-time-auto-atomization",
+    "parentRefs": [
+      "legacy://3KLife/tools_node/lib/html-to-ucuf/workflow/cli-shell-context.js#L578-L581"
+    ]
+  },
+  "promotion": {
+    "currentTier": "local-capsule",
+    "history": [],
+    "sourceIdentityStable": true,
+    "semanticFingerprint": "sf:sha256:b507cc4cfb83f9a021271feaf79685163e7cdc3a05602b4f0ccdba00b5919538"
+  }
+}

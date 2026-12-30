@@ -1,0 +1,24 @@
+{
+  "screenId": "character-ds3-main",
+  "mergeMode": "html-authoritative",
+  "summary": {
+    "fieldChangeCount": 0,
+    "conflictCount": 0,
+    "manualEdits": 0,
+    "lockedPreserved": 0,
+    "preservedExisting": 0,
+    "added": 0,
+    "removedFromHtml": 0,
+    "overwrittenByHtml": 0
+  },
+  "before": {
+    "nodeCount": 1,
+    "maxDepth": 1
+  },
+  "after": {
+    "nodeCount": 1,
+    "maxDepth": 1
+  },
+  "fieldChanges": [],
+  "conflicts": []
+}

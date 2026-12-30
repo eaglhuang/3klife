@@ -1,0 +1,14 @@
+{
+  "shopChoose.bought": "买了{0}，手上有 {1} 个",
+  "shopChoose.short": "精元不够，没有买成",
+  "shopChoose.error": "买{0}时出了问题，请看背包和精元",
+  "shopChoose.buy": "买 1 个",
+  "shopChoose.no": "不买了",
+  "shopChoose.yes": "买下来",
+  "shopChoose.price": "精元 {0}",
+  "shopChoose.owned": "手上有 {0} 个",
+  "shopChoose.cant": "精元不够",
+  "shopChoose.lack": "还差精元 {0}",
+  "shopChoose.ask": "买 1 个{0}？",
+  "shopChoose.after": "花掉精元 {0}，买完剩 {1}。"
+}

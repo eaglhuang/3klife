@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "source": "../Q版武將主動求助事件規格書.md",
+  "indexTitle": "Q版武將主動求助事件規格書（分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/Q版武將主動求助事件規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-b",
+  "shards": [
+    {"name": "shard-a", "title": "0–4 一句話、觸發、十一種煩惱、解法對應", "pattern": "^[0-4] "},
+    {"name": "shard-b", "title": "5–10 獎勵、失敗、台詞、共用框架、算例、驗收待問", "pattern": "."}
+  ]
+}

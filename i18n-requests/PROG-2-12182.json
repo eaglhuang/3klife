@@ -1,0 +1,6 @@
+{
+  "task": "PROG-2-12182",
+  "requests": [
+    { "key": "sortie.invite.noAlly", "zhTW": "目前沒有結盟的勢力可邀請", "screen": "sortie", "maxWidth": 16, "note": "出征編制按邀請援軍時，一個盟友都沒有的提示。其他邀請提示沿用既有 sortie.invite.accepted／locked.chosen／none。" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "academy-outing-menu-screen",
+  "version": 1,
+  "uiId": "AcademyOutingMenu",
+  "layer": "Popup",
+  "bundle": "lobby_ui",
+  "layout": "academy-outing-menu-main",
+  "skin": "academy-outing-menu-default",
+  "validation": {
+    "devices": [
+      "phone-16-9",
+      "phone-19_5-9",
+      "tablet-4-3"
+    ],
+    "allowMissingSkin": false
+  }
+}

@@ -1,0 +1,97 @@
+/**
+ * PlayerMarketListing — 玩家掛單上架與府庫黃金買進（PROG-2-12510）
+ *
+ * 純函式，不寫存檔、不扣物品。呼叫端（GameSession）負責：
+ *   - 上架：先 item.consume 扣庫房貨，成功才寫入掛單表。
+ *   - 買進：先 item.grant 入庫，成功才寫入府庫與掛單表。
+ * 規則：
+ *   - 玩家賣家 id 固定為 PLAYER_SELLER_ID（'player'），與武將 id 不衝突。
+ *   - 玩家買進以府庫黃金全額付給賣家（賣家個人錢包＋全額；府庫扣全額），不走八二分帳。
+ *   - 玩家不能買自己的掛單。
+ */
+import type { EconomySaveSlice, MarketListing } from '../shared-base/SharedBaseTypes';
+import { createListing } from './MarketListingModel';
+
+export const PLAYER_SELLER_ID = 'player';
+
+export type PlayerListRefuse = 'bad-count' | 'bad-price' | 'no-stock' | 'bad-season' | 'missing-field';
+
+export interface PlayerListInput {
+    listingId: string;
+    itemId: string;
+    count: number;
+    unitPriceGold: number;
+    /** 上架季數（寫入 createdSeason）。 */
+    season: number;
+    /** 庫房現有數量。 */
+    stock: number;
+}
+
+export type PlayerListResult =
+    | { ok: true; listing: MarketListing }
+    | { ok: false; reason: PlayerListRefuse };
+
+/** 玩家上架：檢查庫存與欄位，產生掛單（未成交）。 */
+export function planPlayerListing(input: PlayerListInput): PlayerListResult {
+    if (!Number.isInteger(input.count) || input.count <= 0) return { ok: false, reason: 'bad-count' };
+    if (input.stock < input.count) return { ok: false, reason: 'no-stock' };
+    const created = createListing({
+        id: input.listingId,
+        sellerId: PLAYER_SELLER_ID,
+        itemId: input.itemId,
+        count: input.count,
+        unitPriceGold: input.unitPriceGold,
+        createdSeason: input.season,
+    });
+    if (created.ok === false) {
+        if (created.reason === 'bad-price') return { ok: false, reason: 'bad-price' };
+        if (created.reason === 'bad-season') return { ok: false, reason: 'bad-season' };
+        if (created.reason === 'bad-count') return { ok: false, reason: 'bad-count' };
+        return { ok: false, reason: 'missing-field' };
+    }
+    return { ok: true, listing: created.listing };
+}
+
+export type PlayerBuyRefuse =
+    | 'not-found'
+    | 'already-settled'
+    | 'self-listing'
+    | 'no-treasury'
+    | 'insufficient-gold';
+
+export type PlayerBuyResult =
+    | { ok: true; listings: MarketListing[]; economy: EconomySaveSlice; price: number; itemId: string; count: number }
+    | { ok: false; reason: PlayerBuyRefuse };
+
+/**
+ * 府庫黃金買進一筆掛單：府庫扣全額、賣家錢包加全額，掛單標記為玩家買進成交。
+ * 守恆：府庫減少量 = 賣家增加量 = 價格。失敗時回傳原因，呼叫端保留原狀態。
+ */
+export function planTreasuryPurchase(input: {
+    listings: readonly MarketListing[];
+    economy: EconomySaveSlice | null;
+    listingId: string;
+    settledSeason: number;
+}): PlayerBuyResult {
+    const target = input.listings.find((listing) => listing.id === input.listingId);
+    if (!target) return { ok: false, reason: 'not-found' };
+    if (target.settledAt !== null || target.buyerId !== null) return { ok: false, reason: 'already-settled' };
+    if (target.sellerId === PLAYER_SELLER_ID) return { ok: false, reason: 'self-listing' };
+    if (!input.economy) return { ok: false, reason: 'no-treasury' };
+    const price = target.count * target.unitPriceGold;
+    if (input.economy.treasury.gold < price) return { ok: false, reason: 'insufficient-gold' };
+
+    const listings = input.listings.map((listing) =>
+        listing.id === input.listingId
+            ? { ...listing, buyerId: PLAYER_SELLER_ID, settledAt: input.settledSeason }
+            : { ...listing },
+    );
+    const sellerGold = input.economy.personalGold[target.sellerId] ?? 0;
+    const economy: EconomySaveSlice = {
+        ...input.economy,
+        treasury: { ...input.economy.treasury, gold: input.economy.treasury.gold - price },
+        personalGold: { ...input.economy.personalGold, [target.sellerId]: sellerGold + price },
+        marketListings: listings,
+    };
+    return { ok: true, listings, economy, price, itemId: target.itemId, count: target.count };
+}

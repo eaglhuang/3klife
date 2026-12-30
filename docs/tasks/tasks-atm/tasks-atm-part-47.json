@@ -1,0 +1,133 @@
+[
+  {
+    "doc_id": "doc_task_0400",
+    "id": "ATM-0-0021",
+    "title": "試行二：監督單一 bug 快修不擴張治理",
+    "owner": "codex-gpt-5",
+    "priority": "P1",
+    "status": "done",
+    "type": "docs-review",
+    "phase": "ATM-0",
+    "created": "2026-09-15",
+    "created_by_agent": "codex-gpt-5",
+    "started_at": "2026-09-16T03:10:00+08:00",
+    "started_by_agent": "codex-gpt-5",
+    "chain_id": "",
+    "chain_step": "",
+    "sensor_triggered_by": "",
+    "description": "試行二：監督單一 bug 快修不擴張治理；只做 3KLife 操作與審核試行，不授權 ATM source write。",
+    "related": [],
+    "depends": [
+      "ATM-0-0018",
+      "ATM-0-0019"
+    ],
+    "acceptance": [
+      "只監督一張已定位 bug 的既有實作卡；用同一測試證明修前失敗與修後成功",
+      "審核要求最小修正與不相關功能不退步；不得要求額外 registry、command 或治理重构",
+      "同一 blocker 無狀態改變不重試；需要維修通道時沿已授權且可追溯的路徑，不隱藏略過的檢查",
+      "記錄修補、檢查、審核、等待、整合成本與實際產品結果；不以 commit 次數當 bug 數",
+      "反例：故意提供只改測試期待值而未修 bug 的候選說明，審核必須拒絕；正常最小修補不得被要求順手架構升級。",
+      "逐項核對 P1–P6；最多兩輪修正；未執行不宣稱通過。"
+    ],
+    "deliverables": [
+      "docs/ai_atomic_framework/atm-product-proof/review-pilot/pilot-2.md"
+    ],
+    "notes": "2026-09-16 | 狀態: done | 驗證: Review001 通過；artifact SHA-256 F6629AD32F7388204DCFF3BCC84FEF6D846273A036D57610457DC9290AB39BB0；control/candidate 均 exit 0，但無修前失敗與明確 patch | 變更: 完成單一 bug 快修的唯讀觀測；據實收口為 UNKNOWN，未宣稱修復成功 | 阻塞: 需既有 reproduction、修前失敗 receipt、最小 patch 與修後 receipt 才能重開",
+    "completed_at": "2026-09-16",
+    "completed_by_agent": "codex-gpt-5",
+    "brief": {
+      "style": "harn-rich",
+      "label": "",
+      "summary": "試行二：監督單一 bug 快修不擴張治理",
+      "position": "第三方案：獨立跨模型審核，既有 ATM-0 文件系列",
+      "prereq": ""
+    },
+    "contracts": {
+      "input": [
+        "docs/ai_atomic_framework/atm-product-proof/independent-review-pilot-plan.md",
+        "原卡的實際驗收與版本證據；不是自述摘要"
+      ],
+      "output": [
+        "只監督一張已定位 bug 的既有實作卡；用同一測試證明修前失敗與修後成功",
+        "審核要求最小修正與不相關功能不退步；不得要求額外 registry、command 或治理重构",
+        "同一 blocker 無狀態改變不重試；需要維修通道時沿已授權且可追溯的路徑，不隱藏略過的檢查",
+        "記錄修補、檢查、審核、等待、整合成本與實際產品結果；不以 commit 次數當 bug 數",
+        "反例：故意提供只改測試期待值而未修 bug 的候選說明，審核必須拒絕；正常最小修補不得被要求順手架構升級。",
+        "逐項核對 P1–P6；最多兩輪修正；未執行不宣稱通過。"
+      ],
+      "validation_cmd": "人工逐項核對 ACC 與反例，記錄 PASS/FAIL/UNKNOWN 及證據路徑\\nnode tools_node/check-encoding-touched.js --files docs/ai_atomic_framework/atm-product-proof/review-pilot/pilot-2.md",
+      "rollback_hint": "最多兩輪修正仍有爭議交 Owner 裁決。只撤回本卡自己的變更，保留失敗紀錄；不回退他人 WIP、不降低驗收。",
+      "execution_steps": [
+        "確認輸入版本與執行權限",
+        "依母計畫 P1-P6 執行本卡唯一結果",
+        "跑正例與反例",
+        "核算耗時並提出最小修正或停止"
+      ]
+    },
+    "harness_evidence": {
+      "artifact_paths": [
+        "docs/ai_atomic_framework/atm-product-proof/review-pilot/pilot-2.md"
+      ],
+      "validation_evidence": [
+        "Review001 通過（SHA-256 F6629AD32F7388204DCFF3BCC84FEF6D846273A036D57610457DC9290AB39BB0）；control/candidate receipts hash 已核對；負結果：未找到可驗證的單一 bug 快修證據"
+      ],
+      "handoff_diff_status": "",
+      "trace_artifacts": [],
+      "metrics_summary": []
+    },
+    "related_plan": "docs/ai_atomic_framework/atm-product-proof/independent-review-pilot-plan.md",
+    "allowed_files": [
+      "docs/ai_atomic_framework/atm-product-proof/review-pilot/pilot-2.md"
+    ],
+    "targetRepo": "3KLife",
+    "hostKind": "tracking-docs",
+    "executionMode": "manual-review-pilot"
+  },
+  {
+    "id": "ATM-1.5-0001",
+    "title": "Seed-as-Spec：種子以自身格式自我描述",
+    "status": "done",
+    "priority": "P0",
+    "phase": "ATM-1.5",
+    "type": "implementation",
+    "created": "2026-05-05",
+    "owner": "GitHubCopilot",
+    "doc_id": "doc_task_0299",
+    "started_at": "2026-05-06T16:48:41+08:00",
+    "started_by_agent": "vs-code-github-copilot",
+    "completed_at": "2026-05-06T17:03:32.1926363+08:00",
+    "notes": "2026-05-06 | 狀態: done | 驗證: npm run validate:seed-spec / npm run validate:cli / npm test / npm run typecheck / npm run lint pass | 變更: AI-Atomic-Framework upstream commit ad5f091 新增 packages/core/seed.js、specs/atom-seed-spec.json、CLI `spec --validate` 與 AJV schema validator；legacy planning ID ATM-CORE-0001 以 seed metadata 映射保留，現行 spec id 採 `atom.core-seed` 以符合既有 atomic-spec schema | 阻塞: none",
+    "harness_evidence": {
+      "artifact_paths": [
+        "AI-Atomic-Framework/packages/core/seed.js",
+        "AI-Atomic-Framework/specs/atom-seed-spec.json",
+        "AI-Atomic-Framework/packages/cli/src/commands/spec.mjs",
+        "AI-Atomic-Framework/packages/cli/src/commands/spec-shared.mjs",
+        "AI-Atomic-Framework/packages/cli/src/commands/validate.mjs",
+        "AI-Atomic-Framework/scripts/validate-seed-spec.mjs",
+        "AI-Atomic-Framework/scripts/validate-cli.mjs",
+        "AI-Atomic-Framework/tests/cli-fixtures/cli-mvp.fixture.json"
+      ],
+      "validation_evidence": [
+        "AI-Atomic-Framework commit ad5f091",
+        "npm run validate:seed-spec",
+        "npm run validate:cli",
+        "npm test",
+        "npm run typecheck",
+        "npm run lint"
+      ],
+      "handoff_diff_status": "upstream committed; tracking diff pending commit",
+      "trace_artifacts": [],
+      "metrics_summary": [
+        "seed self-description now lives in packages/core/seed.js and specs/atom-seed-spec.json",
+        "atm spec --validate validates atomic specs through AJV without breaking zero-install self-hosting flows",
+        "legacy planning ID ATM-CORE-0001 is preserved as seed metadata while the current schema id remains atom.core-seed",
+        "validate --spec stays zero-install compatible for self-hosting alpha and bootstrap smoke"
+      ]
+    },
+    "depends": [
+      "ATM-1-0006",
+      "ATM-1-0007"
+    ]
+  }
+]

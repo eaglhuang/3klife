@@ -1,0 +1,9 @@
+{
+  "note": "組合奧義名單（PROG-2-1588 暫定、PROG-2-11201 抽成資料檔）。主將是其中一位且場上有另一位的虎符部隊時成立。名稱另有 combo.name.<id> 四語鍵。",
+  "pairs": [
+    { "id": "chibi-fire", "name": "赤壁大火", "generals": ["zhou-yu", "zhuge-liang"] },
+    { "id": "feigned-surrender", "name": "苦肉火攻", "generals": ["zhou-yu", "huang-gai"] },
+    { "id": "jiangdong-twins", "name": "江東雙璧", "generals": ["sun-ce", "zhou-yu"] },
+    { "id": "match-for-thousands", "name": "萬人之敵", "generals": ["guan-yu", "zhang-fei"] }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "ui.academy.graduation.house": "家学 Lv.{0}（今回 +{1}、累計 {2}）",
+  "ui.academy.graduation.house_up": "家学が Lv.{0} に上がった！解放：{1}",
+  "ui.academy.graduation.honor": "名誉称号：{0}",
+  "ui.academy.house.unlock.history.view": "歴代の記録",
+  "ui.academy.house.unlock.mentor.carry": "師恩の引き継ぎ",
+  "ui.academy.house.unlock.factor.reenroll": "再入学の因子",
+  "ui.academy.house.unlock.course.bias": "課程の傾向",
+  "ui.academy.house.unlock.green.pool.extra": "緑因子の候補拡大",
+  "ui.academy.house.unlock.honor.title": "名誉称号",
+  "ui.academy.honor.htitle.yingchuan.full": "潁川の万能者",
+  "ui.academy.honor.htitle.youzhou.full": "幽州の万能者",
+  "ui.academy.honor.htitle.full": "万能の学子"
+}

@@ -1,0 +1,40 @@
+{
+  "task": "PROG-2-12464",
+  "requests": [
+    {
+      "key": "ui.shopHome.title",
+      "zhTW": "商會總覽",
+      "screen": "shop_home",
+      "maxWidth": 4,
+      "note": "商城首頁（商會總覽）用字，名詞照遊戲現有說法。"
+    },
+    {
+      "key": "ui.shopHome.shop",
+      "zhTW": "商店",
+      "screen": "shop_home",
+      "maxWidth": 2,
+      "note": "商城首頁（商會總覽）用字，名詞照遊戲現有說法。"
+    },
+    {
+      "key": "ui.shopHome.warehouse",
+      "zhTW": "倉庫",
+      "screen": "shop_home",
+      "maxWidth": 2,
+      "note": "商城首頁（商會總覽）用字，名詞照遊戲現有說法。"
+    },
+    {
+      "key": "ui.shopHome.bag",
+      "zhTW": "背包",
+      "screen": "shop_home",
+      "maxWidth": 2,
+      "note": "商城首頁（商會總覽）用字，名詞照遊戲現有說法。"
+    },
+    {
+      "key": "ui.shopHome.pass",
+      "zhTW": "通行證",
+      "screen": "shop_home",
+      "maxWidth": 3,
+      "note": "商城首頁（商會總覽）用字，名詞照遊戲現有說法。"
+    }
+  ]
+}

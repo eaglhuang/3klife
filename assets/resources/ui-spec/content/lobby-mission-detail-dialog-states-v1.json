@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "templateFamily": "lobby-mission-detail-dialog",
+  "layout": "lobby-mission-detail-dialog-main",
+  "defaultState": "smoke-military-partial",
+  "states": {
+    "smoke-military-partial": {
+      "missionTypeLabel": "軍事任務",
+      "missionTitle": "清剿北山盜匪",
+      "missionBrief": "北山驛道近來頻遭伏擊，商隊補給延誤。若先派探子，可確認山寨入口與伏兵方向。",
+      "intelRevealPercent": 50,
+      "intelBody": "目前已知：山寨大致位於北山西坡，南側有運糧小徑。未確認：伏兵數量、主寨守備與退路。",
+      "intelFogVisible": true,
+      "intelHintLabel": "派探子可再探，情報度升至 100%",
+      "envScoutTerrainLine": "地形 5×8：平原 30、山地 6、水域 4",
+      "envScoutWeatherLine": "天氣預報（5 回合）：晴天、晴天、雨天、雨天、雷暴；變化於第3、5回合",
+      "selectedGeneralLabel": "關羽",
+      "generalSelectHintLabel": "可下拉選擇武將；毛遂自薦者排在最上方",
+      "costFoodValueLabel": "1,200",
+      "costFoodRatio": 0.72,
+      "costTroopValueLabel": "300",
+      "costTroopRatio": 0.38,
+      "costFundNameLabel": "金",
+      "costFundValueLabel": "900",
+      "costFundRatio": 0.54,
+      "costTimeValueLabel": "2 小時 30 分",
+      "costTimeRatio": 0.45,
+      "rewardBaseLabel": "糧草 +1,200\n金 +900",
+      "rewardPerfectLabel": "完美達成再加：戰功 +20\n武將好感 +8",
+      "aiDelegateHintLabel": "委任：由阿米依武將記憶與適性選人",
+      "availableActions": [
+        "re-scout",
+        "execute",
+        "wait",
+        "assign"
+      ]
+    },
+    "smoke-domestic-revealed": {
+      "missionTypeLabel": "內政任務",
+      "missionTitle": "整修南市糧倉",
+      "missionBrief": "南市糧倉屋頂受潮，若不及早修繕恐影響秋收調度。材料與工期皆已確認。",
+      "intelRevealPercent": 100,
+      "intelBody": "工期預估 4 日，需木料 120、匠人 8、護衛 2 隊。完工後可將糧損降至最低，並提升城內民心。",
+      "intelFogVisible": false,
+      "intelHintLabel": "情報已完整，可直接執行",
+      "envScoutTerrainLine": "地形 5×8：平原 30、山地 6、水域 4",
+      "envScoutWeatherLine": "天氣預報（5 回合）：晴天、晴天、雨天、雨天、雷暴；變化於第3、5回合",
+      "selectedGeneralLabel": "諸葛亮",
+      "generalSelectHintLabel": "可下拉選擇武將；毛遂自薦者排在最上方",
+      "costFoodValueLabel": "600",
+      "costFoodRatio": 0.3,
+      "costTroopValueLabel": "120",
+      "costTroopRatio": 0.16,
+      "costFundNameLabel": "金",
+      "costFundValueLabel": "1,500",
+      "costFundRatio": 0.68,
+      "costTimeValueLabel": "4 日",
+      "costTimeRatio": 0.78,
+      "rewardBaseLabel": "糧倉安全度 +15\n民心 +10",
+      "rewardPerfectLabel": "完美達成再加：金 +200\n糧損減免 +8%",
+      "aiDelegateHintLabel": "委任：由阿米依武將記憶與適性選人",
+      "availableActions": [
+        "re-scout",
+        "execute",
+        "wait",
+        "assign"
+      ]
+    }
+  }
+}

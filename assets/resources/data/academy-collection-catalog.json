@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "_note": "學府圖鑑分類（掛在共用 COL 收藏框架上，全域、無階梯）。每類的條目來源與解鎖條件都在這裡；程式只照表建立分類與算解鎖寫入。條目 id 規則：grade.<評級>、origin.<出身>、event.chain.<連鎖段>、event.outing.<外出事件>、factor.<色>.<鍵>.<星數>。",
+  "categories": [
+    {
+      "collectionId": "collection.academy.grade",
+      "nameKey": "ui.academy.codex.grade.name",
+      "hintKey": "ui.academy.codex.grade.hint",
+      "source": { "kind": "grades", "grades": ["S", "A", "B", "C"] },
+      "unlock": { "kind": "graduate", "when": "結業時拿到該評級" }
+    },
+    {
+      "collectionId": "collection.academy.origin",
+      "nameKey": "ui.academy.codex.origin.name",
+      "hintKey": "ui.academy.codex.origin.hint",
+      "source": { "kind": "origins", "file": "academy-origin-talents.json" },
+      "unlock": { "kind": "graduate", "when": "用該出身的武將結業" }
+    },
+    {
+      "collectionId": "collection.academy.event",
+      "nameKey": "ui.academy.codex.event.name",
+      "hintKey": "ui.academy.codex.event.hint",
+      "source": { "kind": "events", "chainFile": "academy-event-chains.json", "outingFile": "academy-outing-events.json" },
+      "unlock": { "kind": "eventSeen", "when": "實際遇到該事件" }
+    },
+    {
+      "collectionId": "collection.academy.factor",
+      "nameKey": "ui.academy.codex.factor.name",
+      "hintKey": "ui.academy.codex.factor.hint",
+      "source": { "kind": "factors", "colors": { "blue": ["str", "lea", "int", "pol", "cha"], "red": ["lifespan"] }, "stars": [3, 4, 5] },
+      "unlock": { "kind": "factorInherited", "when": "傳承到該色、該鍵、該星數的因子" }
+    }
+  ]
+}

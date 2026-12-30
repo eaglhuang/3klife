@@ -1,0 +1,16 @@
+{
+ "schema": "trade.v1",
+ "generalId": "gongsun-yuan",
+ "lines": {
+  "open_shop": [
+   "魏吳的貨我這都有，兩邊的客人一律歡迎！"
+  ],
+  "buy_goods": [
+   "好東西，我兩邊都能轉手，這價錢我收得下。"
+  ],
+  "sell_goods": [
+   "貨是好貨，來路嘛，你別追問，大家都舒服。"
+  ],
+  "haggle": []
+ }
+}

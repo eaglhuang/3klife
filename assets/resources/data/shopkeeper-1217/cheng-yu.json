@@ -1,0 +1,12 @@
+{
+ "schema": "shopkeeper.v1",
+ "generalId": "cheng-yu",
+ "lines": {
+  "tavern": [],
+  "teahouse": [],
+  "smithy": [
+   "您這位捧日的貴客一來，鐵都像打得更亮了。"
+  ],
+  "pharmacy": []
+ }
+}

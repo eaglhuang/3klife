@@ -1,0 +1,14 @@
+{
+ "schema": "greet.v1",
+ "generalId": "hua-xin",
+ "lines": {
+  "greet_friend": [
+   "老友，今天氣色不錯，可有什麼好消息？",
+   "哎，又碰上你了，路上可還平順？"
+  ],
+  "greet_friend_busy": [
+   "看你忙著，我不打擾，點個頭就走。",
+   "嗯，你忙，我先過去了。"
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "ahui-nan": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "玩具？哈哈，我小時候最愛玩這個！",
+    "這小玩意兒有趣，我收下了，謝啦。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "bao-san-niang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "小玩意兒倒有趣，拿來逗逗軍中的孩子正好。",
+    "哈哈，你還記得送這個，我收下了，謝啦！"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "meng-huo": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這玩意兒做得巧，我拿回去給寨裡的孩子們玩。",
+    "難得你有這份心，這小東西我收下了。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ },
+ "sun-shang-xiang": {
+  "relation": "liked",
+  "lines": {
+   "loved": [],
+   "liked": [
+    "這小玩意兒好可愛，本姑娘就收下了，不許笑我！",
+    "小巧有趣，改天拿來和兄長們一起玩。"
+   ],
+   "neutral": [],
+   "disliked": []
+  }
+ }
+}

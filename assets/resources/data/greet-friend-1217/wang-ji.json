@@ -1,0 +1,10 @@
+{
+ "schema": "greet.v1",
+ "generalId": "wang-ji",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "你先忙，別分心，我晚些再來問候。"
+  ]
+ }
+}

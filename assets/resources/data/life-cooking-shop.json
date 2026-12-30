@@ -1,0 +1,17 @@
+{
+  "schema": "life-cooking-shop.v1",
+  "status": "provisional",
+  "note": "食物店烹飪小遊戲（簡化 Overcooked，單人三站）。預設關（enabled=false），開了才在雜貨鋪選單出現「進去做菜」。數值暫定，PM 12/18 裁決：成績決定金幣、心情、烹飪經驗。",
+  "enabled": false,
+  "shops": {
+    "mkt_grocery": {
+      "durationSec": 40,
+      "rewards": {
+        "great": { "gold": 30, "mood": 2, "exp": 3 },
+        "good": { "gold": 20, "mood": 1, "exp": 2 },
+        "ok": { "gold": 10, "mood": 0, "exp": 1 },
+        "bad": { "gold": 0, "mood": 0, "exp": 0 }
+      }
+    }
+  }
+}

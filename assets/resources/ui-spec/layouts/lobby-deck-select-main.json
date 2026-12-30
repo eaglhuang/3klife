@@ -1,0 +1,198 @@
+{
+  "id": "lobby-deck-select-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbyDeckSelectRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "DeckSelectCard",
+        "widget": {
+          "top": 390,
+          "left": 32
+        },
+        "width": 320,
+        "height": 286,
+        "skinSlot": "deck.select.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "DeckTitleLabel",
+            "id": "deckTitleLabel",
+            "widget": {
+              "top": 10,
+              "left": 12,
+              "right": 56
+            },
+            "height": 30,
+            "text": "手動已選 0/4",
+            "styleSlot": "deck.select.label.title"
+          },
+          {
+            "type": "button",
+            "name": "BtnDeckClose",
+            "id": "btnDeckClose",
+            "widget": {
+              "top": 8,
+              "right": 8
+            },
+            "width": 40,
+            "height": 28,
+            "skinSlot": "deck.select.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnDeckCloseLabel",
+                "id": "deckCloseLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 20,
+                "text": "關閉",
+                "styleSlot": "deck.select.label.card"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "DeckHintLabel",
+            "id": "deckHintLabel",
+            "widget": {
+              "top": 40,
+              "left": 12,
+              "right": 12
+            },
+            "height": 48,
+            "text": "可選卡：點選加入或移除\n未選卡時使用預設卡組",
+            "styleSlot": "deck.select.label.card"
+          },
+          {
+            "type": "button",
+            "name": "DeckCardButton0",
+            "id": "btnDeckCard0",
+            "widget": {
+              "top": 94,
+              "left": 12,
+              "right": 12
+            },
+            "height": 38,
+            "skinSlot": "deck.select.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "DeckCardLabel0",
+                "id": "deckCardLabel0",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 24,
+                "text": "－",
+                "styleSlot": "deck.select.label.card"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "DeckCardButton1",
+            "id": "btnDeckCard1",
+            "widget": {
+              "top": 138,
+              "left": 12,
+              "right": 12
+            },
+            "height": 38,
+            "skinSlot": "deck.select.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "DeckCardLabel1",
+                "id": "deckCardLabel1",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 24,
+                "text": "－",
+                "styleSlot": "deck.select.label.card"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "DeckCardButton2",
+            "id": "btnDeckCard2",
+            "widget": {
+              "top": 182,
+              "left": 12,
+              "right": 12
+            },
+            "height": 38,
+            "skinSlot": "deck.select.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "DeckCardLabel2",
+                "id": "deckCardLabel2",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 24,
+                "text": "－",
+                "styleSlot": "deck.select.label.card"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "DeckCardButton3",
+            "id": "btnDeckCard3",
+            "widget": {
+              "top": 226,
+              "left": 12,
+              "right": 12
+            },
+            "height": 38,
+            "skinSlot": "deck.select.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "DeckCardLabel3",
+                "id": "deckCardLabel3",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 24,
+                "text": "－",
+                "styleSlot": "deck.select.label.card"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

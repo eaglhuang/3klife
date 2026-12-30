@@ -1,0 +1,15 @@
+{
+  "schemaId": "atm.taskTransition.v1",
+  "specVersion": "0.1.0",
+  "transitionId": "2026-12-12T21-21-28-698Z-promote-6993fba4418d",
+  "taskId": "PROG-2-12246",
+  "action": "promote",
+  "actorId": "claude-sonnet-5-5",
+  "sessionId": null,
+  "fromStatus": "reserved",
+  "toStatus": "ready",
+  "taskPath": ".atm/history/tasks/PROG-2-12246.json",
+  "taskSha256": "sha256:f5bfe5b700c7eecc66052bf530394940d659e0a93904b86f620a7e7a6786593e",
+  "createdAt": "2026-12-12T21:21:28.698Z",
+  "command": "node atm.mjs next --claim --task PROG-2-12246 --actor claude-sonnet-5-5 --auto-intent --json"
+}

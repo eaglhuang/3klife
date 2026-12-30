@@ -1,0 +1,12 @@
+{
+ "schema": "greet.v1",
+ "generalId": "lv-dai",
+ "lines": {
+  "greet_friend": [],
+  "greet_friend_busy": [
+   "看你忙，我就不打擾了，點個頭就好。",
+   "你先忙，改天我有空了再找你喝一杯。",
+   "去吧去吧，我這老兵走慢些，不礙你的事。"
+  ]
+ }
+}

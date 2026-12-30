@@ -1,0 +1,214 @@
+{
+  "schemaId": "atm.seriesRegistry.v1",
+  "generatedAt": "2026-10-06T16:55:17.337Z",
+  "baseDir": ".",
+  "series": [
+    {
+      "series": "AAO",
+      "prefix": "TASK-AAO",
+      "familyDir": "atm-agent-first-operability",
+      "planDocs": [
+        "atm-agent-first-operability/ATM Agent-First 可操作性優化計畫書.md"
+      ],
+      "status": "active",
+      "approvedBy": "owner",
+      "approvedAt": "2026-07-29T01:35:38.037Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-07-29T01:35:38.038Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:1bdc8a20e06ba40a7f3348f832ea23f62e61ce822e183f841e60d0a21780069c"
+      }
+    },
+    {
+      "series": "ASP",
+      "prefix": "TASK-ASP",
+      "familyDir": "adapter-guided-atomization-sdk",
+      "planDocs": [
+        "adapter-guided-atomization-sdk/derived-atoms-plan.md"
+      ],
+      "status": "active",
+      "approvedBy": "owner",
+      "approvedAt": "2026-10-06T16:55:17.336Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-10-06T16:55:17.337Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:d078a12098846c2c3d627742b3ef6b0a26fc0961cca729015c519e400afd0378"
+      }
+    },
+    {
+      "series": "ERR",
+      "prefix": "TASK-ERR",
+      "familyDir": "error-governance",
+      "planDocs": [
+        "error-governance/error-governance-plan.md"
+      ],
+      "status": "active",
+      "approvedBy": "owner",
+      "approvedAt": "2026-07-19T05:13:48.112Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-07-19T05:13:48.112Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:5080fef5d6b023111701942a39323ded92c36e947c2f15383e1c64a44978c2b4"
+      }
+    },
+    {
+      "series": "GIT",
+      "prefix": "TASK-GIT",
+      "familyDir": "git-boundary-admission",
+      "planDocs": [
+        "git-boundary-admission/git-boundary-admission-plan.md"
+      ],
+      "status": "active",
+      "approvedBy": "captain",
+      "approvedAt": "2026-07-28T16:27:38.820Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-07-28T16:27:38.821Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:81e623d919c25f2934737ecbd965c10ae8fc01f49d4bc0aa3ce941307e10b370"
+      }
+    },
+    {
+      "series": "GOV",
+      "prefix": "ATM-GOV",
+      "familyDir": "governance-optimization",
+      "planDocs": [
+        "governance-optimization/end-to-end-auto-batch-performance-plan-v2.md",
+        "governance-optimization/end-to-end-auto-batch-performance-plan-v3-2.md",
+        "governance-optimization/end-to-end-auto-batch-performance-plan-v3.md",
+        "governance-optimization/end-to-end-auto-batch-performance-plan-v4-1.md",
+        "governance-optimization/end-to-end-auto-batch-performance-plan-v4.md",
+        "governance-optimization/plan-3x-4x-false-green-correction-complete-closeout-runbook-2026-08-09.md"
+      ],
+      "status": "active",
+      "approvedBy": "User",
+      "approvedAt": "2026-08-22T15:35:13.030Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-08-22T15:35:13.030Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:d25c309454f5b927eba7fc5e68d1fb3c0f4eb1998bb386d67a3170e2c9640d0d"
+      }
+    },
+    {
+      "series": "MBX",
+      "prefix": "TASK-MBX",
+      "familyDir": "agent-mailbox",
+      "planDocs": [
+        "agent-mailbox/agent-mailbox-plan.md"
+      ],
+      "status": "active",
+      "approvedBy": "User",
+      "approvedAt": "2026-08-29T10:41:04.290Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-08-29T10:41:04.291Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:7336fbc177e3e2a76918a670c89676305bc5518a7a47f2cf57b416de42de3cab"
+      }
+    },
+    {
+      "series": "PRF",
+      "prefix": "TASK-PRF",
+      "familyDir": "atm-product-proof",
+      "planDocs": [
+        "atm-product-proof/atm-convergence-plan.md",
+        "atm-product-proof/atm-product-proof-plan.md"
+      ],
+      "status": "active",
+      "approvedBy": "User",
+      "approvedAt": "2026-08-22T15:25:28.513Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-08-22T15:25:28.514Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:c6d60ed498e3fdbaba01b6e612ef2e17f464c7126d9ade05db4c266787adf21b"
+      }
+    },
+    {
+      "series": "RFT",
+      "prefix": "TASK-RFT",
+      "familyDir": "rft-hardening",
+      "planDocs": [
+        "rft-hardening/atm-cli-oversized-module-refactor-plan.md"
+      ],
+      "status": "active",
+      "approvedBy": "owner",
+      "approvedAt": "2026-07-29T02:25:28.836Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-07-29T02:25:28.837Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:a7846c8cba5a46faa1fbb313eb0673745099621f4b9b05a16a6d1d660c566814"
+      }
+    },
+    {
+      "series": "SKL",
+      "prefix": "TASK-SKL",
+      "familyDir": "skl-tool-first-upgrade",
+      "planDocs": [
+        "skl-tool-first-upgrade/SKL-tool-first-upgrade-plan.md",
+        "skl-tool-first-upgrade/SKL-validator-governance-test-case-catalog-plan.md"
+      ],
+      "status": "active",
+      "approvedBy": "project-owner",
+      "approvedAt": "2026-07-24T03:28:48.043Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-07-24T03:28:48.043Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:0d06e2c4bda88708fae58c3ecdbf49bc58d68a503f4e760d068d53becb3f83af"
+      }
+    },
+    {
+      "series": "TMP",
+      "prefix": "TASK-TMP",
+      "familyDir": "temporary-governance",
+      "planDocs": [
+        "temporary-governance/temporary-governance-plan.md"
+      ],
+      "status": "active",
+      "approvedBy": "owner",
+      "approvedAt": "2026-07-19T05:13:48.168Z",
+      "createdByCommand": "atm plan series register",
+      "creationSeal": {
+        "schemaId": "atm.planningCreationSeal.v1",
+        "command": "atm plan series register",
+        "createdAt": "2026-07-19T05:13:48.168Z",
+        "planningRoot": "C:/Users/User/3KLife/docs/ai_atomic_framework",
+        "relativePath": "series-registry.json",
+        "contentDigest": "sha256:cb73f452addde975a03ca962351b266d15165e8b52e4ed97dc2033330b957c85"
+      }
+    }
+  ]
+}

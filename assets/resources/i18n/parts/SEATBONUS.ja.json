@@ -1,0 +1,19 @@
+{
+  "ui.seatBonus.line": "{0}、{1}",
+  "ui.seatBonus.food": "糧収 +{0}%",
+  "ui.seatBonus.gold": "税金 +{0}%",
+  "ui.seatBonus.sep": "、",
+  "ui.seatBonus.name.sili": "司隷の俸禄",
+  "ui.seatBonus.name.yu": "豫州の沃野",
+  "ui.seatBonus.name.yan": "兗州の沃土",
+  "ui.seatBonus.name.xu": "徐州の塩",
+  "ui.seatBonus.name.qing": "青州の塩田",
+  "ui.seatBonus.name.ji": "冀州の良田",
+  "ui.seatBonus.name.you": "幽州の辺市",
+  "ui.seatBonus.name.bing": "并州の辺市",
+  "ui.seatBonus.name.liang": "涼州の商路",
+  "ui.seatBonus.name.jing": "荊州の沃土",
+  "ui.seatBonus.name.yang": "揚州の舟運",
+  "ui.seatBonus.name.yi": "益州の蜀錦",
+  "ui.seatBonus.name.jiao": "交州の海貿"
+}

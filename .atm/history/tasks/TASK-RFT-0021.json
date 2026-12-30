@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "atm.workItem.v0.2",
+  "workItemId": "TASK-RFT-0021",
+  "title": "team.ts route and execution strategy map extraction",
+  "status": "done",
+  "milestone": "RFT-M7",
+  "dependencies": [
+    "TASK-RFT-0020"
+  ],
+  "acceptance": [],
+  "deliverables": [
+    "packages/cli/src/commands/team.ts",
+    "packages/cli/src/commands/team/team-route-map.ts",
+    "packages/cli/src/commands/team/team-execution-lane.ts",
+    "packages/cli/src/commands/team/role-provider-resolution.ts",
+    "packages/cli/src/commands/team/__tests__/team-route-map.spec.ts",
+    "docs/reports/team-command-atomic-map.md"
+  ],
+  "scopePaths": [
+    "packages/cli/src/commands/team.ts",
+    "packages/cli/src/commands/team/**",
+    "packages/cli/src/commands/team/__tests__/**",
+    "scripts/validate-team-agents.ts",
+    "docs/reports/team-command-atomic-map.md",
+    ".agents/skills/atm-atom-map-refactor/references/casebook.md"
+  ],
+  "validators": [
+    "npm run typecheck",
+    "npm run validate:cli",
+    "node --strip-types scripts/validate-atom-file-size.ts --max-lines 600 --files packages/cli/src/commands/team/team-route-map.ts packages/cli/src/commands/team/team-execution-lane.ts packages/cli/src/commands/team/role-provider-resolution.ts packages/cli/src/commands/team/__tests__/team-route-map.spec.ts docs/reports/team-command-atomic-map.md",
+    "node --strip-types scripts/validate-team-agents.ts",
+    "node --strip-types packages/cli/src/commands/team/__tests__/team-route-map.spec.ts",
+    "git diff --check"
+  ],
+  "planningRepo": "3KLife",
+  "targetRepo": "AI-Atomic-Framework",
+  "closureAuthority": "target_repo",
+  "planningReadOnlyPaths": [],
+  "planningMirrorPaths": [],
+  "outOfScope": [
+    "Making Team Agents mandatory for ordinary work.",
+    "Creating a second scheduler or task lifecycle.",
+    "Changing broker authority or permission lease semantics."
+  ],
+  "nonGoals": [],
+  "evidenceRequired": "command-backed",
+  "rollbackStrategy": "revert-commit",
+  "rollbackNotes": "Revert if team start, team start --execute, role-provider routing, or broker-conflict-blocked semantics regress.",
+  "atomizationImpact": {
+    "ownerAtomOrMap": "atm.team-command-strategy-map",
+    "atomCid": null,
+    "mapUpdates": [
+      "docs/reports/team-command-atomic-map.md",
+      ".agents/skills/atm-atom-map-refactor/references/casebook.md"
+    ],
+    "extractionCandidates": [
+      {
+        "atom": "atm.team.route-map",
+        "pattern": "Strategy Map",
+        "source": "packages/cli/src/commands/team.ts",
+        "disposition": "extract",
+        "inlineReason": "null"
+      }
+    ]
+  },
+  "legacyImportAliases": {},
+  "importDiagnostics": [],
+  "tags": [],
+  "notes": null,
+  "source": {
+    "planPath": "docs/ai_atomic_framework/rft-hardening/tasks/TASK-RFT-0021-team-command-strategy-map.task.md",
+    "sectionTitle": "TASK-RFT-0021",
+    "headingLine": 73,
+    "hash": "bd18c65e49cd456f",
+    "planningSourceSeal": {
+      "schemaId": "atm.planningSourceSeal.v1",
+      "repoIdentity": "https://github.com/eaglhuang/3klife.git",
+      "repoRoot": "C:/Users/User/3KLife",
+      "taskCardPath": "rft-hardening/tasks/TASK-RFT-0021-team-command-strategy-map.task.md",
+      "planningCommitSha": "5f53e5059d117a0fb5a03e2512539af7c98be46b",
+      "contentDigest": "sha256:bbc2b3f26870b2946a69cf586773b716cb87f44465a31a928affc5e9070b0910",
+      "amendmentEpoch": 0,
+      "sealedAt": "2026-09-05T18:48:47.943Z"
+    }
+  },
+  "importedAt": "2026-07-18T10:32:23.275Z",
+  "lastTransitionId": "2026-07-18T10-32-23-282Z-import-9525e1710244",
+  "lastTransitionAt": "2026-07-18T10:32:23.282Z",
+  "ledgerContractVersion": "task-ledger/v1"
+}

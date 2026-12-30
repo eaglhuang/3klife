@@ -1,0 +1,14 @@
+{
+  "schema": "general-product-season.v1",
+  "provisional": true,
+  "_comment": "武將每季成品產出參數（PROG-2-10902）。成品品類＝武將等級最高的生活技能對照的成品（見 market-goods-provisional.json）；數值 PM 暫定，依「不通膨」原則設計：每位武將每季最多 maxPerSeason 件，只產一個品類。minLevel：技能等級低於此值不產；levelsPerExtra：每多幾級多 1 件；personalityExtra：性格加成（Brave 勇多 1 件），加總後仍受 maxPerSeason 上限。",
+  "minLevel": 1,
+  "levelsPerExtra": 3,
+  "maxPerSeason": 3,
+  "personalityExtra": {
+    "Loyal": 0,
+    "Brave": 1,
+    "Wise": 0,
+    "Playful": 0
+  }
+}

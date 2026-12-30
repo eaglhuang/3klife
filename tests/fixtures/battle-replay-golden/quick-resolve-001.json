@@ -1,0 +1,33 @@
+{
+  "_note": "黃金檔（PROG-2-11675）：同輸入、同種子、同配表必得同雜湊。改戰鬥規則導致雜湊變動時，要升 ruleVer 並重產此檔。",
+  "input": {
+    "v": 1,
+    "battleId": "golden-quick-001",
+    "seed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "configVer": "cfg-golden",
+    "ruleVer": 3,
+    "steps": [
+      {
+        "tick": 0,
+        "side": "player",
+        "action": "deploy",
+        "lane": 1,
+        "unitId": "spear-1"
+      },
+      {
+        "tick": 3,
+        "side": "player",
+        "action": "skill",
+        "skillId": "charge",
+        "targetId": "enemy-general"
+      },
+      {
+        "tick": 7,
+        "side": "player",
+        "action": "auto"
+      }
+    ]
+  },
+  "inputHash": "4959cf8b598c72c7b0b34404b8d5a06d1336fbd3b8caa922d0106be47bb2e03f",
+  "outcomeHash": "3656aee4f0287e6a89decef7deef1f97fb19eee759cf895c9d710e5916cb8668"
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "H2U-CAPSULE-RUN-PER-TAB-REPLAY:boundary:empty",
+    "kind": "boundary",
+    "title": "runPerTabReplay 空值邊界",
+    "inputSample": "",
+    "expectation": {
+      "mode": "template-contract",
+      "semanticFingerprint": "sf:sha256:ae199e1a218d10e089d8a964e8b0f89166f3047112a48cf69c8515a74466a04f",
+      "claim": "handles empty or whitespace-only input without crashing"
+    }
+  },
+  {
+    "id": "H2U-CAPSULE-RUN-PER-TAB-REPLAY:boundary:formatted",
+    "kind": "boundary",
+    "title": "runPerTabReplay 格式邊界",
+    "inputSample": "  ALPHA , beta  ",
+    "expectation": {
+      "mode": "template-contract",
+      "semanticFingerprint": "sf:sha256:ae199e1a218d10e089d8a964e8b0f89166f3047112a48cf69c8515a74466a04f",
+      "claim": "handles trimming/casing/format boundary deterministically"
+    }
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "lobby.deck.select.title": "手動選択 0/4",
+  "lobby.deck.select.close": "閉じる",
+  "lobby.deck.select.hint": "カードをタップで追加・解除。\n未選択なら標準デッキを使用",
+  "lobby.deck.select.card.empty": "－"
+}

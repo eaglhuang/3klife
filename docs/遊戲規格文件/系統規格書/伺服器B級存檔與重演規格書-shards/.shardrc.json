@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "../伺服器B級存檔與重演規格書.md",
+  "indexTitle": "伺服器 B 級存檔與重演規格書（SRV-14，分片索引）",
+  "indexPath": "docs/遊戲規格文件/系統規格書/伺服器B級存檔與重演規格書.md",
+  "type": "markdown-h2",
+  "preambleShard": "shard-a",
+  "defaultShard": "shard-c",
+  "shards": [
+    {"name": "shard-a", "title": "1–5 定位、現況缺口、伺服器持有的 B 級分片、存放位置、與客戶端存檔同步", "pattern": "^[1-5][.] "},
+    {"name": "shard-b", "title": "6–9 要重演的命令、必定重演清單、決定性條件、CPU 預算與分段", "pattern": "^[6-9][.] "},
+    {"name": "shard-c", "title": "10–13 錯誤碼、測試、待決題、實作卡切分", "pattern": "."}
+  ]
+}

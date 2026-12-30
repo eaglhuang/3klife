@@ -1,0 +1,11 @@
+{
+  "task": "PROG-2-12265",
+  "requests": [
+    { "key": "life.practice.join.together", "zhTW": "來，一起練練看，我教你兩招。", "screen": "life-street", "maxWidth": 20, "note": "玩家點街上正在練習的武將，玩家沒練過這項技能時的回話；語氣親切。" },
+    { "key": "life.practice.join.same_skill", "zhTW": "你也練這個？來，比一比誰穩！", "screen": "life-street", "maxWidth": 20, "note": "玩家同樣會這項技能時的回話；語氣興奮。" },
+    { "key": "life.practice.join.hobby", "zhTW": "哈，遇到同好了，今天練得特別帶勁！", "screen": "life-street", "maxWidth": 20, "note": "武將把這項技能當愛好時的回話。" },
+    { "key": "life.practice.join.capped", "zhTW": "今天陪我練夠久了，歇歇吧，改天再來。", "screen": "life-street", "maxWidth": 20, "note": "當日友誼已達上限時的回話；不責備玩家。" },
+    { "key": "life.practice.join.cooldown", "zhTW": "才剛練完，讓我喘口氣。", "screen": "life-street", "maxWidth": 20, "note": "短時間內重複點同一位武將時的提示。" },
+    { "key": "life.practice.join.not_here", "zhTW": "他剛練完走了。", "screen": "life-street", "maxWidth": 20, "note": "玩家點下去時武將已不在練習時的提示。" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "_comment": "PROG-2-11008：奧義演出音效掛點。每個節點一列：clip＝audio bundle 內既有檔名（無副檔名）、volume 0~1、offsetSec＝cut-in 內的時間（cutin* 節點用，秒；impact／shake 為放招瞬間後的延遲）、substitute＝true 表示暫代音（沿用近似既有音檔，待專屬音檔到位後只改 clip 並把 substitute 改 false）。cutinSlash（斜切）／cutinNameplate（名牌）／cutinTail（收尾）會在 cut-in 設定沒有該 clip 時自動補 cue；impact＝頓幀命中重音、shake＝全場震動低頻、settle＝傷害結算（奧義時間窗內第一個命中，settleMinGapSec 內不重複）。clip 缺檔由 AudioSystem 靜音略過。",
+  "settleMinGapSec": 1.5,
+  "nodes": {
+    "cutinSlash": { "clip": "sfx_atk_blade", "volume": 0.85, "offsetSec": 0.3, "substitute": true, "note": "斜切：暫代為刀刃揮砍，待專屬斜切音" },
+    "cutinNameplate": { "clip": "sfx_hit_clash", "volume": 0.6, "offsetSec": 0.12, "substitute": true, "note": "名牌：暫代為兵刃交擊，待專屬名牌音" },
+    "cutinTail": { "clip": "ult_c_tail", "volume": 0.9, "offsetSec": 0.98, "substitute": false, "note": "收尾：深沉號角漸弱（C 組定案）" },
+    "impact": { "clip": "cc0_hit_metal", "volume": 0.95, "offsetSec": 0, "substitute": true, "note": "頓幀命中：暫代為金屬重擊，對 0.12 秒頓格" },
+    "shake": { "clip": "boom", "volume": 0.6, "offsetSec": 0.03, "substitute": true, "note": "全場震動：暫代為爆炸低頻，待專屬地鳴音" },
+    "settle": { "clip": "sfx_hit_body_a", "volume": 0.9, "offsetSec": 0, "substitute": true, "note": "傷害結算：暫代為肉體重擊，奧義時間窗內第一個命中" }
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "id": "lobby-ranking-board-main",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbyRankingBoardRoot",
+    "id": "lobbyRankingBoardRoot",
+    "width": 1920,
+    "height": 1080,
+    "children": [
+      {
+        "type": "panel",
+        "name": "LobbyRankingBoardCard",
+        "id": "lrbCard",
+        "width": 1000,
+        "height": 768,
+        "skinSlot": "lrb.card.bg",
+        "layout": {
+          "type": "vertical",
+          "justifyContent": "start",
+          "spacingY": 12,
+          "paddingTop": 28,
+          "paddingRight": 28,
+          "paddingBottom": 28,
+          "paddingLeft": 28
+        },
+        "children": [
+          {
+            "type": "label",
+            "name": "LrbTitle",
+            "id": "lrbTitle",
+            "width": 944,
+            "height": 48,
+            "text": "天下風雲榜・即時風向",
+            "styleSlot": "lrb.label.title"
+          },
+          {
+            "type": "label",
+            "name": "LrbBoardTitle",
+            "id": "lrbBoardTitle",
+            "width": 944,
+            "height": 40,
+            "text": "榜單名稱",
+            "styleSlot": "lrb.label.body"
+          },
+          {
+            "type": "label",
+            "name": "LrbPage",
+            "id": "lrbPage",
+            "width": 944,
+            "height": 40,
+            "text": "第 1 / 1 榜",
+            "styleSlot": "lrb.label.line"
+          },
+          {
+            "type": "label",
+            "name": "LrbNotice",
+            "id": "lrbNotice",
+            "width": 944,
+            "height": 40,
+            "text": "平時只顯示各榜前三名與你的最佳名次，完整名次留待年終揭曉。",
+            "styleSlot": "lrb.label.line"
+          },
+          {
+            "type": "label",
+            "name": "LrbRow0",
+            "id": "lrbRow0",
+            "width": 944,
+            "height": 48,
+            "text": "",
+            "styleSlot": "lrb.label.body"
+          },
+          {
+            "type": "label",
+            "name": "LrbRow1",
+            "id": "lrbRow1",
+            "width": 944,
+            "height": 48,
+            "text": "",
+            "styleSlot": "lrb.label.body"
+          },
+          {
+            "type": "label",
+            "name": "LrbRow2",
+            "id": "lrbRow2",
+            "width": 944,
+            "height": 48,
+            "text": "",
+            "styleSlot": "lrb.label.body"
+          },
+          {
+            "type": "label",
+            "name": "LrbRow3",
+            "id": "lrbRow3",
+            "width": 944,
+            "height": 48,
+            "text": "",
+            "styleSlot": "lrb.label.body"
+          },
+          {
+            "type": "label",
+            "name": "LrbEmpty",
+            "id": "lrbEmpty",
+            "width": 944,
+            "height": 40,
+            "text": "",
+            "styleSlot": "lrb.label.line"
+          },
+          {
+            "type": "container",
+            "name": "LrbButtonRow",
+            "id": "lrbButtonRow",
+            "width": 944,
+            "height": 64,
+            "layout": {
+              "type": "horizontal",
+              "justifyContent": "space-between",
+              "spacingX": 16
+            },
+            "children": [
+              {
+                "type": "button",
+                "name": "BtnPrevBoard",
+                "id": "btnPrevBoard",
+                "width": 280,
+                "height": 64,
+                "skinSlot": "lrb.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnPrevBoardLabel",
+                    "id": "btnPrevBoardLabel",
+                    "width": 280,
+                    "height": 40,
+                    "text": "上一榜",
+                    "styleSlot": "lrb.label.body"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "BtnNextBoard",
+                "id": "btnNextBoard",
+                "width": 280,
+                "height": 64,
+                "skinSlot": "lrb.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnNextBoardLabel",
+                    "id": "btnNextBoardLabel",
+                    "width": 280,
+                    "height": 40,
+                    "text": "下一榜",
+                    "styleSlot": "lrb.label.body"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "BtnClose",
+                "id": "btnClose",
+                "width": 280,
+                "height": 64,
+                "skinSlot": "lrb.button.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnCloseLabel",
+                    "id": "btnCloseLabel",
+                    "width": 280,
+                    "height": 40,
+                    "text": "關閉",
+                    "styleSlot": "lrb.label.body"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

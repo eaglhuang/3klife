@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "_comment": "出身開局天賦：每種出身只帶小幅偏向（開局五維合計 +3），不改評級門檻、不改訓練數值。perks 由接線端自行讀取（因子過關率加成、傳承爆發機率加成、技能提示數）。",
+  "maxTotalStatDelta": 4,
+  "perkCaps": { "factorPassPctBonus": 5, "legacyBurstPctBonus": 8, "skillHintCount": 1 },
+  "origins": {
+    "biological": {
+      "nameKey": "ui.academy.origin_talent.biological.name",
+      "descKey": "ui.academy.origin_talent.biological.desc",
+      "statDelta": { "str": 2, "lea": 1, "int": 0, "pol": 0, "cha": 0 },
+      "perks": { "factorPassPctBonus": 3, "legacyBurstPctBonus": 0, "skillHintCount": 0 }
+    },
+    "orphan": {
+      "nameKey": "ui.academy.origin_talent.orphan.name",
+      "descKey": "ui.academy.origin_talent.orphan.desc",
+      "statDelta": { "str": 0, "lea": 0, "int": -1, "pol": 2, "cha": 2 },
+      "perks": { "factorPassPctBonus": 0, "legacyBurstPctBonus": 5, "skillHintCount": 0 }
+    },
+    "reborn": {
+      "nameKey": "ui.academy.origin_talent.reborn.name",
+      "descKey": "ui.academy.origin_talent.reborn.desc",
+      "statDelta": { "str": 0, "lea": 1, "int": 2, "pol": 0, "cha": 0 },
+      "perks": { "factorPassPctBonus": 0, "legacyBurstPctBonus": 0, "skillHintCount": 1 }
+    }
+  }
+}

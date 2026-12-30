@@ -1,0 +1,8 @@
+{
+  "_note": "先不能成親的武將（等使用者決定）；清掉名單即開放。提親門檻用 family-config 的 bondAffinityToMarry，機率用 bonding-config。",
+  "blockedIds": [
+    "da-qiao",
+    "zhen-ji",
+    "huang-yue-ying"
+  ]
+}

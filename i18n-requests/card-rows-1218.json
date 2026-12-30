@@ -1,0 +1,33 @@
+{
+  "task": "PR-4957-card-rows",
+  "requests": [
+    {
+      "key": "world.map.card.population",
+      "zhTW": "人口",
+      "screen": "world",
+      "maxWidth": 4,
+      "note": "Row label on the 城池說明 card on the 天下大地圖. Shows the city population; shows — when there is no data."
+    },
+    {
+      "key": "world.map.card.garrison",
+      "zhTW": "守軍",
+      "screen": "world",
+      "maxWidth": 4,
+      "note": "Row label on the 城池說明 card: garrison troop count. Provisional value."
+    },
+    {
+      "key": "world.map.card.grain",
+      "zhTW": "兵糧",
+      "screen": "world",
+      "maxWidth": 4,
+      "note": "Row label on the 城池說明 card: army grain stock. Provisional value."
+    },
+    {
+      "key": "world.map.card.provisional",
+      "zhTW": "暫定",
+      "screen": "world",
+      "maxWidth": 4,
+      "note": "Tag appended to garrison and grain values on the 城池說明 card, meaning provisional numbers pending design review. Two characters, no punctuation."
+    }
+  ]
+}

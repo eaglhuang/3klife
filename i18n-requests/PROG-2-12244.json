@@ -1,0 +1,47 @@
+{
+  "task": "PROG-2-12244",
+  "requests": [
+    {
+      "key": "ui.academy.secretgrant.old_strategist.name",
+      "zhTW": "老軍師的夜談",
+      "screen": "academy-flow",
+      "maxWidth": 12,
+      "note": "奧義事件標題"
+    },
+    {
+      "key": "ui.academy.secretgrant.old_strategist.text",
+      "zhTW": "夜裡有位老軍師把你叫去，鋪開地圖講了一整晚。天亮時，你已經學會一招壓箱底的本事。",
+      "screen": "academy-flow",
+      "maxWidth": 60,
+      "note": "奧義事件故事，白話"
+    },
+    {
+      "key": "ui.academy.secretgrant.rival_rematch.name",
+      "zhTW": "輸了三次之後",
+      "screen": "academy-flow",
+      "maxWidth": 12,
+      "note": "奧義事件標題"
+    },
+    {
+      "key": "ui.academy.secretgrant.rival_rematch.text",
+      "zhTW": "被勁敵連贏三次，你把每一場都重新想了一遍，竟然悟出一招對方沒見過的本事。",
+      "screen": "academy-flow",
+      "maxWidth": 60,
+      "note": "奧義事件故事，白話"
+    },
+    {
+      "key": "ui.academy.secretgrant.quiet_scholar.name",
+      "zhTW": "藏書閣的舊卷",
+      "screen": "academy-flow",
+      "maxWidth": 12,
+      "note": "奧義事件標題"
+    },
+    {
+      "key": "ui.academy.secretgrant.quiet_scholar.text",
+      "zhTW": "你整季都泡在藏書閣，在最底下翻到一卷沒人讀過的舊兵書，讀完就會用了。",
+      "screen": "academy-flow",
+      "maxWidth": 60,
+      "note": "奧義事件故事，白話"
+    }
+  ]
+}

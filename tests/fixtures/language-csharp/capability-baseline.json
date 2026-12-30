@@ -1,0 +1,18 @@
+{
+  "adapterId": "csharp-future",
+  "languageId": "csharp",
+  "capabilities": {
+    "sourceInventory": "full",
+    "symbolNormalization": "full",
+    "legacyRoutePlanning": "full",
+    "atomizeDryRun": "full",
+    "infectDryRun": "full",
+    "runtimeCommandDetection": "full",
+    "diagnosticsParsing": "full",
+    "equivalenceContract": "full",
+    "atomicMapDecomposition": "full",
+    "dependencyGraph": "full",
+    "callGraph": "full",
+    "artifactGraph": "full"
+  }
+}

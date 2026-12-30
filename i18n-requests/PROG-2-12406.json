@@ -1,0 +1,236 @@
+{
+  "task": "PROG-2-12406",
+  "requests": [
+    {
+      "key": "ui.yearEnd.title",
+      "zhTW": "年終典禮",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.review.sub",
+      "zhTW": "今年大家做了什麼",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.battle",
+      "zhTW": "上場打仗",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.battle.num",
+      "zhTW": "{0} 人次",
+      "screen": "year-end-pages",
+      "maxWidth": 8,
+      "note": "{0}=全年出戰人次"
+    },
+    {
+      "key": "ui.yearEnd.battle.top",
+      "zhTW": "最常上場：{0}",
+      "screen": "year-end-pages",
+      "maxWidth": 10,
+      "note": "{0}=武將名"
+    },
+    {
+      "key": "ui.yearEnd.battle.none",
+      "zhTW": "今年沒有打仗",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.school",
+      "zhTW": "學府畢業",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.school.num",
+      "zhTW": "{0} 位",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "{0}=數字或評級"
+    },
+    {
+      "key": "ui.yearEnd.school.who",
+      "zhTW": "恭喜{0}",
+      "screen": "year-end-pages",
+      "maxWidth": 14,
+      "note": "{0}=一或兩個人名"
+    },
+    {
+      "key": "ui.yearEnd.school.more",
+      "zhTW": "恭喜{0}等人",
+      "screen": "year-end-pages",
+      "maxWidth": 16,
+      "note": "{0}=兩個人名，後面還有別人"
+    },
+    {
+      "key": "ui.yearEnd.school.none",
+      "zhTW": "今年沒有人畢業",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.gov",
+      "zhTW": "內政收成",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.gov.top",
+      "zhTW": "最出力：{0}",
+      "screen": "year-end-pages",
+      "maxWidth": 10,
+      "note": "{0}=武將名"
+    },
+    {
+      "key": "ui.yearEnd.gov.also",
+      "zhTW": "還有{0}",
+      "screen": "year-end-pages",
+      "maxWidth": 14,
+      "note": "內政收成的第二行，{0} 是種類加數量，例如「黃金 600」"
+    },
+    {
+      "key": "ui.yearEnd.gov.more",
+      "zhTW": "還有{0}等",
+      "screen": "year-end-pages",
+      "maxWidth": 14,
+      "note": "內政收成的第二行，{0} 是種類加數量，例如「黃金 600」"
+    },
+    {
+      "key": "ui.yearEnd.gov.none",
+      "zhTW": "今年沒有派人管內政",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.review.say",
+      "zhTW": "大家都忙了一整年，帳本我都幫你記好啦！",
+      "screen": "year-end-pages",
+      "maxWidth": 40,
+      "note": "引導官阿米說的話，可折行"
+    },
+    {
+      "key": "ui.yearEnd.review.sayIdle",
+      "zhTW": "今年過得很悠閒，明年再一起努力吧！",
+      "screen": "year-end-pages",
+      "maxWidth": 40,
+      "note": "引導官阿米說的話，可折行"
+    },
+    {
+      "key": "ui.yearEnd.toAwards",
+      "zhTW": "看誰得獎",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.awards.sub",
+      "zhTW": "今年的怪怪獎，得獎的是…",
+      "screen": "year-end-pages",
+      "maxWidth": 16,
+      "note": "頒獎頁標題下的說明"
+    },
+    {
+      "key": "ui.yearEnd.award.kills",
+      "zhTW": "手最癢獎",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "搞笑獎名"
+    },
+    {
+      "key": "ui.yearEnd.award.kills.num",
+      "zhTW": "斬敵 {0}",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "{0}=數字或評級"
+    },
+    {
+      "key": "ui.yearEnd.award.scholar",
+      "zhTW": "最會讀書獎",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "搞笑獎名"
+    },
+    {
+      "key": "ui.yearEnd.award.scholar.num",
+      "zhTW": "畢業評級 {0}",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "{0}=數字或評級"
+    },
+    {
+      "key": "ui.yearEnd.award.gov",
+      "zhTW": "算盤最響獎",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "搞笑獎名"
+    },
+    {
+      "key": "ui.yearEnd.award.gov.num",
+      "zhTW": "收成{0}",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "得獎理由，{0} 是種類加數量，例如「糧草 1800」"
+    },
+    {
+      "key": "ui.yearEnd.award.battle",
+      "zhTW": "最愛出門獎",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "搞笑獎名"
+    },
+    {
+      "key": "ui.yearEnd.award.battle.num",
+      "zhTW": "出戰 {0} 場",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "{0}=數字或評級"
+    },
+    {
+      "key": "ui.yearEnd.toLot",
+      "zhTW": "抽一支明年的籤",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    },
+    {
+      "key": "ui.yearEnd.lot.tube",
+      "zhTW": "求籤",
+      "screen": "year-end-pages",
+      "maxWidth": 2,
+      "note": "籤筒上的兩個字"
+    },
+    {
+      "key": "ui.yearEnd.lot.got",
+      "zhTW": "抽到{0}籤！",
+      "screen": "year-end-pages",
+      "maxWidth": 8,
+      "note": "{0}=籤的等級，如上上"
+    },
+    {
+      "key": "ui.yearEnd.lot.note",
+      "zhTW": "籤只是討個好彩頭，不會加減什麼。",
+      "screen": "year-end-pages",
+      "maxWidth": 22,
+      "note": "說明抽籤不影響數值"
+    },
+    {
+      "key": "ui.yearEnd.lot.keep",
+      "zhTW": "收下這支籤",
+      "screen": "year-end-pages",
+      "maxWidth": 12,
+      "note": "年終典禮的標題、說明或按鈕"
+    }
+  ]
+}

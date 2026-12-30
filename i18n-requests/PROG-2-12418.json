@@ -1,0 +1,222 @@
+{
+  "task": "PROG-2-12418",
+  "requests": [
+    {
+      "key": "ui.settings.sub",
+      "zhTW": "改了就會記住",
+      "screen": "settings",
+      "maxWidth": 10,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.back",
+      "zhTW": "回設定",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.backTitle",
+      "zhTW": "回標題",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.on",
+      "zhTW": "開",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.off",
+      "zhTW": "關",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.group.av",
+      "zhTW": "聲音和畫面",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.group.battle",
+      "zhTW": "打仗的時候",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.group.save",
+      "zhTW": "存檔",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.bgm",
+      "zhTW": "音樂",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.sfx",
+      "zhTW": "音效",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.reduceMotion",
+      "zhTW": "減少動態",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.reduceMotion.sub",
+      "zhTW": "怕晃就打開",
+      "screen": "settings",
+      "maxWidth": 10,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.hitStop",
+      "zhTW": "打中時頓一下",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.hitStop.sub",
+      "zhTW": "打起來更有力",
+      "screen": "settings",
+      "maxWidth": 10,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.autoPause",
+      "zhTW": "遇到大事先暫停",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.autoPause.sub",
+      "zhTW": "等你決定再繼續",
+      "screen": "settings",
+      "maxWidth": 10,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.backup.sub",
+      "zhTW": "匯出一份自己留著",
+      "screen": "settings",
+      "maxWidth": 10,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.restart.sub",
+      "zhTW": "先備份，再開新的一局",
+      "screen": "settings",
+      "maxWidth": 10,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.brief",
+      "zhTW": "{0}　武將{1}位",
+      "screen": "settings",
+      "maxWidth": 14,
+      "note": "{0}＝第幾年哪一季，{1}＝武將數"
+    },
+    {
+      "key": "ui.settings.season",
+      "zhTW": "第{0}年{1}",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "{0}＝年，{1}＝季節名（春季）"
+    },
+    {
+      "key": "ui.settings.generals",
+      "zhTW": "武將 {0} 位",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "{0}＝武將數"
+    },
+    {
+      "key": "ui.settings.backup.body",
+      "zhTW": "目前是單機模式，存檔只留在這台裝置上。瀏覽器清除資料會讓存檔消失，建議定期匯出一份自己留著。",
+      "screen": "settings",
+      "maxWidth": 60,
+      "note": "存檔備份頁說明，最多四行"
+    },
+    {
+      "key": "ui.settings.export.sub",
+      "zhTW": "存成一個檔案",
+      "screen": "settings",
+      "maxWidth": 10,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.import.where",
+      "zhTW": "要讀回匯出的檔案，請到標題畫面。",
+      "screen": "settings",
+      "maxWidth": 20,
+      "note": "存檔備份頁下方一行"
+    },
+    {
+      "key": "ui.settings.restore.now",
+      "zhTW": "現在這局",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.restore.next",
+      "zhTW": "換回這局",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.restore.toBackup",
+      "zhTW": "會改成備份",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.restore.savedAt",
+      "zhTW": "{0} 備份",
+      "screen": "settings",
+      "maxWidth": 10,
+      "note": "{0}＝備份時間，如 12/16 21:30"
+    },
+    {
+      "key": "ui.settings.restore.none",
+      "zhTW": "還沒有進度",
+      "screen": "settings",
+      "maxWidth": 8,
+      "note": "設定頁的標題、開關名或一行小字，短詞"
+    },
+    {
+      "key": "ui.settings.restore.swap",
+      "zhTW": "兩局對調，都不會消失。",
+      "screen": "settings",
+      "maxWidth": 14,
+      "note": "還原確認頁的一行說明"
+    },
+    {
+      "key": "ui.settings.restore.load",
+      "zhTW": "會直接讀回備份的那局。",
+      "screen": "settings",
+      "maxWidth": 14,
+      "note": "還原確認頁的一行說明"
+    }
+  ]
+}
