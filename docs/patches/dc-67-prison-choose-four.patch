@@ -1,0 +1,1006 @@
+diff --git a/assets/resources/ui-spec/layouts/prison-choose-main.json b/assets/resources/ui-spec/layouts/prison-choose-main.json
+index 365a0d97d..9de7706f7 100644
+--- a/assets/resources/ui-spec/layouts/prison-choose-main.json
++++ b/assets/resources/ui-spec/layouts/prison-choose-main.json
+@@ -767,6 +767,60 @@
+                   }
+                 ]
+               },
++              {
++                "type": "button",
++                "name": "BtnPrisonExtraVisit",
++                "id": "btnPrisonExtraVisit",
++                "widget": {
++                  "top": 612,
++                  "left": 0
++                },
++                "width": 500,
++                "height": 90,
++                "skinSlot": "pow2.secondary.bg",
++                "children": [
++                  {
++                    "type": "label",
++                    "name": "BtnPrisonExtraVisitLabel",
++                    "id": "btnPrisonExtraVisitLabel",
++                    "widget": {
++                      "vCenter": true,
++                      "left": 8,
++                      "right": 8
++                    },
++                    "height": 44,
++                    "text": "",
++                    "styleSlot": "pow2.label.btn"
++                  }
++                ]
++              },
++              {
++                "type": "button",
++                "name": "BtnPrisonExtraRansom",
++                "id": "btnPrisonExtraRansom",
++                "widget": {
++                  "top": 612,
++                  "right": 0
++                },
++                "width": 500,
++                "height": 90,
++                "skinSlot": "pow2.secondary.bg",
++                "children": [
++                  {
++                    "type": "label",
++                    "name": "BtnPrisonExtraRansomLabel",
++                    "id": "btnPrisonExtraRansomLabel",
++                    "widget": {
++                      "vCenter": true,
++                      "left": 8,
++                      "right": 8
++                    },
++                    "height": 44,
++                    "text": "",
++                    "styleSlot": "pow2.label.btn"
++                  }
++                ]
++              },
+               {
+                 "type": "button",
+                 "name": "BtnPrisonCancel",
+diff --git a/assets/resources/ui-spec/layouts/prison-choose-main.portrait.json b/assets/resources/ui-spec/layouts/prison-choose-main.portrait.json
+index 45935a2c2..4324b3e71 100644
+--- a/assets/resources/ui-spec/layouts/prison-choose-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/prison-choose-main.portrait.json
+@@ -466,7 +466,7 @@
+               "left": 24,
+               "right": 24
+             },
+-            "height": 560,
++            "height": 480,
+             "children": [
+               {
+                 "type": "button",
+@@ -477,7 +477,7 @@
+                   "left": 0
+                 },
+                 "width": 496,
+-                "height": 270,
++                "height": 230,
+                 "skinSlot": "pow2.option.bg",
+                 "children": [
+                   {
+@@ -542,7 +542,7 @@
+                   "right": 0
+                 },
+                 "width": 496,
+-                "height": 270,
++                "height": 230,
+                 "skinSlot": "pow2.option.bg",
+                 "children": [
+                   {
+@@ -603,11 +603,11 @@
+                 "name": "BtnOptRansom",
+                 "id": "btnOptRansom",
+                 "widget": {
+-                  "top": 290,
++                  "top": 250,
+                   "left": 0
+                 },
+                 "width": 496,
+-                "height": 270,
++                "height": 230,
+                 "skinSlot": "pow2.option.bg",
+                 "children": [
+                   {
+@@ -668,11 +668,11 @@
+                 "name": "BtnOptRelease",
+                 "id": "btnOptRelease",
+                 "widget": {
+-                  "top": 290,
++                  "top": 250,
+                   "right": 0
+                 },
+                 "width": 496,
+-                "height": 270,
++                "height": 230,
+                 "skinSlot": "pow2.option.bg",
+                 "children": [
+                   {
+@@ -757,6 +757,60 @@
+               }
+             ]
+           },
++          {
++            "type": "button",
++            "name": "BtnPrisonExtraVisit",
++            "id": "btnPrisonExtraVisit",
++            "widget": {
++              "top": 1460,
++              "left": 24
++            },
++            "width": 504,
++            "height": 104,
++            "skinSlot": "pow2.secondary.bg",
++            "children": [
++              {
++                "type": "label",
++                "name": "BtnPrisonExtraVisitLabel",
++                "id": "btnPrisonExtraVisitLabel",
++                "widget": {
++                  "vCenter": true,
++                  "left": 8,
++                  "right": 8
++                },
++                "height": 44,
++                "text": "",
++                "styleSlot": "pow2.label.btn"
++              }
++            ]
++          },
++          {
++            "type": "button",
++            "name": "BtnPrisonExtraRansom",
++            "id": "btnPrisonExtraRansom",
++            "widget": {
++              "top": 1460,
++              "right": 24
++            },
++            "width": 504,
++            "height": 104,
++            "skinSlot": "pow2.secondary.bg",
++            "children": [
++              {
++                "type": "label",
++                "name": "BtnPrisonExtraRansomLabel",
++                "id": "btnPrisonExtraRansomLabel",
++                "widget": {
++                  "vCenter": true,
++                  "left": 8,
++                  "right": 8
++                },
++                "height": 44,
++                "text": "",
++                "styleSlot": "pow2.label.btn"
++              }
++            ]
++          },
+           {
+             "type": "button",
+             "name": "BtnPrisonCancel",
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index cde85f0e8..0c4a248fd 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6461,14 +6461,7 @@ export class GameSession implements AcademyRecordPort {
+         const target = entry.target as GeneralConfig | undefined;
+         if (!target) return { ok: false, reason: 'NO_SNAPSHOT', rate: 0, roll: 0, line: '' };
+         if (needsVisitBeforePersuade(entry.visits)) return { ok: false, reason: 'NEEDS_VISIT', rate: 0, roll: 0, line: '' };
+-        const persuaderId = this._leadGeneralId ?? this.getDeployableGenerals()[0]?.id ?? null;
+-        const persuader = persuaderId ? this._percentGeneral(persuaderId) : undefined;
+-        const rate = persuadeRate(
+-            { cha: persuader?.cha ?? persuader?.stats?.cha ?? 0, luk: persuader?.luk ?? persuader?.stats?.luk ?? 0 },
+-            { ...target, cha: target.cha ?? target.stats?.cha, luk: target.luk ?? target.stats?.luk, int: target.int ?? target.stats?.int, pol: target.pol ?? target.stats?.pol } as PowTarget,
+-            0,
+-            visitRateBonusOf(entry.visits),
+-        );
++        const rate = this._imprisonedRate(target, entry.visits);
+         const hostile = powFourFlagged() && this.holdsGrudgeAgainstPlayer(targetUid);
+         // 擲點固定（存檔種子＋俘虜＋季數）：同季重勸、讀舊備份重勸都不會白拿一次新擲點
+         const roll = hostile ? 100 : imprisonedPersuadeRoll(`prison-persuade|${this.clanUuid}|${targetUid}|${this._clock.state.totalSeasonsElapsed}`);
+@@ -6499,6 +6492,25 @@ export class GameSession implements AcademyRecordPort {
+         return { ok: false, reason: 'PERSUADE_FAILED', rate, roll, line: hostile ? `${entry.targetName}：${POW_FAIL_TEXT.PERSUADE_GRUDGE}` : imprisonedPersuadeFailLine(entry.targetName) };
+     }
+ 
++    private _imprisonedRate(target: GeneralConfig, visits: number | undefined): number {
++        const persuaderId = this._leadGeneralId ?? this.getDeployableGenerals()[0]?.id ?? null;
++        const persuader = persuaderId ? this._percentGeneral(persuaderId) : undefined;
++        return persuadeRate(
++            { cha: persuader?.cha ?? persuader?.stats?.cha ?? 0, luk: persuader?.luk ?? persuader?.stats?.luk ?? 0 },
++            { ...target, cha: target.cha ?? target.stats?.cha, luk: target.luk ?? target.stats?.luk, int: target.int ?? target.stats?.int, pol: target.pol ?? target.stats?.pol } as PowTarget,
++            0,
++            visitRateBonusOf(visits),
++        );
++    }
++
++    /** 畫面顯示用：已關押俘虜目前的勸降成功率（%），和擲骰同一公式；沒有武將快照回 null，有仇回 0。只讀 */
++    public imprisonedPersuadeRateOf(targetUid: string): number | null {
++        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
++        const target = entry?.target as GeneralConfig | undefined;
++        if (!entry || !target) return null;
++        return powFourFlagged() && this.holdsGrudgeAgainstPlayer(targetUid) ? 0 : this._imprisonedRate(target, entry.visits);
++    }
++
+     /**
+      * 釋放已關押俘虜（12/09 裁決）：離開監獄，原勢力（被俘當下記下的 factionId）邦交加 releaseRelationGain。
+      * 取不到原勢力時只放人、不加邦交。
+diff --git a/assets/scripts/core/systems/PowFour.ts b/assets/scripts/core/systems/PowFour.ts
+index ebc9c304c..08f1eb82c 100644
+--- a/assets/scripts/core/systems/PowFour.ts
++++ b/assets/scripts/core/systems/PowFour.ts
+@@ -32,6 +32,9 @@ export function powFourFlagged(search: string = previewSearch()): boolean {
+     return /[?&]powFour=1(&|$)/.test(search);
+ }
+ 
++/** 四選一的固定順序：勸降、關押、斬首、放走（戰後俘虜窗與監獄畫面共用） */
++export const POW_FOUR_ORDER = ['persuade', 'imprison', 'behead', 'release'] as const;
++
+ /** 送禮後的勸降成功率：加固定值，加到上限為止；原本就高過上限的不往下扣 */
+ export function rateAfterCaptiveGift(rate: number, tuning: PowFourTuning = POW_FOUR_TUNING): number {
+     return Math.max(rate, Math.min(tuning.giftRateMax, Math.round((rate + tuning.giftRateBonus) * 10) / 10));
+diff --git a/assets/scripts/ui/core/PrisonCellController.ts b/assets/scripts/ui/core/PrisonCellController.ts
+index 5d9154a48..3cc914938 100644
+--- a/assets/scripts/ui/core/PrisonCellController.ts
++++ b/assets/scripts/ui/core/PrisonCellController.ts
+@@ -46,6 +46,7 @@ export const PRISON_TEXT = {
+     joinFailed: '{name}想投誠，但名冊放不下，先放著。',
+     notFound: '找不到這位俘虜。',
+     ransomNoOffer: '{name}的原勢力已不在，沒有人來贖。',
++    recruitTutor: '{name}改當教官，到學府教書，不上陣。',
+ } as const;
+ 
+ export interface PrisonCellSession {
+@@ -57,7 +58,8 @@ export interface PrisonCellSession {
+     releaseImprisoned(targetUid: string, tr?: ImprisonedTr): Promise<ImprisonedReleaseResult | null>;
+     ransomOfferOf(targetUid: string): { gold: number; nationId: string; nationName: string | undefined } | null;
+     acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null>;
+-    /** 以下兩支只有 ?powFour=1 會用到 */
++    /** 以下三支只有 ?powFour=1 會用到 */
++    imprisonedPersuadeRateOf?(targetUid: string): number | null;
+     beheadPreview?(targetUid: string): { name: string; block: BeheadBlock | null; fameLoss: number; relationLoss: number; nationName: string | undefined; haters: string[] } | null;
+     beheadImprisoned?(targetUid: string): Promise<{ line: string; gearLines: string[] } | null>;
+ }
+@@ -162,7 +164,8 @@ export class PrisonCellController {
+         else if (res.reason === 'JOIN_FAILED') this._notice = fill(this._text('joinFailed'), { name });
+         else {
+             this._notice = res.line;
+-            if (res.ok) await this._deps.askInstructor?.(targetUid, name);
++            // 選了當教官（或忠於舊主只肯教書）：畫面要說清楚去了哪裡
++            if (res.ok && await this._deps.askInstructor?.(targetUid, name)) this._notice = fill(this._text('recruitTutor'), { name });
+         }
+         return this._notice;
+     }
+diff --git a/assets/scripts/ui/core/PrisonCellPanel.ts b/assets/scripts/ui/core/PrisonCellPanel.ts
+index 741a2eaa6..ab208a295 100644
+--- a/assets/scripts/ui/core/PrisonCellPanel.ts
++++ b/assets/scripts/ui/core/PrisonCellPanel.ts
+@@ -1,6 +1,8 @@
+ /**
+  * PrisonCellPanel — 監獄列表彈窗的掛載與刷新（cc 相關，但不寫規則）
+  *
++ * ?powFour=1：open() 改開四選一畫面（PrisonChoosePanel），列表畫面不掛。
++ *
+  * 規則與文字都在 PrisonCellController；這裡只負責：
+  *   - 依 mountHost 掛上 prison-cell-screen，綁關閉、換頁、每列探望
+  *   - 每列的招降／釋放／贖金按鈕由 PrisonActionButtons 動態建立，點擊後交給 controller 並刷新
+@@ -13,6 +15,8 @@ import { applyFlowView } from './NurtureFlowViewApplier';
+ import type { UITemplateBinder } from './UITemplateBinder';
+ import { mountPrisonActionButtons, type PrisonActionButtons } from './PrisonActionButtons';
+ import { PRISON_PAGE_SIZE, PrisonCellController, type PrisonCellDeps } from './PrisonCellController';
++import { powFourFlagged } from '../../core/systems/PowFour';
++import { PrisonChoosePanel } from './PrisonChoosePanel';
+ 
+ export const PRISON_CELL_HOST_NAME = 'PrisonCellHost';
+ export const PRISON_CELL_SCREEN_ID = 'prison-cell-screen';
+@@ -29,6 +33,9 @@ export interface PrisonCellHost {
+ }
+ 
+ export interface PrisonCellPanelDeps<H extends PrisonCellHost> extends PrisonCellDeps {
++    /** 以下兩項只有 ?powFour=1 的四選一畫面用，沒給也能玩 */
++    readonly wallet?: { gold(): number };
++    readonly territoryLevel?: () => number;
+     /** 掛上畫面（宿主實作，通常是 LobbyScene 的 _mountPreviewScreenHost） */
+     mountHost(hostName: string, screenId: string, bindings: PrisonCellButtonBinding[]): Promise<H | null>;
+     /** Optional dressing of a freshly built layout (portrait premium skin) */
+@@ -44,6 +51,8 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
+     private _host: H | null = null;
+     private _rowActions: PrisonActionButtons | null = null;
+ 
++    private _choose: PrisonChoosePanel<H> | null = null;
++
+     constructor(private readonly _deps: PrisonCellPanelDeps<H>) {
+         this._controller = new PrisonCellController(_deps);
+     }
+@@ -55,6 +64,11 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
+ 
+     /** 開啟彈窗；第一次開會先掛畫面 */
+     async open(): Promise<void> {
++        if ((this._deps.powFour ?? powFourFlagged)()) {
++            this._choose ??= new PrisonChoosePanel<H>(this._deps);
++            await this._choose.open();
++            return;
++        }
+         if (!this._host) await this._mount();
+         if (!this._host) return;
+         this._host.node.active = true;
+@@ -63,11 +77,13 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
+     }
+ 
+     close(): void {
++        this._choose?.close();
+         if (this._host) this._host.node.active = false;
+     }
+ 
+     /** The layout was rebuilt (rotation): the row buttons went with the old nodes, create them again */
+     relayout(): void {
++        if (this._choose) { this._choose.refresh(); return; }
+         this._mountRows();
+         this.refresh();
+     }
+diff --git a/assets/scripts/ui/core/PrisonChooseController.ts b/assets/scripts/ui/core/PrisonChooseController.ts
+index 37528bb14..8b460e518 100644
+--- a/assets/scripts/ui/core/PrisonChooseController.ts
++++ b/assets/scripts/ui/core/PrisonChooseController.ts
+@@ -5,6 +5,9 @@
+  * 一次看一位囚犯：左側小頭像換人，右邊四選一（去探望／勸降／收贖金放人／直接放走），
+  * 先選、再按下方金鈕才執行。放走、收贖金救不回來，按下後多問一次「確定要…？」。
+  * 規則全在 GameSession（沿用 PrisonCellController 轉接），這裡不改機率、價格、邦交數字。
++ *
++ * ?powFour=1：四格改成和戰後俘虜窗相同的四選一（勸降／關押／斬首／放走，節點沿用原來四格）；
++ * 探望、收贖金移到兩顆小鈕（btnPrisonExtraVisit／btnPrisonExtraRansom）；斬首、放走、收贖金都再問一次。
+  * 勸降失敗後選擇清空，不代選別項；金鈕灰「先選一個」。
+  *
+  * texts / actives / enabled 的 key 等於 prison-choose-main(.portrait).json 節點 id（測試逐一比對）。
+@@ -13,9 +16,15 @@ import { needsVisitBeforePersuade } from '../../core/systems/ImprisonedPrisoner';
+ import { PrisonCellController, type PrisonCellDeps } from './PrisonCellController';
+ import { IMPRISONED_VISIT_RATE_CAP, IMPRISONED_VISIT_RATE_PER_VISIT, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN } from '../../core/systems/ImprisonedPrisoner';
+ import { prisonCapacityOf } from '../../core/systems/PrisonerOfWar';
++import { BEHEAD_BLOCK_TEXT, POW_FOUR_ORDER, powFourFlagged } from '../../core/systems/PowFour';
+ 
+-export type PrisonAction = 'visit' | 'recruit' | 'ransom' | 'release';
+-export const PRISON_ACTIONS: readonly PrisonAction[] = ['visit', 'recruit', 'ransom', 'release'];
++/** 版面上的四格 */
++export type PrisonSlot = 'visit' | 'recruit' | 'ransom' | 'release';
++/** keep（關押）、behead（斬首）只有 ?powFour=1 會出現 */
++export type PrisonAction = PrisonSlot | 'keep' | 'behead';
++export const PRISON_ACTIONS: readonly PrisonSlot[] = ['visit', 'recruit', 'ransom', 'release'];
++/** ?powFour=1：四格依序代表的處置；監獄裡「勸降」是 recruit、「關押」是繼續關著 */
++const POW_FOUR_ACTIONS: readonly PrisonAction[] = POW_FOUR_ORDER.map((d) => (d === 'persuade' ? 'recruit' : d === 'imprison' ? 'keep' : d));
+ export const PRISON_AVATAR_SLOTS = 6;
+ export type PrisonPhase = 'choose' | 'confirm';
+ 
+@@ -29,6 +38,8 @@ export interface PrisonChooseDeps extends PrisonCellDeps {
+     readonly translateText?: (key: string, fallback: string, ...args: (string | number)[]) => string;
+ }
+ 
++export interface PrisonChooseHead { id: string; name: string }
++
+ export interface PrisonChooseView {
+     targetUid: string | null;
+     phase: PrisonPhase;
+@@ -36,6 +47,8 @@ export interface PrisonChooseView {
+     texts: Record<string, string>;
+     actives: Record<string, boolean>;
+     enabled: Record<string, boolean>;
++    /** ?powFour=1：左側小頭像（applyFlowView 會畫圓頭像，沒圖寫名字第一個字） */
++    heads?: Record<string, PrisonChooseHead | null>;
+ }
+ 
+ export class PrisonChooseController {
+@@ -44,6 +57,7 @@ export class PrisonChooseController {
+     private _selected: PrisonAction | null = 'recruit';
+     private _phase: PrisonPhase = 'choose';
+     private _speech = '';
++    private _busy = false;
+ 
+     constructor(private readonly _deps: PrisonChooseDeps) {
+         this._cell = new PrisonCellController(_deps);
+@@ -53,40 +67,81 @@ export class PrisonChooseController {
+     get selected(): PrisonAction | null { return this._selected; }
+     get targetUid(): string | null { return this._current()?.targetUid ?? null; }
+     hasPrisoners(): boolean { return this._cell.count() > 0; }
++    private get _four(): boolean { return (this._deps.powFour ?? powFourFlagged)(); }
++    /** 版面第幾格代表哪個處置 */
++    actionOf(slot: PrisonSlot): PrisonAction { return this._four ? POW_FOUR_ACTIONS[PRISON_ACTIONS.indexOf(slot)] : slot; }
++    /** 點版面上的一格 */
++    selectSlot(slot: PrisonSlot): boolean { return this.select(this.actionOf(slot)); }
+ 
+     open(): void {
+         this._phase = 'choose';
+         this._speech = '';
+         this._uid = null;
+-        this._selected = 'recruit';
++        this._selected = this._defaultSelection();
+     }
+ 
+     /** 左側小頭像換人（第 index 格，從目前視窗起算） */
+     pickAvatar(slot: number): boolean {
+         const rows = this._cell.rows();
+         const row = rows[this._avatarStart(rows.length) + slot];
+-        if (!row || this._phase !== 'choose') return false;
++        if (!row || this._busy || this._phase !== 'choose') return false;
+         this._uid = row.targetUid;
+         this._speech = '';
+-        this._selected = 'recruit';
++        this._selected = this._defaultSelection();
+         return true;
+     }
+ 
+     select(action: PrisonAction): boolean {
+-        if (this._phase !== 'choose' || !this._actionEnabled(action)) return false;
++        if (this._busy || this._phase !== 'choose' || !this._actionEnabled(action)) return false;
+         this._selected = action;
+         return true;
+     }
+ 
+-    /** 按金鈕：探望／勸降直接做；放走、收贖金先進「再問一次」 */
++    /** ?powFour=1 的「去探望」小鈕：直接做，不改四選一目前選到的格子（剛解鎖勸降就幫他選上） */
++    async visitExtra(): Promise<string | null> {
++        const row = this._current();
++        if (!this._four || !row || this._busy || this._phase !== 'choose') return null;
++        this._busy = true;
++        try {
++            this._speech = await this._cell.visit(row.targetUid);
++            if (this._selected === null) this._selected = this._defaultSelection();
++            return this._speech;
++        } finally {
++            this._busy = false;
++        }
++    }
++
++    /** ?powFour=1 的「收贖金放人」小鈕：只進「再問一次」 */
++    ransomExtra(): boolean {
++        if (!this._four || this._busy || this._phase !== 'choose' || !this._actionEnabled('ransom')) return false;
++        this._selected = 'ransom';
++        this._phase = 'confirm';
++        return true;
++    }
++
++    /** 按金鈕：探望／勸降／關押直接做；放走、斬首、收贖金先進「再問一次」 */
+     async confirm(): Promise<string | null> {
++        if (this._busy) return null;
++        this._busy = true;
++        try {
++            return await this._confirm();
++        } finally {
++            this._busy = false;
++        }
++    }
++
++    private async _confirm(): Promise<string | null> {
+         const row = this._current();
+         if (!row || !this._selected || !this._actionEnabled(this._selected)) return null;
+-        if (this._phase === 'choose' && (this._selected === 'release' || this._selected === 'ransom')) {
++        if (this._phase === 'choose' && (this._selected === 'release' || this._selected === 'ransom' || this._selected === 'behead')) {
+             this._phase = 'confirm';
+             return '';
+         }
+         if (this._cell.recruiting) return '';
++        if (this._selected === 'keep') {
++            this._speech = this._t('prisonChoose.kept', '{0}繼續關在牢裡。', row.targetName);
++            return this._speech;
++        }
+         const uid = row.targetUid;
+         const action = this._selected;
+         const before = this._cell.count();
+@@ -94,22 +149,26 @@ export class PrisonChooseController {
+         if (action === 'visit') line = await this._cell.visit(uid);
+         else if (action === 'recruit') line = await this._cell.recruit(uid);
+         else if (action === 'ransom') line = await this._cell.ransom(uid);
++        else if (action === 'behead') line = await this._cell.behead(uid);
+         else line = await this._cell.release(uid);
+         this._phase = 'choose';
+         this._speech = line;
+         const left = this._cell.count() < before;
+         if (left) {
+             this._uid = null;
+-            this._selected = this._cell.count() > 0 ? 'recruit' : null;
++            this._selected = this._defaultSelection();
+         } else if (action === 'recruit') {
+             this._selected = null; // 勸降失敗：不代選別項
+         }
+         return line;
+     }
+ 
+-    /** 「再想想」：放走／收贖金的再問一次畫面返回 */
++    /** 「再想想」：再問一次畫面返回，俘虜原地不動 */
+     cancelConfirm(): void {
+-        if (this._phase === 'confirm') this._phase = 'choose';
++        if (this._busy || this._phase !== 'confirm') return;
++        this._phase = 'choose';
++        // 收贖金不在四格裡，退回來要換回格子上的選擇
++        if (this._four && this._selected === 'ransom') this._selected = this._defaultSelection();
+     }
+ 
+     getView(): PrisonChooseView {
+@@ -146,6 +205,19 @@ export class PrisonChooseController {
+             actives[`prisonAvSel${i}`] = !!r && r.targetUid === row?.targetUid;
+             enabled[`btnPrisonAv${i}`] = !!r && this._phase === 'choose';
+         }
++        const four = this._four;
++        // 開關關著時兩顆小鈕藏起來
++        actives.btnPrisonExtraVisit = actives.btnPrisonExtraRansom = false;
++        enabled.btnPrisonExtraVisit = enabled.btnPrisonExtraRansom = false;
++        texts.btnPrisonExtraVisitLabel = texts.btnPrisonExtraRansomLabel = '';
++        let heads: Record<string, PrisonChooseHead | null> | undefined;
++        if (four) {
++            heads = {};
++            for (let i = 0; i < PRISON_AVATAR_SLOTS; i++) {
++                const r = rows[start + i];
++                heads[`prisonAv${i}`] = r ? { id: r.targetUid, name: r.targetName } : null;
++            }
++        }
+         for (const a of PRISON_ACTIONS) {
+             texts[`opt${cap(a)}Title`] = '';
+             texts[`opt${cap(a)}Sub`] = '';
+@@ -155,19 +227,24 @@ export class PrisonChooseController {
+             enabled[`btnOpt${cap(a)}`] = false;
+         }
+         if (!row || !entry) {
+-            return { targetUid: null, phase: 'choose', selected: null, texts, actives, enabled };
++            return { targetUid: null, phase: 'choose', selected: null, texts, actives, enabled, ...(heads ? { heads } : {}) };
+         }
+         const visits = entry.visits ?? 0;
+         const rate = this._deps.persuadeRateOf?.(row.targetUid);
+         const ransom = this._deps.session.ransomOfferOf(row.targetUid);
+         const nation = ransom?.nationName ?? row.factionLabel ?? '';
++        const block = four ? this._deps.session.beheadPreview?.(row.targetUid)?.block : undefined;
+         const titles: Record<PrisonAction, string> = {
++            keep: this._t('prisonerDisposal.opt.imprison', '關進監獄'),
++            behead: this._t('prisonerDisposal.opt.behead', '斬首'),
+             visit: this._t('prisonChoose.opt.visit', '去探望'),
+             recruit: this._t('prisonChoose.opt.recruit', '勸降'),
+             ransom: this._t('prisonChoose.opt.ransom', '收贖金放人'),
+             release: this._t('prisonChoose.opt.release', '直接放走'),
+         };
+         const subs: Record<PrisonAction, string> = {
++            keep: this._t('prisonChoose.sub.keep', '繼續關著　每季情報、資源照領'),
++            behead: block ? this._t(`prisonerDisposal.blocked.${block}`, BEHEAD_BLOCK_TEXT[block]) : this._t('prisonerDisposal.sub.behead_nogrudge', '名聲與邦交下降'),
+             visit: this._t('prisonChoose.sub.visit', '招降機會 +{0}%　已算 {1}／{2} 次', IMPRISONED_VISIT_RATE_PER_VISIT, Math.min(visits, IMPRISONED_VISIT_RATE_CAP), IMPRISONED_VISIT_RATE_CAP),
+             recruit: typeof rate === 'number'
+                 ? this._t('prisonChoose.sub.recruit', '成功 {0}%　失敗就重算探望', rate)
+@@ -177,17 +254,31 @@ export class PrisonChooseController {
+                 : this._t('prisonChoose.sub.ransom_none', '原勢力已不在，沒有人來贖'),
+             release: this._t('prisonChoose.sub.release', '和{0}交情 +{1}', nation || this._t('prison.unknown', '不詳'), IMPRISONED_RELEASE_RELATION_GAIN),
+         };
+-        for (const a of PRISON_ACTIONS) {
++        for (const slot of PRISON_ACTIONS) {
++            const a = this.actionOf(slot);
+             const on = this._selected === a;
+-            texts[`opt${cap(a)}Title`] = titles[a];
+-            texts[`opt${cap(a)}Sub`] = a !== 'recruit' ? subs[a]
++            texts[`opt${cap(slot)}Title`] = titles[a];
++            texts[`opt${cap(slot)}Sub`] = a !== 'recruit' ? subs[a]
+                 : !entry.target ? this._t('prisonChoose.sub.nodata', '資料不全，沒辦法談')
+                     : needsVisitBeforePersuade(entry.visits) ? this._t('prisonChoose.sub.need_visit', '先探望一次，再來勸降') : subs[a];
+-            enabled[`btnOpt${cap(a)}`] = this._phase === 'choose' && this._actionEnabled(a);
+-            actives[`opt${cap(a)}Sel`] = on;
+-            actives[`opt${cap(a)}Badge`] = on && this._phase === 'choose';
++            enabled[`btnOpt${cap(slot)}`] = this._phase === 'choose' && this._actionEnabled(a);
++            actives[`opt${cap(slot)}Sel`] = on;
++            actives[`opt${cap(slot)}Badge`] = on && this._phase === 'choose';
++        }
++        if (four && this._phase === 'choose') {
++            actives.btnPrisonExtraVisit = actives.btnPrisonExtraRansom = true;
++            enabled.btnPrisonExtraVisit = true;
++            enabled.btnPrisonExtraRansom = this._actionEnabled('ransom');
++            texts.btnPrisonExtraVisitLabel = `${titles.visit}　${subs.visit}`;
++            texts.btnPrisonExtraRansomLabel = ransom ? `${titles.ransom}　${this._t('prisonChoose.ransom_gold', '黃金 +{0}', ransom.gold)}` : subs.ransom;
+         }
+-        if (this._phase === 'confirm' && this._selected) {
++        if (this._phase === 'confirm' && this._selected === 'behead') {
++            const danger = this._cell.beheadConfirm(row.targetUid);
++            texts.prisonConfirmText = danger ? `${danger.title}\n${danger.body}` : '';
++            texts.btnPrisonPrimaryLabel = danger?.confirm ?? '';
++            if (danger) texts.btnPrisonCancelLabel = danger.cancel;
++            enabled.btnPrisonPrimary = !!danger;
++        } else if (this._phase === 'confirm' && this._selected) {
+             const release = this._selected === 'release';
+             texts.prisonConfirmText = release
+                 ? this._t('prisonChoose.confirm.release', '確定要放走{0}？放走後就救不回來了。', row.targetName)
+@@ -196,6 +287,8 @@ export class PrisonChooseController {
+             enabled.btnPrisonPrimary = true;
+         } else {
+             const go: Record<PrisonAction, string> = {
++                keep: this._t('prisonerDisposal.go.imprison', '就關進監獄'),
++                behead: this._t('prisonerDisposal.go.behead', '就斬首'),
+                 visit: this._t('prisonChoose.go.visit', '就去探望'),
+                 recruit: this._t('prisonChoose.go.recruit', '就勸降'),
+                 ransom: this._t('prisonChoose.go.ransom', '就收贖金放人'),
+@@ -204,7 +297,7 @@ export class PrisonChooseController {
+             texts.btnPrisonPrimaryLabel = this._selected ? go[this._selected] : this._t('prisonChoose.pick_one', '先選一個');
+             enabled.btnPrisonPrimary = this._selected !== null && this._actionEnabled(this._selected);
+         }
+-        return { targetUid: row.targetUid, phase: this._phase, selected: this._selected, texts, actives, enabled };
++        return { targetUid: row.targetUid, phase: this._phase, selected: this._selected, texts, actives, enabled, ...(heads ? { heads } : {}) };
+     }
+ 
+     // ── 內部 ──────────────────────────────────────────────
+@@ -230,9 +323,16 @@ export class PrisonChooseController {
+         const entry = this._deps.session.prison.prisoners.find((p) => p.targetUid === row.targetUid);
+         if (action === 'recruit') return entry?.target !== undefined && !needsVisitBeforePersuade(entry.visits);
+         if (action === 'ransom') return this._deps.session.ransomOfferOf(row.targetUid) !== null;
++        if (action === 'behead') return this._deps.session.beheadPreview?.(row.targetUid)?.block === null;
+         return true;
+     }
+ 
++    /** 開畫面、換人、處置完的預設選項：勸降；?powFour=1 下還不能勸就不代選 */
++    private _defaultSelection(): PrisonAction | null {
++        if (this._cell.count() === 0) return null;
++        return !this._four || this._actionEnabled('recruit') ? 'recruit' : null;
++    }
++
+     private _t(key: string, fallback: string, ...args: (string | number)[]): string {
+         const base = this._deps.translateText ? this._deps.translateText(key, fallback, ...args) : fallback;
+         return base.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+diff --git a/assets/scripts/ui/core/PrisonChoosePanel.ts b/assets/scripts/ui/core/PrisonChoosePanel.ts
+new file mode 100644
+index 000000000..45ceae939
+--- /dev/null
++++ b/assets/scripts/ui/core/PrisonChoosePanel.ts
+@@ -0,0 +1,75 @@
++// @spec-source → 使用者裁決 12/28：俘虜處置四種（勸降／關押／斬首／放走）
++/**
++ * PrisonChoosePanel — ?powFour=1 的監獄四選一畫面（prison-choose-screen）掛載與刷新
++ *
++ * 由 PrisonCellPanel.open() 在開關打開時轉過來，沿用它的依賴，大廳不必另外接線。
++ * 規則與文字在 PrisonChooseController。宿主名稱沿用 PrisonCellHost，大廳既有的彈窗清單照舊認得。
++ */
++import type { PrisonCellHost, PrisonCellPanelDeps } from './PrisonCellPanel';
++import { applyFlowView } from './NurtureFlowViewApplier';
++import { PRISON_ACTIONS, PRISON_AVATAR_SLOTS, PrisonChooseController, type PrisonSlot } from './PrisonChooseController';
++
++export const PRISON_CHOOSE_SCREEN_ID = 'prison-choose-screen';
++
++export class PrisonChoosePanel<H extends PrisonCellHost = PrisonCellHost> {
++    private readonly _controller: PrisonChooseController;
++    private _host: H | null = null;
++
++    constructor(private readonly _deps: PrisonCellPanelDeps<H>) {
++        const session = _deps.session;
++        this._controller = new PrisonChooseController({
++            ..._deps,
++            wallet: _deps.wallet ?? { gold: () => 0 },
++            get territoryLevel(): number | undefined { return _deps.territoryLevel?.(); },
++            persuadeRateOf: (uid) => session.imprisonedPersuadeRateOf?.(uid) ?? null,
++            translateText: (key, fallback) => _deps.translate?.(key) || fallback,
++        });
++    }
++
++    async open(): Promise<void> {
++        if (!this._host) await this._mount();
++        if (!this._host) return;
++        this._controller.open();
++        this._host.node.active = true;
++        this._deps.bringToFront(this._host.node);
++        this.refresh();
++    }
++
++    close(): void {
++        if (this._host) this._host.node.active = false;
++    }
++
++    refresh(): void {
++        const binder = this._host?.binder;
++        if (!binder) return;
++        const view = this._controller.getView();
++        // 沒接錢包就不顯示黃金，免得寫成 0
++        if (!this._deps.wallet) view.actives.prisonGold = false;
++        applyFlowView(binder, view);
++    }
++
++    private async _mount(): Promise<void> {
++        const c = this._controller;
++        const bind = (buttonId: string, act: () => unknown): { buttonId: string; handler: () => void } => ({
++            buttonId,
++            handler: () => {
++                // 灰掉的鈕不處理
++                if (c.getView().enabled[buttonId] === false) return;
++                void Promise.resolve(act())
++                    .catch((error) => console.warn('[PrisonChoose] 處置失敗', error))
++                    .then(() => this.refresh());
++                this.refresh();
++            },
++        });
++        const cap = (s: PrisonSlot): string => s.charAt(0).toUpperCase() + s.slice(1);
++        this._host = await this._deps.mountHost('PrisonCellHost', PRISON_CHOOSE_SCREEN_ID, [
++            bind('btnPrisonBack', () => this.close()),
++            ...PRISON_ACTIONS.map((slot) => bind(`btnOpt${cap(slot)}`, () => c.selectSlot(slot))),
++            bind('btnPrisonPrimary', () => c.confirm()),
++            bind('btnPrisonCancel', () => c.cancelConfirm()),
++            bind('btnPrisonExtraVisit', () => c.visitExtra()),
++            bind('btnPrisonExtraRansom', () => c.ransomExtra()),
++            ...Array.from({ length: PRISON_AVATAR_SLOTS }, (_, i) => bind(`btnPrisonAv${i}`, () => c.pickAvatar(i))),
++        ]);
++    }
++}
+diff --git a/assets/scripts/ui/core/PrisonerDisposalController.ts b/assets/scripts/ui/core/PrisonerDisposalController.ts
+index 8e4650bef..fc0453e61 100644
+--- a/assets/scripts/ui/core/PrisonerDisposalController.ts
++++ b/assets/scripts/ui/core/PrisonerDisposalController.ts
+@@ -16,7 +16,7 @@ import { PRISONER_GIFT_AFFECTION } from '../../core/systems/PrisonerGift';
+ import { seasonFullGiftLine, seasonPartialGiftLine } from './SeasonGiftLines';
+ import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { rosterFactionDisplayName } from './FactionDisplay';
+-import { BEHEAD_BLOCK_TEXT, POW_FOUR_TUNING, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../../core/systems/PowFour';
++import { BEHEAD_BLOCK_TEXT, POW_FOUR_ORDER, POW_FOUR_TUNING, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../../core/systems/PowFour';
+ import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
+ import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
+ import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
+@@ -35,7 +35,7 @@ export type DisposalPhase = 'choose' | 'result';
+ export const DISPOSAL_OPTIONS: readonly PowDecision[] = ['persuade', 'recruit', 'imprison', 'release'];
+ 
+ /** ?powFour=1：四格依序是勸降、關押、斬首、放走（節點沿用原來四格） */
+-const POW_FOUR_OPTIONS: readonly PowDecision[] = ['persuade', 'imprison', 'behead', 'release'];
++const POW_FOUR_OPTIONS: readonly PowDecision[] = POW_FOUR_ORDER;
+ 
+ /** 節點 id 後綴：persuade → Persuade */
+ const cap = (d: PowDecision): string => d.charAt(0).toUpperCase() + d.slice(1);
+diff --git a/i18n-requests/dc-67-prison-choose-four.json b/i18n-requests/dc-67-prison-choose-four.json
+new file mode 100644
+index 000000000..4090e1faa
+--- /dev/null
++++ b/i18n-requests/dc-67-prison-choose-four.json
+@@ -0,0 +1,34 @@
++{
++  "task": "dc-67-prison-choose-four",
++  "note": "?powFour=1 監獄四選一（PrisonChoosePanel）新增文字",
++  "requests": [
++    {
++      "key": "prison.recruitTutor",
++      "zhTW": "{name}改當教官，到學府教書，不上陣。",
++      "screen": "prison",
++      "maxWidth": 12,
++      "note": "監獄四選一勸降成功當教官後的回饋句"
++    },
++    {
++      "key": "prisonChoose.kept",
++      "zhTW": "{0}繼續關在牢裡。",
++      "screen": "prison",
++      "maxWidth": 10,
++      "note": "監獄四選一選關押後的回饋句"
++    },
++    {
++      "key": "prisonChoose.sub.keep",
++      "zhTW": "繼續關著　每季情報、資源照領",
++      "screen": "prison",
++      "maxWidth": 16,
++      "note": "監獄四選一關押格小字"
++    },
++    {
++      "key": "prisonChoose.ransom_gold",
++      "zhTW": "黃金 +{0}",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "監獄四選一收贖金小鈕的黃金數"
++    }
++  ]
++}
+diff --git a/i18n-requests/dc-67-prison-choose-four.translations.json b/i18n-requests/dc-67-prison-choose-four.translations.json
+new file mode 100644
+index 000000000..1d9068950
+--- /dev/null
++++ b/i18n-requests/dc-67-prison-choose-four.translations.json
+@@ -0,0 +1,24 @@
++{
++  "task": "dc-67-prison-choose-four",
++  "note": "?powFour=1 監獄四選一新增文字",
++  "translations": {
++    "zh-CN": {
++      "prison.recruitTutor": "{name}改当教官，到学府教书，不上阵。",
++      "prisonChoose.kept": "{0}继续关在牢里。",
++      "prisonChoose.sub.keep": "继续关着　每季情报、资源照领",
++      "prisonChoose.ransom_gold": "黄金 +{0}"
++    },
++    "en": {
++      "prison.recruitTutor": "{name} becomes an instructor and teaches at the academy, not in battle.",
++      "prisonChoose.kept": "{0} stays locked up.",
++      "prisonChoose.sub.keep": "Keep locked up. Intel and resources still paid each season.",
++      "prisonChoose.ransom_gold": "Gold +{0}"
++    },
++    "ja": {
++      "prison.recruitTutor": "{name}は教官となり、学府で教える。出陣はしない。",
++      "prisonChoose.kept": "{0}は引き続き牢に入れておく。",
++      "prisonChoose.sub.keep": "引き続き投獄　毎季の情報・資源は継続",
++      "prisonChoose.ransom_gold": "金 +{0}"
++    }
++  }
++}
+diff --git a/tests/PrisonFourChoice.test.ts b/tests/PrisonFourChoice.test.ts
+new file mode 100644
+index 000000000..8b9cc5abd
+--- /dev/null
++++ b/tests/PrisonFourChoice.test.ts
+@@ -0,0 +1,187 @@
++// @spec-source → ?powFour=1 監獄四選一接線：四個選項、勸降兩種去向、取消不丟俘虜、讀檔不變、開關關著照舊
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { POW_FOUR_TUNING } from '../assets/scripts/core/systems/PowFour';
++import { PrisonChooseController } from '../assets/scripts/ui/core/PrisonChooseController';
++import { PrisonCellPanel } from '../assets/scripts/ui/core/PrisonCellPanel';
++import { PrisonerDisposalController } from '../assets/scripts/ui/core/PrisonerDisposalController';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const person = (id: string, age = 30, extra: object = {}): GeneralConfig =>
++    ({ id, name: `${id}名`, gender: '男', faction: 'wei', age, cha: 60, luk: 30, int: 70, pol: 50, rarityTier: 'epic', ...extra }) as unknown as GeneralConfig;
++
++async function flagged<T>(search: string, body: () => Promise<T>): Promise<T> {
++    const host = globalThis as { location?: { search?: string } };
++    const old = host.location;
++    host.location = { search };
++    setPreviewUrlSwitches(true);
++    try { return await body(); } finally { setPreviewUrlSwitches(false); host.location = old; }
++}
++
++async function open(store: MemoryStorageAdapter, fresh: boolean): Promise<GameSession> {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(new PlayerSaveService(store));
++    session.setRandomSource(() => 0.0);
++    if (fresh) session.startNewGame(20261105);
++    else await session.load();
++    session.setRandomSource(() => 0.0);
++    return session;
++}
++
++/** 新開一局、把這些人關進牢裡 */
++async function jail(store: MemoryStorageAdapter, ...targets: GeneralConfig[]): Promise<GameSession> {
++    const session = await open(store, true);
++    await session.addGenerals([person('me', 30, { faction: 'player' })]);
++    await session.setLeadGeneral('me');
++    session.creditFame(1000);
++    for (const t of targets) {
++        await session.capturePrisoner(t);
++        assert.isTrue((await session.resolvePrisoner(t.id, 'imprison'))!.imprisoned);
++    }
++    return session;
++}
++
++function screen(session: GameSession, asInstructor = false): PrisonChooseController {
++    const c = new PrisonChooseController({
++        session,
++        grantGold: () => undefined,
++        wallet: { gold: () => 0 },
++        askInstructor: async (uid) => asInstructor && session.makeLivingInstructor(uid),
++    });
++    c.open();
++    return c;
++}
++
++/** 勸降擲點固定看存檔與季數；換 id 找一位這一季會答應的，避免測試靠運氣 */
++async function persuadeUntilJoined(c: PrisonChooseController, session: GameSession): Promise<string> {
++    const pool = session.prison.prisoners.map((p) => p.targetUid);
++    for (let k = 0; k < pool.length; k++) {
++        assert.isTrue(c.pickAvatar(k));
++        const uid = c.targetUid!;
++        // 探望到上限，機率才夠高；擲點固定，換人試一輪
++        for (let v = 0; v < 6; v++) await c.visitExtra();
++        assert.isTrue(c.selectSlot('visit'), '左上是勸降');
++        await c.confirm();
++        if (session.roster.some((g) => g.id === uid)) return uid;
++    }
++    throw new Error('沒有任何一位勸得動');
++}
++
++const CAPTIVES = Array.from({ length: 3 }, (_, i) => person('foe' + i));
++const snapshot = (s: GameSession) => JSON.stringify({
++    prisoners: s.prison.prisoners.map((p) => p.targetUid),
++    pending: s.prison.pending.map((p) => p.record.targetUid),
++    released: s.prison.released.map((p) => p.targetUid),
++    roster: s.roster.map((g) => `${g.id}:${g.status ?? ''}`).sort(),
++    tutors: s.roster.filter((g) => s.isLivingInstructor(g.id)).map((g) => g.id),
++    fame: s.fame,
++});
++
++export function createPrisonFourChoiceSuite(): TestSuite {
++    const suite = new TestSuite('PrisonFourChoice (監獄四選一接線)');
++
++    suite.test('四格順序和戰後俘虜窗相同；開局預設勸降，探望與收贖金小鈕照常亮', () => flagged('?powFour=1', async () => {
++        const session = await jail(new MemoryStorageAdapter(), person('foe'));
++        const c = screen(session);
++        const v = c.getView();
++        assert.equals('勸降,關進監獄,斬首,直接放走', [v.texts.optVisitTitle, v.texts.optRecruitTitle, v.texts.optRansomTitle, v.texts.optReleaseTitle].join());
++        assert.equals('recruit', v.selected);
++        assert.isTrue(v.enabled.btnOptVisit && v.enabled.btnPrisonExtraVisit);
++        assert.equals(session.ransomOfferOf('foe') !== null, v.enabled.btnPrisonExtraRansom, '收贖金有沒有報價決定能不能按');
++    }));
++
++    for (const asTutor of [false, true]) {
++        suite.test(`勸降→${asTutor ? '活教官' : '武將'}，讀檔後不變`, () => flagged('?powFour=1', async () => {
++            const store = new MemoryStorageAdapter();
++            const session = await jail(store, ...CAPTIVES);
++            const c = screen(session, asTutor);
++            const uid = await persuadeUntilJoined(c, session);
++            assert.equals(asTutor, session.isLivingInstructor(uid));
++            assert.equals(asTutor, c.getView().texts.prisonSpeech.includes('教官'));
++            assert.isFalse(session.prison.prisoners.some((p) => p.targetUid === uid));
++            const before = snapshot(session);
++            assert.equals(before, snapshot(await open(store, false)));
++        }));
++    }
++
++    suite.test('關押：人留在牢裡、有回話，讀檔後不變', () => flagged('?powFour=1', async () => {
++        const store = new MemoryStorageAdapter();
++        const session = await jail(store, person('foe'));
++        const c = screen(session);
++        const before = snapshot(session);
++        assert.isTrue(c.selectSlot('recruit'), '右上是關押');
++        await c.confirm();
++        assert.equals('foe名繼續關在牢裡。', c.getView().texts.prisonSpeech);
++        assert.equals(before, snapshot(session));
++        assert.equals(before, snapshot(await open(store, false)));
++    }));
++
++    for (const [slot, label] of [['ransom', '斬首'], ['release', '放走']] as const) {
++        suite.test(`${label}：先問一次，取消不丟俘虜；確定後有回話，讀檔後不變`, () => flagged('?powFour=1', async () => {
++            const store = new MemoryStorageAdapter();
++            const session = await jail(store, person('foe'));
++            const c = screen(session);
++            const before = snapshot(session);
++            assert.isTrue(c.selectSlot(slot));
++            await c.confirm();
++            assert.equals('confirm', c.phase);
++            assert.isTrue(c.getView().texts.prisonConfirmText.includes('foe名'));
++            c.cancelConfirm();
++            assert.equals(before, snapshot(session));
++            c.selectSlot(slot);
++            await c.confirm();
++            const fame = session.fame;
++            await c.confirm();
++            assert.equals(0, session.prison.prisoners.length);
++            assert.isTrue(c.getView().texts.prisonSpeech.length > 0);
++            if (slot === 'ransom') {
++                assert.equals('dead', session.roster.find((g) => g.id === 'foe')?.status);
++                assert.equals(fame - POW_FOUR_TUNING.beheadFameLoss.SR, session.fame);
++            }
++            assert.equals(snapshot(session), snapshot(await open(store, false)));
++        }));
++    }
++
++    suite.test('未成年不能斬：格子灰掉、寫原因', () => flagged('?powFour=1', async () => {
++        const c = screen(await jail(new MemoryStorageAdapter(), person('boy', 16)));
++        assert.isFalse(c.selectSlot('ransom'));
++        assert.equals('未滿 18 歲不能斬', c.getView().texts.optRansomSub);
++    }));
++
++    suite.test('戰後俘虜窗四選一走完，讀檔後不變', () => flagged('?powFour=1', async () => {
++        for (const slot of ['persuade', 'recruit', 'imprison', 'release'] as const) {
++            const store = new MemoryStorageAdapter();
++            const session = await open(store, true);
++            session.creditFame(1000);
++            await session.capturePrisoner(person('foe'));
++            const c = new PrisonerDisposalController({ session, wallet: { gold: () => 0, spendGold: () => true } });
++            c.open();
++            assert.isTrue(c.select(slot), slot);
++            assert.isTrue((await c.confirm()) !== null, slot);
++            assert.equals('result', c.phase);
++            assert.equals(0, session.prison.pending.length);
++            assert.equals(snapshot(session), snapshot(await open(store, false)));
++        }
++    }));
++
++    for (const search of ['', '?powFour=1']) {
++        suite.test(`監獄入口開哪個畫面（${search || '開關關閉'}）`, () => flagged(search, async () => {
++            const session = await open(new MemoryStorageAdapter(), true);
++            const mounted: string[] = [];
++            const panel = new PrisonCellPanel({
++                session,
++                grantGold: () => undefined,
++                mountHost: async (_name, screenId) => { mounted.push(screenId); return { node: { active: false } as never, binder: null }; },
++                bringToFront: () => undefined,
++            });
++            await panel.open();
++            assert.equals(search ? 'prison-choose-screen' : 'prison-cell-screen', mounted.join());
++        }));
++    }
++
++    return suite;
++}
