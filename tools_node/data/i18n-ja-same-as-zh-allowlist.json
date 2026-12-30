@@ -952,6 +952,11 @@
     "ui.rival.detail.allied",
     "ui.rival.detail.troops_territory",
     "world.season_report.title",
-    "ui.lobby.err.op_failed"
+    "ui.lobby.err.op_failed",
+    "ui.command_rating.chip",
+    "ui.city_tribute_table.col_city",
+    "ui.city_tribute_table.total",
+    "prison.beheadBtn",
+    "prisonerDisposal.behead.yes"
   ]
 }
