@@ -102,6 +102,15 @@
       "color": "secondaryLight",
       "overflow": "SHRINK",
       "horizontalAlign": "CENTER"
+    },
+    "empty.label.wrap": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 24,
+      "lineHeight": 30,
+      "color": "secondaryLight",
+      "overflow": "RESIZE_HEIGHT",
+      "horizontalAlign": "CENTER"
     }
   }
 }

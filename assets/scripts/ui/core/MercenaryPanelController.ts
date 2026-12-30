@@ -85,6 +85,12 @@ export class MercenaryPanelController {
         return oathText(this._deps.lookup, key, ...args);
     }
 
+    /** 空狀態「怎樣才會有」句：先查 i18n 鍵，沒有用 zh-TW 備援 */
+    private _hint(key: string, zhTW: string): string {
+        const found = this._deps.lookup?.(key);
+        return found && found !== key ? found : zhTW;
+    }
+
     private _wine(key: Parameters<typeof oathWineText>[1], ...args: Array<string | number>): string {
         return oathWineText(this._deps.lookup, key, ...args);
     }
@@ -203,7 +209,7 @@ export class MercenaryPanelController {
         const femalePool = this._deps.femalePool?.();
         const texts: Record<string, string> = {
             mercPanelTitle: this._t('panelTitle'),
-            mercEmptyLabel: rows.length === 0 ? this._t('empty') : '',
+            mercEmptyLabel: rows.length === 0 ? `${this._t('empty')}\n${this._hint('oath.empty_hint', '試用招募：年滿 18 歲、持有試用券即可招募。')}` : '',
             mercCountdown: view?.countdownText ?? '',
             mercBond: view ? `${view.bondText}　${view.illustrationText}` : '',
             mercAffection: view?.affectionText ?? '',

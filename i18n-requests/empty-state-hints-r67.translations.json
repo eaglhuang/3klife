@@ -1,0 +1,24 @@
+{
+  "task": "empty-state-hints-r67",
+  "note": "空狀態「怎樣才會有」第二行",
+  "translations": {
+    "zh-CN": {
+      "oath.empty_hint": "试用招募：年满 18 岁、持有试用券即可招募。",
+      "oathHall.noCandidate_hint": "需要主将以外的在世武将；结义 2～3 人（含主将），彼此好感 ≥60 且皆成年。",
+      "ui.job_change.empty_hint": "本家子嗣、满 20 岁、还没有副职、有转职令，才能转职。",
+      "ui.relation_graph.empty_hint": "有史实关系，或出征共斗、结义、结缘／亲子后，会出现在这里。"
+    },
+    "en": {
+      "oath.empty_hint": "Trial hire: age 18+ and a trial ticket is enough to recruit.",
+      "oathHall.noCandidate_hint": "Needs living generals besides the lead: 2–3 sworn members including the lead, pairwise affinity ≥60, all adults.",
+      "ui.job_change.empty_hint": "Only main-line heirs aged 20+ with no sub-class yet and a job order can change jobs.",
+      "ui.relation_graph.empty_hint": "Historical ties, joint sorties, oath bonds, marriages and parent-child ties appear here."
+    },
+    "ja": {
+      "oath.empty_hint": "試用招募：満18歳以上で試用券があれば招募できます。",
+      "oathHall.noCandidate_hint": "主将以外の存命武将が必要。結義は2〜3人（主将を含む）、全員の好感度60以上、全員成年。",
+      "ui.job_change.empty_hint": "本家の嗣子で満20歳、副職がまだなく転職令を持つ武将が対象です。",
+      "ui.relation_graph.empty_hint": "史実の関係、出征の共闘、結義、結縁・親子の関係がここに表示されます。"
+    }
+  }
+}

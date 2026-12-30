@@ -19,6 +19,13 @@ import type { DynamicRelation } from '../../core/systems/KinRelation';
 
 export const RELATION_GRAPH_SLOTS = 16;
 
+/** 查 i18n 服務；服務未就緒（測試、啟動前）用 zh-TW 備援 */
+function relationHint(key: string, zhTW: string): string {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { I18nSystem } = require('../../core/systems/I18nSystem') as { I18nSystem: { instance?: { tr(key: string, zh: string): string } } };
+    return I18nSystem.instance?.tr(key, zhTW) ?? zhTW;
+}
+
 /** 簡卡與節點之間的空隙 */
 const PEEK_GAP = 8;
 
@@ -102,7 +109,7 @@ export class RelationGraphController {
             relationTitle: '關係圖鑑',
             relationHint: '點選武將看情誼，再按一次改以該武將為中心',
             relationCenterName: this._centerId ? this._deps.nameOf(this._centerId) : '',
-            relationEmpty: '這位武將目前沒有可顯示的關係',
+            relationEmpty: `這位武將目前沒有可顯示的關係\n${relationHint('ui.relation_graph.empty_hint', '有史實關係，或出征共鬥、結義、結緣／親子後，會出現在這裡。')}`,
             relationOverflow: this._hiddenCount > 0 ? `另有 ${this._hiddenCount} 位未顯示` : '',
         };
         const actives: Record<string, boolean> = {

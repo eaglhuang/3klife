@@ -86,7 +86,7 @@ export function createMercenaryPanelControllerSuite(): TestSuite {
     suite.test('沒有傭兵時列為空，面板不顯示細節', () => {
         const controller = new MercenaryPanelController(makeDeps({ mercenaries: () => [] }));
         const view = controller.getFlowView();
-        assert.equals('目前沒有傭兵', view.texts.mercEmptyLabel);
+        assert.equals('目前沒有傭兵\n試用招募：年滿 18 歲、持有試用券即可招募。', view.texts.mercEmptyLabel);
         assert.isFalse(view.actives.mercDetail);
         assert.isFalse(view.actives.mercRow0);
         assert.isFalse(view.enabled.btnMercBond);

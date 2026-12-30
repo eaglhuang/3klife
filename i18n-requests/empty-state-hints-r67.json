@@ -1,0 +1,33 @@
+{
+  "task": "empty-state-hints-r67",
+  "requests": [
+    {
+      "key": "oath.empty_hint",
+      "zhTW": "試用招募：年滿 18 歲、持有試用券即可招募。",
+      "screen": "mercenary-panel",
+      "maxWidth": 60,
+      "note": "傭兵面板空狀態第二行：怎樣才會有傭兵（ADULT_ONLY_AGE=18 + 試用券）。"
+    },
+    {
+      "key": "oathHall.noCandidate_hint",
+      "zhTW": "需要主將以外的在世武將；結義 2～3 人（含主將），彼此好感 ≥60 且皆成年。",
+      "screen": "oath-hall",
+      "maxWidth": 80,
+      "note": "結義堂無候選時第二行（oath-config.json pact 2~3、affinityThreshold 60；SwornPact.checkPactFormation）。"
+    },
+    {
+      "key": "ui.job_change.empty_hint",
+      "zhTW": "本家子嗣、滿 20 歲、還沒有副職、有轉職令，才能轉職。",
+      "screen": "job-change",
+      "maxWidth": 60,
+      "note": "成人禮・轉職無可選武將時第二行（JobChangeController.eligibleGenerals；JOB_CHANGE_MIN_AGE=20；checkJobChange no-order）。"
+    },
+    {
+      "key": "ui.relation_graph.empty_hint",
+      "zhTW": "有史實關係，或出征共鬥、結義、結緣／親子後，會出現在這裡。",
+      "screen": "relation-graph",
+      "maxWidth": 60,
+      "note": "關係圖鑑無關係時第二行（RelationGraph 來源：historical、battle-comrade、mercenary-oath／sworn-pact、bonding、parentage）。"
+    }
+  ]
+}

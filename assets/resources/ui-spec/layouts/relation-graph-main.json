@@ -750,9 +750,9 @@
                   "hCenter": true,
                   "bottom": 280
                 },
-                "height": 36,
+                "height": 64,
                 "text": "",
-                "styleSlot": "mp.label.bodyCenter",
+                "styleSlot": "empty.label.wrap",
                 "width": 600,
                 "horizontalAlign": "CENTER"
               },

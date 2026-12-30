@@ -105,6 +105,14 @@
       "color": "secondaryLight",
       "isBold": true,
       "overflow": "CLAMP"
+    },
+    "empty.label.wrap": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "color": "secondaryLight",
+      "overflow": "RESIZE_HEIGHT"
     }
   }
 }

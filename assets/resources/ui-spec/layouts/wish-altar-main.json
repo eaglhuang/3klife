@@ -313,8 +313,11 @@
                   "hCenter": true,
                   "vCenter": true
                 }
-              },
-              {
+              }
+            ]
+          }
+        ]
+      },{
                 "type": "button",
                 "name": "BtnClose",
                 "id": "btnClose",
@@ -332,15 +335,8 @@
                     "styleSlot": "wa.label.body"
                   }
                 ],
-                "widget": {
-                  "right": 0,
-                  "vCenter": true
-                }
+                "widget": {"top": 16, "right": 48}
               }
-            ]
-          }
-        ]
-      }
     ]
   }
 }

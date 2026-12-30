@@ -125,7 +125,7 @@ export function createPorcelainScreenReskinSuite(): TestSuite {
         assert.isTrue(logic.includes('node.parent?.getComponent(Button)'), '子節點紅底要換到父按鈕');
         const host = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/components/UIScreenPreviewHost.ts'), 'utf8');
         assert.isTrue(host.includes('protected update(dt: number)'), '缺少 update 週期重掛');
-        assert.isTrue(host.includes('this._reskinClock < 0.5'), '重掛間隔應為 0.5 秒');
+        assert.isTrue(host.includes('reskinTickStep('), '重掛節流應走 reskinTickStep（間隔 0.5 秒見 PorcelainReskinTick）');
     });
 
     suite.test('黃字依最近底板換字色：按鈕板用該 kind 的 ink，panel 板用 panel ink，暗幕（無板）保留原色', () => {

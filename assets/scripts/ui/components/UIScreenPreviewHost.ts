@@ -13,6 +13,7 @@ import { hostRebuildsInPlace, orientationReloadHandlesCurrentScene } from '../co
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
 import { dressPorcelainReskin } from '../core/LobbyMaterialSkin';
+import { reskinTickStep } from '../core/MaterialPlateLogic';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
 import { applyNodeOverrides, needsOrientationRebuild, remountIfOrientationMoved, pickNodeOverrides, type Orientation } from '../core/OrientationRegions';
 
@@ -331,14 +332,11 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
         });
     }
 
-    private _reskinClock = 0;
-    /** 列表重繪會把黃字寫回節點（節點重用、不觸發加子節點）：白名單頁每 0.5 秒重掛一次換皮，非白名單頁立即返回 */
+    private _reskinTick = { clock: 0 };
+    /** 列表重繪會把黃字寫回節點（節點重用、不觸發加子節點）：白名單頁每 0.5 秒重掛一次換皮；非白名單、頁關閉、節點停用或銷毀即停且不累計 */
     protected update(dt: number): void {
-        if (!this._currentScreenId) return;
-        this._reskinClock += dt;
-        if (this._reskinClock < 0.5) return;
-        this._reskinClock = 0;
-        void dressPorcelainReskin(this._currentScreenId, this.node);
+        const alive = this.isValid && this.node.isValid && this.node.activeInHierarchy;
+        if (reskinTickStep(this._reskinTick, dt, this._currentScreenId, alive)) void dressPorcelainReskin(this._currentScreenId, this.node);
     }
 
     onDestroy(): void {

@@ -106,7 +106,7 @@ export function createJobChangeEntrySuite(): TestSuite {
         assert.equals('已完成轉職', controller.getFlowView().texts.emptyHint);
         assert.equals('gongsun 已追加副職：文官', controller.getFlowView().texts.noticeLabel);
         controller.focusGeneral('kid');
-        assert.equals('目前沒有可轉職的武將', controller.getFlowView().texts.emptyHint);
+        assert.equals('目前沒有可轉職的武將\n本家子嗣、滿 20 歲、還沒有副職、有轉職令，才能轉職。', controller.getFlowView().texts.emptyHint);
     });
 
     return suite;

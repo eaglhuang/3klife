@@ -269,6 +269,36 @@ export function reskinLabelInk(plateKind: string | null, spec: MaterialSpec): st
     return materialInk(spec, kind, 'normal').color;
 }
 
+/** 重掛節流：白名單頁每累計 0.5 秒觸發一輪（issue 5484） */
+export const RESKIN_TICK_SECONDS = 0.5;
+
+/**
+ * 每幀呼叫一次：只有白名單 screenId 且節點仍有效才累計；否則歸零、不累計、不觸發。
+ * 回傳 true 表示這一幀該跑一輪重掛。
+ */
+export function reskinTickStep(state: { clock: number }, dt: number, screenId: string | null, alive: boolean): boolean {
+    if (!alive || !isPorcelainReskinScreen(screenId ?? '')) {
+        state.clock = 0;
+        return false;
+    }
+    state.clock += dt;
+    if (state.clock < RESKIN_TICK_SECONDS) return false;
+    state.clock = 0;
+    return true;
+}
+
+export function hexToRgb(hex: string): { r: number; g: number; b: number } {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return { r: (n >> 16) & 0xff, g: (n >> 8) & 0xff, b: n & 0xff };
+}
+
+/** 黃字要不要寫回底板字色：必須是黃字、有字色可用、且與現值不同。相同就不碰節點。 */
+export function reskinLabelNeedsInk(current: { r: number; g: number; b: number }, ink: { r: number; g: number; b: number } | null): boolean {
+    if (!ink) return false;
+    if (reskinColorRole(current) !== 'gold') return false;
+    return current.r !== ink.r || current.g !== ink.g || current.b !== ink.b;
+}
+
 /** 板上保留可見的子節點：有圖、沒有文字、底色不是黑／紅（頭像等）。其餘非標籤子節點照舊被底板停用（issue 5484：關係圖頭像被藏掉） */
 export function reskinKeepChild(child: { hasLabel: boolean; hasImage: boolean; role: ReskinColorRole | null }): boolean {
     return !child.hasLabel && child.hasImage && child.role === null;

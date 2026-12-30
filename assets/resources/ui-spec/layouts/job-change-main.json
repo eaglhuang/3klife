@@ -274,16 +274,16 @@
                   "left": 16,
                   "right": 16
                 },
-                "height": 30,
+                "height": 60,
                 "text": "",
-                "styleSlot": "job.label.stats",
+                "styleSlot": "empty.label.wrap",
                 "id": "blockedLabel"
               },
               {
                 "type": "button",
                 "name": "BtnConfirmJob",
                 "widget": {
-                  "top": 436,
+                  "top": 464,
                   "hCenter": true
                 },
                 "width": 240,
@@ -311,7 +311,7 @@
                 "name": "BtnBuyOrder",
                 "id": "btnBuyOrder",
                 "widget": {
-                  "top": 508,
+                  "top": 536,
                   "hCenter": true
                 },
                 "width": 320,

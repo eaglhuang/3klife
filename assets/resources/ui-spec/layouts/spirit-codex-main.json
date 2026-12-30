@@ -49,7 +49,7 @@
             "widget": {
               "top": 24,
               "left": 40,
-              "right": 40
+              "right": 240
             },
             "height": 40,
             "text": "",
@@ -262,8 +262,8 @@
             "name": "BtnCloseSpiritCodex",
             "id": "btnCloseSpiritCodex",
             "widget": {
-              "bottom": 24,
-              "hCenter": true
+              "top": 16,
+              "right": 24
             },
             "width": 200,
             "height": 48,
@@ -278,7 +278,7 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 24,
+                "height": 40,
                 "text": "",
                 "styleSlot": "codex.label.button"
               }

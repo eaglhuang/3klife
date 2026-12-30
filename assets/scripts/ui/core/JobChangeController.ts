@@ -27,6 +27,13 @@ import {
 import { primaryAbilityOf, JobWiringGeneral, resolvePrimaryClass } from '../../core/systems/JobChangeWiring';
 import { canAffordOffer, JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
 
+/** 查 i18n 服務；服務未就緒（測試、啟動前）用 zh-TW 備援 */
+function jobChangeHint(key: string, zhTW: string): string {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { I18nSystem } = require('../../core/systems/I18nSystem') as { I18nSystem: { instance?: { tr(key: string, zh: string): string } } };
+    return I18nSystem.instance?.tr(key, zhTW) ?? zhTW;
+}
+
 /** 轉職畫面標題：成人禮入口與詳情頁入口各一個 */
 export const JOB_CHANGE_TITLE_CEREMONY = '成人禮・轉職';
 export const JOB_CHANGE_TITLE_FOCUSED = '轉職';
@@ -203,7 +210,7 @@ export class JobChangeController {
             const focused = this._deps.roster.getAll().find((g) => g.id === this._focusId) as JobWiringGeneral | undefined;
             if (focused && (focused.subClass ?? null) !== null) return JOB_CHANGE_DONE_TEXT;
         }
-        return '目前沒有可轉職的武將';
+        return `目前沒有可轉職的武將\n${jobChangeHint('ui.job_change.empty_hint', '本家子嗣、滿 20 歲、還沒有副職、有轉職令，才能轉職。')}`;
     }
 
     public getFlowView(): JobChangeFlowView {

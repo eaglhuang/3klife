@@ -11,7 +11,7 @@ import { premiumSprite, PremiumKit } from '../components/PremiumKit';
 import { SolidBackground } from '../components/SolidBackground';
 import { MISSION_ICON_SHEET_PATH, missionIconRect, MissionIcon } from '../mission/MissionIconModel';
 import {
-    isPorcelainReskinScreen, isReskinBackdropName, MaterialSpec, reskinButtonKind, reskinColorRole, reskinKeepChild, reskinLabelInk, RESKIN_MATERIAL, setMaterialScope,
+    hexToRgb, isPorcelainReskinScreen, isReskinBackdropName, MaterialSpec, reskinButtonKind, reskinColorRole, reskinKeepChild, reskinLabelInk, reskinLabelNeedsInk, RESKIN_MATERIAL, setMaterialScope,
 } from './MaterialPlateLogic';
 import { findUcufNode } from './UcufNodeLookup';
 import { SEASON_PLATE_HIT_NODE } from './SeasonPlateHit';
@@ -246,10 +246,11 @@ function reskinVisit(node: Node, root: Node, spec: MaterialSpec): void {
         MaterialPlate.attach(node, { kind: 'panel', material: RESKIN_MATERIAL, keep: reskinKeepNames(node) });
     }
     const label = node.getComponent(Label);
-    if (label && reskinColorRole({ r: label.color.r, g: label.color.g, b: label.color.b }) === 'gold') {
-        // 黃字依最近底板換字色；暗幕上（沒有底板）保留原色
-        const ink = reskinLabelInk(nearestPlateKind(node), spec);
-        if (ink) label.color = Color.fromHEX(new Color(), ink);
+    if (label) {
+        // 黃字依最近底板換字色；只有黃字被寫回且與底板字色不同時才寫，其餘不碰節點（暗幕上沒有底板則保留原色）
+        const inkHex = reskinLabelInk(nearestPlateKind(node), spec);
+        const ink = inkHex ? hexToRgb(inkHex) : null;
+        if (reskinLabelNeedsInk({ r: label.color.r, g: label.color.g, b: label.color.b }, ink) && inkHex) label.color = Color.fromHEX(new Color(), inkHex);
     }
     for (const child of [...node.children]) reskinVisit(child, root, spec);
 }

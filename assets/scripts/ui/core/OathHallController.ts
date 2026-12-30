@@ -300,7 +300,7 @@ export class OathHallController {
             oathHallTitle: this.t('title'),
             btnCloseLabel: this.t('close'),
             oathLead: lead ? this.t('lead', this.deps.nameOf(lead)) : this.t('leadNone'),
-            oathEmpty: rows.length === 0 ? this.t('noCandidate') : '',
+            oathEmpty: rows.length === 0 ? `${this.t('noCandidate')}\n${this.adultText('oathHall.noCandidate_hint', '需要主將以外的在世武將；結義 2～3 人（含主將），彼此好感 ≥60 且皆成年。')}` : '',
             btnOathPactLabel: this.t('btnPact'),
             btnOathWineLabel: this.t('btnWine'),
             btnOathBanquetLabel: this.t('btnBanquet'),

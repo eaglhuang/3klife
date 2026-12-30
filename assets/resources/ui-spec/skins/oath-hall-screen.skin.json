@@ -61,6 +61,14 @@
       "lineHeight": 30,
       "color": "secondaryLight",
       "overflow": "SHRINK"
+    },
+    "empty.label.wrap": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 24,
+      "lineHeight": 30,
+      "color": "secondaryLight",
+      "overflow": "RESIZE_HEIGHT"
     }
   }
 }
