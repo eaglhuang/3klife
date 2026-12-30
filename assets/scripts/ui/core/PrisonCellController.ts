@@ -46,7 +46,7 @@ export const PRISON_TEXT = {
     joinFailed: '{name}想投誠，但名冊放不下，先放著。',
     notFound: '找不到這位俘虜。',
     ransomNoOffer: '{name}的原勢力已不在，沒有人來贖。',
-    recruitTutor: '{name}改當教官，到學府教書，不上陣。',
+    recruitTutor: '{name}改當教官，不上陣。',
 } as const;
 
 export interface PrisonCellSession {

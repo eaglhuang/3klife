@@ -3,19 +3,19 @@
   "note": "?powFour=1 監獄四選一新增文字",
   "translations": {
     "zh-CN": {
-      "prison.recruitTutor": "{name}改当教官，到学府教书，不上阵。",
+      "prison.recruitTutor": "{name}改当教官，不上阵。",
       "prisonChoose.kept": "{0}继续关在牢里。",
       "prisonChoose.sub.keep": "继续关着　每季情报、资源照领",
       "prisonChoose.ransom_gold": "黄金 +{0}"
     },
     "en": {
-      "prison.recruitTutor": "{name} becomes an instructor and teaches at the academy, not in battle.",
+      "prison.recruitTutor": "{name} is now an instructor and will not fight.",
       "prisonChoose.kept": "{0} stays locked up.",
       "prisonChoose.sub.keep": "Keep locked up. Intel and resources still paid each season.",
       "prisonChoose.ransom_gold": "Gold +{0}"
     },
     "ja": {
-      "prison.recruitTutor": "{name}は教官となり、学府で教える。出陣はしない。",
+      "prison.recruitTutor": "{name}は教官に。出陣しない。",
       "prisonChoose.kept": "{0}は引き続き牢に入れておく。",
       "prisonChoose.sub.keep": "引き続き投獄　毎季の情報・資源は継続",
       "prisonChoose.ransom_gold": "金 +{0}"

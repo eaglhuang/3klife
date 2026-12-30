@@ -4,7 +4,7 @@
   "requests": [
     {
       "key": "prison.recruitTutor",
-      "zhTW": "{name}改當教官，到學府教書，不上陣。",
+      "zhTW": "{name}改當教官，不上陣。",
       "screen": "prison",
       "maxWidth": 12,
       "note": "監獄四選一勸降成功當教官後的回饋句"

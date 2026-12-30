@@ -37,7 +37,7 @@ function cloneButton(template: Node, name: string, onClick: () => void): Node {
     const widget = node.getComponent(Widget);
     if (widget) widget.enabled = false;
     const btn = node.getComponent(Button);
-    if (btn) btn.clickEvents = [];
+    if (btn) (btn as Button & { clickEvents: unknown[] }).clickEvents = [];
     node.on(Button.EventType.CLICK, onClick, node);
     return node;
 }
