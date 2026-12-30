@@ -4215,15 +4215,30 @@ export class GameSession implements AcademyRecordPort {
             .filter((g) => g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard)
             .map((g) => g.id));
         let changed = false;
+        const freed: string[] = [];
         const next = this._inventoryRecords.map((record): InventoryRecord => {
             if ((record.Item_Type !== 'OTHER' && record.Item_Type !== 'SPIRIT_CARD') || !record.equippedBy || active.has(record.equippedBy)) return record;
             changed = true;
+            if (record.Item_Type === 'OTHER' && gearBindOn() && !freed.includes(record.equippedBy)) freed.push(record.equippedBy);
             return record.Item_Type === 'SPIRIT_CARD'
                 ? { ...record, equippedBy: null, slotId: null, isPrimary: null }
                 : { ...record, equippedBy: null, slotId: null };
         });
         if (changed) this._inventoryRecords = next;
+        // 裝備卸不下來（?gearBind=1）：陣亡的人身上裝備回倉庫，要有一句提示（只記名字，由畫面取走）
+        for (const id of freed) {
+            const dead = this._roster.getAll().find((g) => g.id === id);
+            if (dead?.status !== 'dead') continue; // 離隊、退役（導師卡）不是陣亡，不出這句
+            this._gearReleaseNotices.push(services().i18n.tr('ui.gear_bind.released_dead', GEAR_BIND_TEXT['ui.gear_bind.released_dead'], dead.name));
+        }
     }
+
+    /** 取走「陣亡武將的裝備回倉庫」提示（?gearBind=1 才會有）；取走即清空 */
+    public takeGearReleaseNotices(): string[] {
+        return this._gearReleaseNotices.splice(0);
+    }
+
+    private _gearReleaseNotices: string[] = [];
 
     /** 退役武將身上的虎符收回倉庫（改由君主持有，不降忠誠），每張發一句提示。不存檔；tallyReclaim 關著時不做 */
     private _reclaimRetiredTallies(): void {

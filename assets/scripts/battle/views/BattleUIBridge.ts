@@ -3295,7 +3295,7 @@ export class BattleUIBridge {
 
   /** 抓到人繳獲裝備：跳一句提示並寫進戰報（?prisonerGear=1） */
   private _tellPrisonerGear(): void {
-    const lines = showPrisonerGearNotices(services().session.consumePrisonerGearNotices());
+    const lines = [...showPrisonerGearNotices(services().session.consumePrisonerGearNotices()), ...services().session.takeGearReleaseNotices()];
     for (const line of lines) this.appendLog(line);
     // 戰場上的提示條不一定看得到、戰報又被結算窗蓋住：結算窗裡也列一行
     if (lines.length > 0) this.ctx.resultPopup?.appendDetails?.(lines);

@@ -27,6 +27,7 @@ export const GEAR_BIND_TEXT = Object.freeze({
     'ui.gear_bind.slain_got': '取得敗亡敵將的裝備：{0}，已收進倉庫。',
     'ui.gear_bind.slain_full': '取得敗亡敵將的裝備：{0}，倉庫滿了照樣收下。',
     'ui.gear_bind.swapped': '舊的「{0}」已分解，退回：{1}',
+    'ui.gear_bind.released_dead': '{0}陣亡，身上的裝備已回倉庫。',
 } as const);
 
 export type GearBindTextKey = keyof typeof GEAR_BIND_TEXT;

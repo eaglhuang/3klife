@@ -1,0 +1,12 @@
+{
+  "task": "PROG-gearbind-release（裝備卸不下來：陣亡武將裝備回倉庫的提示，?gearBind=1）",
+  "requests": [
+    {
+      "key": "ui.gear_bind.released_dead",
+      "zhTW": "{0}陣亡，身上的裝備已回倉庫。",
+      "screen": "戰後提示",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    }
+  ]
+}

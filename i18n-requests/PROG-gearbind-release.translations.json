@@ -1,0 +1,15 @@
+{
+  "task": "PROG-gearbind-release",
+  "note": "Translator-ready texts for the requests in PROG-gearbind-release.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.gear_bind.released_dead": "{0}陨落，身上的装备已回仓库。"
+    },
+    "en": {
+      "ui.gear_bind.released_dead": "{0} has fallen; the gear they wore has returned to the storehouse."
+    },
+    "ja": {
+      "ui.gear_bind.released_dead": "{0}は討死し、身につけていた装備は倉庫に戻った。"
+    }
+  }
+}

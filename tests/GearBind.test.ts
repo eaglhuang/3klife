@@ -341,8 +341,8 @@ export function createGearBindSuite(): TestSuite {
     });
 
     suite.test('翻譯申請檔和繁中後備一致', () => {
-        const file = path.join(__dirname, '..', 'i18n-requests', '1228-gear-bind.json');
-        const asked = new Map((JSON.parse(fs.readFileSync(file, 'utf8')).requests as Array<{ key: string; zhTW: string }>).map((r) => [r.key, r.zhTW]));
+        const files = ['1228-gear-bind.json', 'PROG-gearbind-release.json'].map((f) => path.join(__dirname, '..', 'i18n-requests', f));
+        const asked = new Map(files.flatMap((file) => (JSON.parse(fs.readFileSync(file, 'utf8')).requests as Array<{ key: string; zhTW: string }>).map((r) => [r.key, r.zhTW] as const)));
         for (const [key, zh] of Object.entries(GEAR_BIND_TEXT)) assert.equals(zh, asked.get(key));
     });
 
