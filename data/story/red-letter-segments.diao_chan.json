@@ -1,0 +1,1275 @@
+{
+  "version": "1.0",
+  "personId": "diao_chan",
+  "personName": "貂蟬",
+  "prefix": "dc",
+  "minAge": 18,
+  "noPrevLine": "你沒提上回的事，那我就先挑自己想說的寫下去。",
+  "genericChoices": [
+    {
+      "id": "a",
+      "choiceZh": "你這話裡又藏了什麼機鋒？",
+      "reactZh": "能聽出話裡有話，算你沒白讀我這封信。"
+    },
+    {
+      "id": "b",
+      "choiceZh": "我近來確實忙得團團轉。",
+      "reactZh": "忙歸忙，可別忙到連自己心裡想要什麼都忘了。"
+    },
+    {
+      "id": "c",
+      "choiceZh": "我只是想聽聽你那頭近況。",
+      "reactZh": "嘴上說得這麼輕巧，其實是怕我漏掉什麼風聲吧。"
+    }
+  ],
+  "people": {
+    "open": [
+      {
+        "id": "seg.dc.open.cold.01",
+        "tone": "dry",
+        "text": "今早試了半盒龍腦香，點在屏風後正好壓住潮氣，手頭正忙便簡短寫幾句。",
+        "season": "any",
+        "trustRange": [
+          0,
+          20
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "dry"
+        ],
+        "attitude": "cold"
+      },
+      {
+        "id": "seg.dc.open.cold.02",
+        "tone": "calm",
+        "text": "坊裡新排的步法總差半拍，我盯著樂師重練三回，今日沒空說太多閒話。",
+        "season": "any",
+        "trustRange": [
+          0,
+          20
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "dry"
+        ],
+        "attitude": "cold"
+      },
+      {
+        "id": "seg.dc.open.normal.01",
+        "tone": "lively",
+        "text": "你讀到這裡八成又皺著眉，越是嘴上說沒事的人，眼神越藏不住心事。",
+        "season": "any",
+        "trustRange": [
+          20,
+          50
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "attitude": "normal"
+      },
+      {
+        "id": "seg.dc.open.normal.02",
+        "tone": "dry",
+        "text": "今早聽見街角茶館都在猜你下一步棋，我倒覺得那些人全猜偏了方向。",
+        "season": "any",
+        "trustRange": [
+          20,
+          50
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "attitude": "normal"
+      },
+      {
+        "id": "seg.dc.open.normal.03",
+        "tone": "calm",
+        "text": "窗邊新折的一枝梅偏偏往東斜，看著倒像替某個猶豫不決的人指路。",
+        "season": "winter",
+        "trustRange": [
+          20,
+          50
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "dry"
+        ],
+        "attitude": "normal"
+      },
+      {
+        "id": "seg.dc.open.friendly.01",
+        "tone": "lively",
+        "text": "廊下風一吹把案頭箋紙掀翻了兩頁，我順手提筆先寫給你，算你運氣好。",
+        "season": "any",
+        "trustRange": [
+          50,
+          80
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "warm",
+          "lively"
+        ],
+        "attitude": "friendly"
+      },
+      {
+        "id": "seg.dc.open.friendly.02",
+        "tone": "dry",
+        "text": "旁人都說你近來沉穩得像塊石頭，我偏不信，你心裡頭肯定又在打主意。",
+        "season": "any",
+        "trustRange": [
+          50,
+          80
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "attitude": "friendly"
+      },
+      {
+        "id": "seg.dc.open.friendly.03",
+        "tone": "warm",
+        "text": "春風把柳絮吹進院子裡，沾了滿桌白，我忽然想問問你這幾日順不順心。",
+        "season": "spring",
+        "trustRange": [
+          50,
+          80
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "warm",
+          "lively"
+        ],
+        "attitude": "friendly"
+      },
+      {
+        "id": "seg.dc.open.close.01",
+        "tone": "lively",
+        "text": "今早的風帶著桂花香，我就知道你一定又在書房裡忙著躲開那些俗客。",
+        "season": "autumn",
+        "trustRange": [
+          80,
+          100
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "tender",
+          "dry",
+          "lively"
+        ],
+        "attitude": "close"
+      },
+      {
+        "id": "seg.dc.open.close.02",
+        "tone": "dry",
+        "text": "桌上沉香燒到第三寸，我忽然想起你強裝鎮定的模樣，忍不住笑了出來。",
+        "season": "any",
+        "trustRange": [
+          80,
+          100
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "attitude": "close"
+      },
+      {
+        "id": "seg.dc.open.close.03",
+        "tone": "tender",
+        "text": "夜裡燈花爆了兩聲，旁人說是喜兆，我卻只想知道你此刻是否安好無虞。",
+        "season": "any",
+        "trustRange": [
+          80,
+          100
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "warm",
+          "tender"
+        ],
+        "attitude": "close",
+        "intimate": true
+      },
+      {
+        "id": "seg.dc.open.any.01",
+        "tone": "calm",
+        "text": "長安城裡每日風聲不斷，唯獨提筆寫這幾行字時，心裡難得安靜片刻。",
+        "season": "any",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "start",
+          "calm",
+          "dry",
+          "warm",
+          "lively"
+        ]
+      }
+    ],
+    "status": [
+      {
+        "id": "seg.dc.sta.01",
+        "tone": "lively",
+        "text": "我剛編完一段折扇新步，轉身時袖風一掃，居然把案上燭火滅了半排。",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "lively",
+          "dry"
+        ]
+      },
+      {
+        "id": "seg.dc.sta.02",
+        "tone": "dry",
+        "text": "昨日席間有位闊少硬要充內行評琴，我只換了個指法便叫他接不上話。",
+        "season": "any",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ]
+      },
+      {
+        "id": "seg.dc.sta.03",
+        "tone": "calm",
+        "text": "午後在西廂調了兩味新香，木香沉穩、花香清淺，正好配著翻書靜神。",
+        "season": "any",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "warm",
+          "dry"
+        ]
+      },
+      {
+        "id": "seg.dc.sta.04",
+        "tone": "lively",
+        "text": "夏夜荷池邊蛙聲吵得很，我偏在廊下練完一整套水袖，反倒覺得痛快。",
+        "season": "summer",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "lively",
+          "warm"
+        ]
+      },
+      {
+        "id": "seg.dc.sta.05",
+        "tone": "dry",
+        "text": "城西茶樓今早傳了個離譜傳聞，聽得我差點笑出聲，世人果然愛瞎猜。",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ]
+      },
+      {
+        "id": "seg.dc.sta.06",
+        "tone": "calm",
+        "text": "剛替古琴換上新蠶絲弦，音色比從前清亮幾分，彈起舊曲也更順手了。",
+        "season": "any",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "warm",
+          "tender"
+        ]
+      },
+      {
+        "id": "seg.dc.sta.07",
+        "tone": "warm",
+        "text": "秋涼後院裡海棠落得快，我揀了幾片乾淨花瓣夾進書頁，留點好顏色。",
+        "season": "autumn",
+        "trustRange": [
+          40,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "warm",
+          "tender"
+        ]
+      },
+      {
+        "id": "seg.dc.sta.08",
+        "tone": "dry",
+        "text": "今日推掉兩場無聊宴請，關起門來聽風數落葉，比看那些假笑臉舒服。",
+        "season": "any",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ]
+      },
+      {
+        "id": "seg.dc.sta.09",
+        "tone": "lively",
+        "text": "新收了卷關中舊曲譜，節奏明快帶勁，練熟了定能讓滿座看客眼前一亮。",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "lively",
+          "warm"
+        ]
+      },
+      {
+        "id": "seg.dc.sta.10",
+        "tone": "calm",
+        "text": "冬日窗外雪光映進屋裡，我守著炭盆重理舊譜，半日過得悄無聲息。",
+        "season": "winter",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "warm"
+        ]
+      }
+    ],
+    "memory": [
+      {
+        "id": "seg.dc.mem.work.01",
+        "tone": "dry",
+        "text": "前陣子替你跑的那趟差事我可沒白忙，順手替你摸清了那頭不少底細。",
+        "season": "any",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "needs": "event",
+        "event": "work"
+      },
+      {
+        "id": "seg.dc.mem.work.02",
+        "tone": "lively",
+        "text": "前陣子替你跑的那趟差事辦得滴水不漏，這份人情你打算怎麼還我？",
+        "season": "any",
+        "trustRange": [
+          40,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "lively",
+          "warm"
+        ],
+        "needs": "event",
+        "event": "work"
+      },
+      {
+        "id": "seg.dc.mem.gift.01",
+        "tone": "warm",
+        "text": "前陣子你送我的那份小禮我擺在案頭，每次見著都覺得你眼光不算太差。",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "warm",
+          "lively"
+        ],
+        "needs": "event",
+        "event": "gift"
+      },
+      {
+        "id": "seg.dc.mem.gift.02",
+        "tone": "lively",
+        "text": "前陣子你送我的那份小禮倒合我心意，看來你平常沒少暗中留神我的喜好。",
+        "season": "any",
+        "trustRange": [
+          50,
+          100
+        ],
+        "canFollowTones": [
+          "warm",
+          "lively",
+          "dry"
+        ],
+        "needs": "event",
+        "event": "gift"
+      },
+      {
+        "id": "seg.dc.mem.battle.01",
+        "tone": "dry",
+        "text": "前陣子城外打的那一仗風聲傳進城裡，聽說你衝得太前，真不怕人笑你魯莽？",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "needs": "event",
+        "event": "battle"
+      },
+      {
+        "id": "seg.dc.mem.battle.02",
+        "tone": "tender",
+        "text": "前陣子城外打的那一仗讓我懸了幾天心，幸好你沒逞強到把自己折在陣前。",
+        "season": "any",
+        "trustRange": [
+          60,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "warm",
+          "tender"
+        ],
+        "needs": "event",
+        "event": "battle"
+      },
+      {
+        "id": "seg.dc.mem.festival.01",
+        "tone": "lively",
+        "text": "前幾天過節那晚的熱鬧還歷歷在目，滿街燈火裡，就數你那副淡定樣子顯眼。",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "lively",
+          "warm"
+        ],
+        "needs": "event",
+        "event": "festival"
+      },
+      {
+        "id": "seg.dc.mem.festival.02",
+        "tone": "warm",
+        "text": "前幾天過節那晚的熱鬧散場後，我反倒更記掛當時並肩看燈的那片刻自在。",
+        "season": "any",
+        "trustRange": [
+          60,
+          100
+        ],
+        "canFollowTones": [
+          "warm",
+          "tender",
+          "calm"
+        ],
+        "needs": "event",
+        "event": "festival"
+      },
+      {
+        "id": "seg.dc.mem.neglect.01",
+        "tone": "dry",
+        "text": "這陣子你都沒來找我，我還以為你忙著應付大人物，早把我這閒人拋腦後了。",
+        "season": "any",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "needs": "event",
+        "event": "neglect"
+      },
+      {
+        "id": "seg.dc.mem.neglect.02",
+        "tone": "lively",
+        "text": "這陣子你都沒來找我，再這麼神龍見首不見尾，我可要把你編進戲文裡調侃。",
+        "season": "any",
+        "trustRange": [
+          40,
+          100
+        ],
+        "canFollowTones": [
+          "dry",
+          "lively",
+          "warm"
+        ],
+        "needs": "event",
+        "event": "neglect"
+      },
+      {
+        "id": "seg.dc.mem.quarrel.01",
+        "tone": "dry",
+        "text": "我們為了件小事拌的那句嘴，你至今還記著吧？其實我早就不氣了，就看你服不服軟。",
+        "season": "any",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "warm"
+        ],
+        "needs": "event",
+        "event": "quarrel"
+      },
+      {
+        "id": "seg.dc.mem.quarrel.02",
+        "tone": "lively",
+        "text": "我們為了件小事拌的那句嘴倒也有趣，至少讓我知道你真急起來是什麼模樣。",
+        "season": "any",
+        "trustRange": [
+          40,
+          100
+        ],
+        "canFollowTones": [
+          "dry",
+          "lively",
+          "warm"
+        ],
+        "needs": "event",
+        "event": "quarrel"
+      }
+    ],
+    "reply": [
+      {
+        "id": "seg.dc.rep.01",
+        "tone": "dry",
+        "text": "你上回那句答話聽著雲淡風輕，我卻一眼看出你其實留了三分後手。",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "needs": "prev"
+      },
+      {
+        "id": "seg.dc.rep.02",
+        "tone": "lively",
+        "text": "虧你還敢那麼回我，膽子倒是不小，這份直爽我姑且記你一功。",
+        "season": "any",
+        "trustRange": [
+          40,
+          100
+        ],
+        "canFollowTones": [
+          "lively",
+          "dry",
+          "warm"
+        ],
+        "needs": "prev"
+      },
+      {
+        "id": "seg.dc.rep.03",
+        "tone": "warm",
+        "text": "看你這麼認真接我的話，我心裡頭倒比聽百句客套恭維還受用些。",
+        "season": "any",
+        "trustRange": [
+          50,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "warm",
+          "tender"
+        ],
+        "needs": "prev"
+      },
+      {
+        "id": "seg.dc.rep.04",
+        "tone": "calm",
+        "text": "你既已把話說到這份上，我便不多追問，留點餘韻反倒更有意思。",
+        "season": "any",
+        "trustRange": [
+          0,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "warm"
+        ],
+        "needs": "prev"
+      },
+      {
+        "id": "seg.dc.rep.05",
+        "tone": "dry",
+        "text": "嘴上說得滴水不漏，可字跡裡藏不住那點急躁，別想輕易唬過我。",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "needs": "prev"
+      },
+      {
+        "id": "seg.dc.rep.06",
+        "tone": "tender",
+        "text": "你能把這句話放在心上並認真回我，這份心思我全都收在眼底了。",
+        "season": "any",
+        "trustRange": [
+          70,
+          100
+        ],
+        "canFollowTones": [
+          "warm",
+          "tender",
+          "calm"
+        ],
+        "needs": "prev",
+        "intimate": true
+      }
+    ],
+    "question": [
+      {
+        "id": "seg.dc.q.01",
+        "tone": "lively",
+        "text": "老實說，你今日是真忙得脫不開身，還是在刻意躲著我不想答話？",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "choices": [
+          {
+            "id": "a",
+            "choiceZh": "軍務繁雜，確實抽不開身。",
+            "reactZh": "既如此，我便暫且信你這一回，別讓我抓到破綻。"
+          },
+          {
+            "id": "b",
+            "choiceZh": "怕一答話又落進你的圈套。",
+            "reactZh": "原來你這麼怕我，那我往後更要多問你幾句了。"
+          }
+        ]
+      },
+      {
+        "id": "seg.dc.q.02",
+        "tone": "dry",
+        "text": "滿街都在誇你精明過人，你心裡究竟是得意多一點，還是嫌煩多一點？",
+        "season": "any",
+        "trustRange": [
+          20,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "choices": [
+          {
+            "id": "a",
+            "choiceZh": "虛名浮雲，只求實事辦妥。",
+            "reactZh": "這份清醒倒是難得，難怪旁人輕易算計不到你。"
+          },
+          {
+            "id": "b",
+            "choiceZh": "偶爾聽人誇兩句也不算壞事。",
+            "reactZh": "肯說實話反倒討喜，比那些假客氣順眼多了。"
+          }
+        ]
+      },
+      {
+        "id": "seg.dc.q.03",
+        "tone": "lively",
+        "text": "我剛編好兩首新調，一首清雅、一首明快，換作你會先挑哪一首來聽？",
+        "season": "any",
+        "trustRange": [
+          40,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "warm",
+          "lively"
+        ],
+        "choices": [
+          {
+            "id": "a",
+            "choiceZh": "清雅的那首，正好靜靜心。",
+            "reactZh": "看來你近來確實累了，那我便多練幾遍這首清調。"
+          },
+          {
+            "id": "b",
+            "choiceZh": "明快的那首，聽著提神。",
+            "reactZh": "果然合你那股不服輸的銳氣，這首我替你留著。"
+          }
+        ]
+      },
+      {
+        "id": "seg.dc.q.04",
+        "tone": "tender",
+        "text": "夜深吹燈那一刻，讓你最放不下、反覆琢磨的究竟是哪一件事？",
+        "season": "any",
+        "trustRange": [
+          70,
+          100
+        ],
+        "canFollowTones": [
+          "calm",
+          "warm",
+          "tender"
+        ],
+        "intimate": true,
+        "choices": [
+          {
+            "id": "a",
+            "choiceZh": "城中安穩與身邊人的平安。",
+            "reactZh": "你這話說得平實，卻比什麼豪言壯語都讓人心安。"
+          },
+          {
+            "id": "b",
+            "choiceZh": "有些事現在還不便寫在紙上。",
+            "reactZh": "好，那你先留著，總有一天會親口說給我聽的。"
+          }
+        ]
+      }
+    ],
+    "close": [
+      {
+        "id": "seg.dc.cls.cold.01",
+        "tone": "dry",
+        "text": "話就說到這裡，我還要繼續調香理譜，你自個兒忙正事去吧。",
+        "season": "any",
+        "trustRange": [
+          0,
+          20
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry"
+        ],
+        "attitude": "cold"
+      },
+      {
+        "id": "seg.dc.cls.cold.02",
+        "tone": "calm",
+        "text": "信短勿怪，今日坊裡雜務甚多，沒空再多費筆墨寒暄了。",
+        "season": "any",
+        "trustRange": [
+          0,
+          20
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry"
+        ],
+        "attitude": "cold"
+      },
+      {
+        "id": "seg.dc.cls.normal.01",
+        "tone": "lively",
+        "text": "信先寫到這兒，你若答得無趣，下回我可懶得再替你留好消息。",
+        "season": "any",
+        "trustRange": [
+          20,
+          50
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "lively"
+        ],
+        "attitude": "normal"
+      },
+      {
+        "id": "seg.dc.cls.normal.02",
+        "tone": "dry",
+        "text": "外頭風向瞬息萬變，多留個心眼總沒壞處，靜候你的回音。",
+        "season": "any",
+        "trustRange": [
+          20,
+          50
+        ],
+        "canFollowTones": [
+          "calm",
+          "dry",
+          "warm"
+        ],
+        "attitude": "normal"
+      },
+      {
+        "id": "seg.dc.cls.friendly.01",
+        "tone": "lively",
+        "text": "硯台墨快乾了先收筆，別忘了回我這封信，我可記著帳呢。",
+        "season": "any",
+        "trustRange": [
+          50,
+          80
+        ],
+        "canFollowTones": [
+          "warm",
+          "lively",
+          "dry"
+        ],
+        "attitude": "friendly"
+      },
+      {
+        "id": "seg.dc.cls.friendly.02",
+        "tone": "warm",
+        "text": "今日話多寫了幾行，權當替你解解悶，得空便捎個字來。",
+        "season": "any",
+        "trustRange": [
+          50,
+          80
+        ],
+        "canFollowTones": [
+          "calm",
+          "warm",
+          "lively"
+        ],
+        "attitude": "friendly"
+      },
+      {
+        "id": "seg.dc.cls.close.01",
+        "tone": "lively",
+        "text": "猜猜我封信前在箋角點了哪味香？猜錯了可要罰你聽完一整曲。",
+        "season": "any",
+        "trustRange": [
+          80,
+          100
+        ],
+        "canFollowTones": [
+          "lively",
+          "dry",
+          "warm"
+        ],
+        "attitude": "close"
+      },
+      {
+        "id": "seg.dc.cls.close.02",
+        "tone": "tender",
+        "text": "夜已深了，我先把燈挑暗些，願你今夜好眠，醒來諸事順遂。",
+        "season": "any",
+        "trustRange": [
+          80,
+          100
+        ],
+        "canFollowTones": [
+          "warm",
+          "tender",
+          "calm"
+        ],
+        "attitude": "close",
+        "intimate": true
+      }
+    ]
+  },
+  "romanceLinesAge18Plus": [
+    {
+      "id": "seg.dc.rom.normal.01",
+      "tone": "dry",
+      "text": "你讀到這裡八成又皺著眉，偏偏連這副神情都讓人覺得有幾分意思。",
+      "season": "any",
+      "trustRange": [
+        20,
+        80
+      ],
+      "canFollowTones": [
+        "calm",
+        "dry",
+        "lively"
+      ],
+      "attitude": "normal"
+    },
+    {
+      "id": "seg.dc.rom.normal.02",
+      "tone": "lively",
+      "text": "窗邊那枝梅偏偏往東斜，你猜它指的是誰？猜中了我算你聰明。",
+      "season": "winter",
+      "trustRange": [
+        20,
+        80
+      ],
+      "canFollowTones": [
+        "calm",
+        "dry",
+        "lively"
+      ],
+      "attitude": "normal"
+    },
+    {
+      "id": "seg.dc.rom.normal.03",
+      "tone": "dry",
+      "text": "旁人見我都只會說好聽話，唯獨你那股不動聲色的樣子最勾人好奇。",
+      "season": "any",
+      "trustRange": [
+        20,
+        80
+      ],
+      "canFollowTones": [
+        "calm",
+        "dry",
+        "lively"
+      ],
+      "attitude": "normal"
+    },
+    {
+      "id": "seg.dc.rom.close.01",
+      "tone": "lively",
+      "text": "越是說沒事的人眼睛越藏不住，你在別人面前戴面具，在我這兒不必。",
+      "season": "any",
+      "trustRange": [
+        80,
+        100
+      ],
+      "canFollowTones": [
+        "calm",
+        "dry",
+        "lively"
+      ],
+      "attitude": "close",
+      "intimate": true
+    },
+    {
+      "id": "seg.dc.rom.close.02",
+      "tone": "lively",
+      "text": "猜錯了可要罰你聽我彈完一整曲，而且中途不准移開視線半分。",
+      "season": "any",
+      "trustRange": [
+        80,
+        100
+      ],
+      "canFollowTones": [
+        "lively",
+        "dry"
+      ],
+      "attitude": "close",
+      "intimate": true
+    },
+    {
+      "id": "seg.dc.rom.close.03",
+      "tone": "tender",
+      "text": "我在長安看盡虛情假意，卻破例把這份真心留給了你，你可得接穩。",
+      "season": "any",
+      "trustRange": [
+        80,
+        100
+      ],
+      "canFollowTones": [
+        "calm",
+        "warm",
+        "tender"
+      ],
+      "attitude": "close",
+      "intimate": true
+    },
+    {
+      "id": "seg.dc.rom.close.04",
+      "tone": "lively",
+      "text": "原本只想寫兩句閒話，落筆卻全是你的名字，你說這支筆該不該罰？",
+      "season": "any",
+      "trustRange": [
+        80,
+        100
+      ],
+      "canFollowTones": [
+        "lively",
+        "warm",
+        "dry"
+      ],
+      "attitude": "close",
+      "intimate": true
+    },
+    {
+      "id": "seg.dc.rom.close.05",
+      "tone": "dry",
+      "text": "旁人千金難買我一個笑臉，你倒好，只消兩句實話就能叫我記掛半天。",
+      "season": "any",
+      "trustRange": [
+        80,
+        100
+      ],
+      "canFollowTones": [
+        "dry",
+        "lively",
+        "warm"
+      ],
+      "attitude": "close",
+      "intimate": true
+    },
+    {
+      "id": "seg.dc.rom.close.06",
+      "tone": "tender",
+      "text": "亂世浮沉本來無根無岸，可只要讀到你的字跡，心裡就忽然有了歸處。",
+      "season": "any",
+      "trustRange": [
+        80,
+        100
+      ],
+      "canFollowTones": [
+        "warm",
+        "tender",
+        "calm"
+      ],
+      "attitude": "close",
+      "intimate": true
+    }
+  ],
+  "mainAttitude": {
+    "open": {
+      "cold": "手頭正忙著理譜調香，有話直說便是。",
+      "normal": "長安風聲多變，你近來可還看得分明？",
+      "friendly": "剛試完一曲新調，忽然想聽聽你的看法。",
+      "close": "燈下提筆第一念便想到你，這份心思藏不住了。"
+    },
+    "close": {
+      "cold": "信止於此，各自珍重。",
+      "normal": "話已說盡，靜候你的回音。",
+      "friendly": "別忘了回信，我可記著帳呢。",
+      "close": "夜深露重，願你平安順遂，早日相見。"
+    }
+  },
+  "statusChoices": [
+    {
+      "id": "a",
+      "choiceZh": "你這手藝與眼力果然過人。",
+      "reactZh": "少拿好聽話敷衍我，你真懂門道再來誇。"
+    },
+    {
+      "id": "b",
+      "choiceZh": "聽起來你近來過得挺自在。",
+      "reactZh": "亂世裡自己找點樂子，總比愁眉苦臉強。"
+    },
+    {
+      "id": "c",
+      "choiceZh": "城裡風聲若有異動記得告訴我。",
+      "reactZh": "放心，真有緊要消息我第一個遞到你案頭。"
+    }
+  ],
+  "coldLetters": [
+    {
+      "id": "letter.dc.cold.01",
+      "attitude": "cold",
+      "bodyZh": "新編的霓裳舞正到緊要處，我整日盯著樂師對拍子，暫時抽不出空多聊。"
+    },
+    {
+      "id": "letter.dc.cold.02",
+      "attitude": "cold",
+      "bodyZh": "剛試出半盒梅花香，火候正要仔細看顧，其餘雜事今日便不多問了。"
+    },
+    {
+      "id": "letter.dc.cold.03",
+      "attitude": "cold",
+      "bodyZh": "坊裡曲譜堆滿書案，我正忙著調弦理譜，若無緊要公事不必多寫。"
+    }
+  ],
+  "coldChoices": [
+    {
+      "id": "a",
+      "choiceZh": "既忙便不打擾，先忙正事。",
+      "reactZh": "你倒是識趣，那就各自忙去吧。"
+    },
+    {
+      "id": "b",
+      "choiceZh": "新曲排妥後再聽你說近況。",
+      "reactZh": "到時候若有興致，我自然會寫。"
+    },
+    {
+      "id": "c",
+      "choiceZh": "這幾日確實是我疏忽了。",
+      "reactZh": "知道就好，光說空話可不算數。"
+    }
+  ],
+  "recentLines": {
+    "normal": {
+      "work": [
+        "上回你託辦的差事已照章辦妥，細節我都記清了。",
+        "你要打聽的那條線索已有眉目，別輕易打草驚蛇。"
+      ],
+      "gift": [
+        "你派人送來的{禮物}我收下了，眼光倒不算俗氣。",
+        "這份{禮物}挺別緻，我暫且擺在案頭留著瞧。"
+      ]
+    },
+    "friendly": {
+      "work": [
+        "替你辦完那樁差事後，順道聽見幾句有趣的風聲。",
+        "你交代的事我辦得妥妥貼貼，是不是該記我一功？"
+      ],
+      "gift": [
+        "這份{禮物}正合我心意，看來你平常沒少留神我的喜好。",
+        "收到{禮物}那刻我笑了好久，你倒是越來越懂怎麼討人歡心。"
+      ]
+    },
+    "close": {
+      "work": [
+        "只要是你託付的事，我向來親力親為，絕不假手他人。",
+        "替你跑這趟差事雖費神，可一想到能替你分憂便覺得值得。"
+      ],
+      "gift": [
+        "你挑的{禮物}我收在貼身匣裡，每次見著都想起你的細心。",
+        "旁人送千金我都懶得看，唯獨你這份{禮物}讓我滿心歡喜。"
+      ]
+    }
+  },
+  "mainLineSample": [
+    {
+      "letterNo": 1,
+      "bodyZh": "你讀到這裡，八成又皺著眉。我新折了一枝梅插在窗邊，你猜它往東斜是替誰指路？",
+      "choices": [
+        {
+          "id": "a",
+          "choiceZh": "指著那個最愛操心的人。",
+          "reactZh": "算你反應快，居然肯自己對號入座。"
+        },
+        {
+          "id": "b",
+          "choiceZh": "梅枝向陽罷了，別嚇我。",
+          "reactZh": "嘴硬得挺可愛，那我就先不戳破你了。"
+        }
+      ]
+    },
+    {
+      "letterNo": 2,
+      "bodyZh": "城西茶樓今早都在議論你的動向，人人說得頭頭是道，我聽著卻覺得他們全看走了眼。",
+      "choices": [
+        {
+          "id": "a",
+          "choiceZh": "那在你眼裡我打算做什麼？",
+          "reactZh": "你心裡憋著大主意，只是還沒到亮牌的時候。"
+        },
+        {
+          "id": "b",
+          "choiceZh": "市井傳言聽聽便罷。",
+          "reactZh": "這份沉得住氣的定力，才是你最讓人忌憚的地方。"
+        }
+      ]
+    },
+    {
+      "letterNo": 3,
+      "bodyZh": "午後換了副新蠶絲弦試彈舊曲，彈到第三段忽然走了神，竟然把尾音彈成了輕快小調。",
+      "choices": [
+        {
+          "id": "a",
+          "choiceZh": "看來你今日心情不錯。",
+          "reactZh": "心情好不好，得看你回信寫得夠不夠有意思。"
+        },
+        {
+          "id": "b",
+          "choiceZh": "偶爾換個輕快調子也好。",
+          "reactZh": "連你都這麼說，看來我真該多編幾首輕快曲子。"
+        }
+      ]
+    },
+    {
+      "letterNo": 4,
+      "bodyZh": "席間應酬最耗心神，人人臉上都掛著客套笑臉，唯有想到你這張直率嘴臉才覺得透氣。",
+      "choices": [
+        {
+          "id": "a",
+          "choiceZh": "原來我在你眼裡只是解悶的？",
+          "reactZh": "能叫我卸下防備說實話的人，滿城可找不出第二個。"
+        },
+        {
+          "id": "b",
+          "choiceZh": "累了便早些退席歇著。",
+          "reactZh": "難得聽你說句體貼話，我今夜便早點收琴。"
+        }
+      ]
+    },
+    {
+      "letterNo": 5,
+      "bodyZh": "我新調了一味木質安神香，點起來不甜不膩，聞著倒有幾分像你平日沉穩辦事的氣派。",
+      "choices": [
+        {
+          "id": "a",
+          "choiceZh": "這算是在誇我還是虧我？",
+          "reactZh": "一半誇你穩重，一半虧你太正經，你自己分吧。"
+        },
+        {
+          "id": "b",
+          "choiceZh": "聽著倒是很合我胃口。",
+          "reactZh": "那就替你留著半盒，省得你夜裡翻來覆去睡不好。"
+        }
+      ]
+    },
+    {
+      "letterNo": 6,
+      "bodyZh": "亂世裡人心最難猜，我原以為自己早已看透世情，偏偏遇到你之後總忍不住多問幾句。",
+      "choices": [
+        {
+          "id": "a",
+          "choiceZh": "想問什麼儘管問，我不瞞你。",
+          "reactZh": "這句話我可記住了，往後不准反悔。"
+        },
+        {
+          "id": "b",
+          "choiceZh": "我亦把你當作難得的知己。",
+          "reactZh": "既如此，往後這場風雲局便由咱們並肩看下去。"
+        }
+      ]
+    }
+  ]
+}
