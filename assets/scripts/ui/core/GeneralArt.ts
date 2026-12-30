@@ -98,18 +98,6 @@ export const GeneralArt = {
     },
 };
 
-/**
- * 只借這一種正式圖（開場少年的 Q 版用）：沒有就回 null，不退全身、不回剪影；借到的用 GeneralArt.release 還。
- */
-export async function loadExactArt(id: string, kind: GeneralArtKind): Promise<GeneralArtResult | null> {
-    const result = await GeneralArt.load(id, kind);
-    if (result.isPlaceholder || !result.frame) {
-        GeneralArt.release(result);
-        return null;
-    }
-    return result;
-}
-
 type GeneralArtLoader = Pick<typeof GeneralArt, 'load' | 'release'>;
 
 /**

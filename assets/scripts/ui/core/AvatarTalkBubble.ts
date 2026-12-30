@@ -34,9 +34,6 @@ import { LocalLobbyDialogueProvider, type LobbyDialogueProvider } from '../../co
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
 import { generalGenderOf, borrowAvatarTalkHead } from './GeneralAvatarLoader';
-import { borrowYouthOpeningPortrait } from './YouthPortraitLoader';
-import { clearYouthStandIn, mountYouthStandIn, resolveYouthName } from './YouthStandIn';
-import { avatarTalkHeadKey, loadAvatarTalkHead } from '../../core/systems/AvatarTalkHeadSource';
 import { avatarTalkFrameColor, avatarTalkHeadSize, avatarTalkLeadingPx } from '../../core/systems/AvatarTalkHead';
 
 const BUBBLE_NODE_NAME = 'AvatarTalkBubble';
@@ -60,7 +57,7 @@ const BORDER = new Color(214, 178, 96, 255);
 const TEXT = new Color(250, 240, 214, 255);
 
 /** 節點目前綁的武將；同一節點換人只改這裡 */
-const _boundIds = new WeakMap<Node, { id: string; youth: boolean }>();
+const _boundIds = new WeakMap<Node, string>();
 
 let _provider: LobbyDialogueProvider | null = null;
 let _providerLoading: Promise<void> | null = null;
@@ -69,9 +66,9 @@ let _hideTimer: ReturnType<typeof setTimeout> | null = null;
 /** 泡泡該顯示到的時間點；換頁流程若順手把泡泡關掉，這段時間內會再打開（點掉泡泡或到時間才算真的收） */
 let _holdUntil = 0;
 /** 目前這句泡泡的來源，版面變動（按鈕後來才顯示、頭像被收起）時用來重新擺位 */
-let _current: { anchor: Node; text: string; anchorSig: string; generalId?: string; headKey?: string } | null = null;
+let _current: { anchor: Node; text: string; anchorSig: string; generalId?: string } | null = null;
 /** 說話武將的小 Q 頭快取（id → 圖與框色）；frame 為 null 表示沒有任何可用頭像，泡泡不留頭像位 */
-interface HeadEntry { frame: SpriteFrame | null; color: Color; release?: () => void; /** 少年取不到 Q 版時畫寫名字的暫代像（issue 5478） */ standInName?: string }
+interface HeadEntry { frame: SpriteFrame | null; color: Color; release?: () => void }
 const _headCache = new Map<string, HeadEntry>();
 const _headPending = new Set<string>();
 let _headEpoch = 0;
@@ -147,35 +144,29 @@ function ensureProvider(): void {
         .finally(() => { _providerLoading = null; });
 }
 
-/** 呼叫端明確帶入的頭像身分：youth 為 true 時小頭取少年圖（開場六位少年，issue 5478）；沒帶就是原本的成年頭像 */
-export interface AvatarTalkBindOptions {
-    readonly youth?: boolean;
-}
-
 /**
  * 讓這個頭像節點「點了就說話」。generalId 空白就不綁（沒有武將可說）。
  * 節點需有 UITransform 才收得到點擊（有 Sprite 的頭像都有）。
  */
-export function bindAvatarTalk(node: Node | null | undefined, generalId: string | null | undefined, opts: AvatarTalkBindOptions = {}): void {
+export function bindAvatarTalk(node: Node | null | undefined, generalId: string | null | undefined): void {
     if (!node || !node.isValid || !generalId) return;
     const first = !_boundIds.has(node);
-    // 每次綁定都重寫身分旗標：換人或改綁成成年，不會沿用上一位的少年旗標
-    _boundIds.set(node, { id: generalId, youth: opts.youth === true });
+    _boundIds.set(node, generalId);
     if (!first) return;
     if (!node.getComponent(UITransform)) node.addComponent(UITransform);
     node.on(Node.EventType.TOUCH_END, () => {
-        const bound = _boundIds.get(node);
-        if (bound?.id) showAvatarTalk(node, bound.id, 'greet', { youth: bound.youth });
+        const id = _boundIds.get(node);
+        if (id) showAvatarTalk(node, id);
     });
 }
 
 /** 頭像上暫時沒有人（例如主將空缺）：點了不說話；之後再 bindAvatarTalk 即恢復 */
 export function unbindAvatarTalk(node: Node | null | undefined): void {
-    if (node && _boundIds.has(node)) _boundIds.set(node, { id: '', youth: false });
+    if (node && _boundIds.has(node)) _boundIds.set(node, '');
 }
 
 /** 立即讓某位武將在頭像節點旁說一句（也供測試與其他入口呼叫）。回傳實際說的結果。 */
-export function showAvatarTalk(anchor: Node, generalId: string, situation: AvatarTalkSituation = 'greet', opts: AvatarTalkBindOptions = {}): AvatarTalkResult {
+export function showAvatarTalk(anchor: Node, generalId: string, situation: AvatarTalkSituation = 'greet'): AvatarTalkResult {
     // 未滿 5 歲的孩子：改出童言童語＋小動作（新手樂趣 FUN-01，PROG-2-10177），不走成人台詞
     if (tryToddlerBarkTap(anchor, generalId)) return { kind: 'cooldown' };
     ensureProvider();
@@ -190,7 +181,7 @@ export function showAvatarTalk(anchor: Node, generalId: string, situation: Avata
     services().dialogue.prefetch(generalId, 'avatar-tap');
     const name = services().session.roster.find((general) => general.id === generalId)?.name;
     const text = name ? services().i18n.t('ui.avatarTalk.format', name, result.text) : result.text;
-    presentBubble(anchor, text, AVATAR_TALK_HOLD_SEC, generalId, opts.youth === true);
+    presentBubble(anchor, text, AVATAR_TALK_HOLD_SEC, generalId);
     // AI 快取來的新台詞：沿用既有「有感而發」成就（同句、每日上限、友誼加成都在 recordInsightDialogue 裡判）
     if (result.source === 'cache') void applyInsightFromDialogue(generalId, result.text, name ?? generalId);
     return result;
@@ -358,10 +349,10 @@ function avoidRects(root: Node, anchor: Node | null, bubble: Node, info: CanvasI
  */
 /** 目前這句泡泡要帶的小 Q 頭（已載入且有圖才有） */
 function currentHead(): HeadEntry | null {
-    const key = _current?.headKey;
-    if (!key) return null;
-    const entry = _headCache.get(key);
-    return entry?.frame || entry?.standInName !== undefined ? entry : null;
+    const id = _current?.generalId;
+    if (!id) return null;
+    const entry = _headCache.get(id);
+    return entry?.frame ? entry : null;
 }
 
 /** 依泡泡矩形擺頭像與金框（沒有頭像就整組隱藏） */
@@ -376,22 +367,14 @@ function paintHead(bubble: Node, rect: { width: number }, head: HeadEntry | null
     if (!headNode || !ringNode) return;
     headNode.active = !!head;
     ringNode.active = !!head;
-    if (!head) { clearYouthStandIn(headNode); return; }
+    if (!head?.frame) return;
     const size = avatarTalkHeadSize(currentStyle().fontSize);
     const x = -rect.width / 2 + PADDING + size / 2;
     headNode.setPosition(x, 0, 0);
     headNode.getComponent(UITransform)!.setContentSize(size, size);
     const spriteNode = headNode.getChildByName(HEAD_SPRITE_NODE)!;
-    if (head.frame) {
-        clearYouthStandIn(headNode);
-        spriteNode.active = true;
-        spriteNode.getComponent(UITransform)!.setContentSize(size, size);
-        spriteNode.getComponent(Sprite)!.spriteFrame = head.frame;
-    } else {
-        // 少年取不到 Q 版：寫名字的圓底暫代像（不留成年圖；名字太長在小頭裡縮字）
-        spriteNode.active = false;
-        mountYouthStandIn(headNode, size, size, head.standInName ?? '');
-    }
+    spriteNode.getComponent(UITransform)!.setContentSize(size, size);
+    spriteNode.getComponent(Sprite)!.spriteFrame = head.frame;
     ringNode.setPosition(x, 0, 0);
     const g = ringNode.getComponent(Graphics)!;
     g.clear();
@@ -408,25 +391,21 @@ function frameColorOf(gender?: string | null): Color {
 }
 
 /** 載入說話武將的小 Q 頭；載好後若還是同一位武將的泡泡，就重擺一次把頭像位留出來 */
-function loadHeadFor(generalId: string, youth: boolean, key: string): void {
-    if (_headCache.has(key) || _headPending.has(key)) return;
-    _headPending.add(key);
+function loadHeadFor(generalId: string): void {
+    if (_headCache.has(generalId) || _headPending.has(generalId)) return;
+    _headPending.add(generalId);
     const epoch = _headEpoch;
-    // 呼叫端明確帶 youth（開場少年，issue 5478）才取少年圖；沒帶就取原本成年頭像。快取鍵已依身分分開。
-    Promise.all([loadAvatarTalkHead(generalId, youth, { youth: borrowYouthOpeningPortrait, adult: borrowAvatarTalkHead }), generalGenderOf(generalId), youth ? resolveYouthName(generalId) : Promise.resolve('')])
-        .then(([art, gender, name]) => {
+    Promise.all([borrowAvatarTalkHead(generalId), generalGenderOf(generalId)])
+        .then(([art, gender]) => {
             // 泡泡已收掉：晚到的圖當場還
             if (epoch !== _headEpoch) { art?.release(); return; }
-            // 少年頁沒拿到 Q 版（art 為 null）：改畫寫名字的暫代像，絕不退回成年圖
-            // 名字拿不到就空字串（只畫圓底），絕不把 id 畫上去
-            const standInName = youth && !art ? name : undefined;
-            _headCache.set(key, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release, standInName });
+            _headCache.set(generalId, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release });
         })
-        .catch(() => { if (epoch === _headEpoch) _headCache.set(key, { frame: null, color: frameColorOf(undefined), standInName: youth ? '' : undefined }); })
+        .catch(() => { if (epoch === _headEpoch) _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
         .finally(() => {
             if (epoch !== _headEpoch) return;
-            _headPending.delete(key);
-            if (_current?.headKey === key) refreshBubble(true);
+            _headPending.delete(generalId);
+            if (_current?.generalId === generalId) refreshBubble(true);
         });
 }
 
@@ -475,16 +454,15 @@ function anchorSignature(rect: CenterRect): string {
     return [rect.x, rect.y, rect.width, rect.height].map((v) => Math.round(v)).join(',');
 }
 
-function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK_HOLD_SEC, generalId?: string, youth = false): void {
+function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK_HOLD_SEC, generalId?: string): void {
     const root = rootOf(anchor);
     if (!root || !anchor.getComponent(UITransform)) return;
     const bubble = ensureBubble(root);
     const info = canvasInfo(root);
     const anchorRect = centeredRect(root, anchor, info)!;
-    const headKey = generalId ? avatarTalkHeadKey(generalId, youth) : undefined;
-    _current = { anchor, text, anchorSig: anchorSignature(anchorRect), generalId, headKey };
-    dropHeads(headKey);
-    if (generalId && headKey) loadHeadFor(generalId, youth, headKey);
+    _current = { anchor, text, anchorSig: anchorSignature(anchorRect), generalId };
+    dropHeads(generalId);
+    if (generalId) loadHeadFor(generalId);
     layoutBubble(root, bubble, anchorRect, text, avoidRects(root, anchor, bubble, info), info);
 
     bubble.active = true;
