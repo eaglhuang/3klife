@@ -1,0 +1,162 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index fbae0faf1..608a8ba9a 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -3297,3 +3297,3 @@ export class BattleUIBridge {
+   private _tellPrisonerGear(): void {
+-    const lines = showPrisonerGearNotices(services().session.consumePrisonerGearNotices());
++    const lines = [...showPrisonerGearNotices(services().session.consumePrisonerGearNotices()), ...services().session.takeGearReleaseNotices()];
+     for (const line of lines) this.appendLog(line);
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index cde85f0e8..c5c063b91 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -4217,2 +4217,3 @@ export class GameSession implements AcademyRecordPort {
+         let changed = false;
++        const freed: string[] = [];
+         const next = this._inventoryRecords.map((record): InventoryRecord => {
+@@ -4220,2 +4221,3 @@ export class GameSession implements AcademyRecordPort {
+             changed = true;
++            if (record.Item_Type === 'OTHER' && gearBindOn() && !freed.includes(record.equippedBy)) freed.push(record.equippedBy);
+             return record.Item_Type === 'SPIRIT_CARD'
+@@ -4225,4 +4227,16 @@ export class GameSession implements AcademyRecordPort {
+         if (changed) this._inventoryRecords = next;
++        // 裝備卸不下來（?gearBind=1）：陣亡的人身上裝備回倉庫，要有一句提示（只記名字，由畫面取走）
++        for (const id of freed) {
++            const name = this._roster.getAll().find((g) => g.id === id)?.name ?? id;
++            this._gearReleaseNotices.push(services().i18n.tr('ui.gear_bind.released_dead', GEAR_BIND_TEXT['ui.gear_bind.released_dead'], name));
++        }
++    }
++
++    /** 取走「陣亡武將的裝備回倉庫」提示（?gearBind=1 才會有）；取走即清空 */
++    public takeGearReleaseNotices(): string[] {
++        return this._gearReleaseNotices.splice(0);
+     }
+ 
++    private _gearReleaseNotices: string[] = [];
++
+     /** 退役武將身上的虎符收回倉庫（改由君主持有，不降忠誠），每張發一句提示。不存檔；tallyReclaim 關著時不做 */
+diff --git a/assets/scripts/core/systems/GearBind.ts b/assets/scripts/core/systems/GearBind.ts
+index 289884a3c..3961752b5 100644
+--- a/assets/scripts/core/systems/GearBind.ts
++++ b/assets/scripts/core/systems/GearBind.ts
+@@ -29,2 +29,3 @@ export const GEAR_BIND_TEXT = Object.freeze({
+     'ui.gear_bind.swapped': '舊的「{0}」已分解，退回：{1}',
++    'ui.gear_bind.released_dead': '{0}陣亡，身上的裝備已回倉庫。',
+ } as const);
+diff --git a/i18n-requests/1228-gear-bind.json b/i18n-requests/1228-gear-bind.json
+index f0cd190be..752b4d18e 100644
+--- a/i18n-requests/1228-gear-bind.json
++++ b/i18n-requests/1228-gear-bind.json
+@@ -107,4 +107,11 @@
+       "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.released_dead",
++      "zhTW": "{0}陣亡，身上的裝備已回倉庫。",
++      "screen": "戰後提示",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/i18n-requests/PROG-gearbind-release.json b/i18n-requests/PROG-gearbind-release.json
+new file mode 100644
+index 000000000..00eafed01
+--- /dev/null
++++ b/i18n-requests/PROG-gearbind-release.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-gearbind-release（裝備卸不下來：陣亡武將裝備回倉庫的提示，?gearBind=1）",
++  "requests": [
++    {
++      "key": "ui.gear_bind.released_dead",
++      "zhTW": "{0}陣亡，身上的裝備已回倉庫。",
++      "screen": "戰後提示",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-gearbind-release.translations.json b/i18n-requests/PROG-gearbind-release.translations.json
+new file mode 100644
+index 000000000..5d551b370
+--- /dev/null
++++ b/i18n-requests/PROG-gearbind-release.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "PROG-gearbind-release",
++  "note": "Translator-ready texts for the requests in PROG-gearbind-release.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.gear_bind.released_dead": "{0}陨落，身上的装备已回仓库。"
++    },
++    "en": {
++      "ui.gear_bind.released_dead": "{0} has fallen; the gear they wore has returned to the storehouse."
++    },
++    "ja": {
++      "ui.gear_bind.released_dead": "{0}は討死し、身につけていた装備は倉庫に戻った。"
++    }
++  }
++}
+diff --git a/tests/GearBindReleaseNotice.test.ts b/tests/GearBindReleaseNotice.test.ts
+new file mode 100644
+index 000000000..a3a7ba7c4
+--- /dev/null
++++ b/tests/GearBindReleaseNotice.test.ts
+@@ -0,0 +1,53 @@
++/** 裝備卸不下來（?gearBind=1）：陣亡武將裝備回倉庫要有一句提示；關著不出提示、卸下照舊可用 */
++import { assert, TestSuite } from './TestRunner';
++import { gear, general, sessionWith, withBind } from './GearBind.test';
++import type { GameSession } from '../assets/scripts/core/managers/GameSession';
++
++type Internal = { _releaseGearOfInactiveGenerals(): void };
++
++function deadSetup(): GameSession {
++    return sessionWith(
++        [gear('a', 'R', { equippedBy: 'dead', slotId: 'WEAPON' }), gear('c', 'R', { equippedBy: 'g1', slotId: 'WEAPON' })],
++        [general('g1'), general('dead', { name: '張三', status: 'dead' })],
++    );
++}
++
++export function createGearBindReleaseNoticeSuite(): TestSuite {
++    const suite = new TestSuite('裝備卸不下來：陣亡提示');
++
++    suite.test('開著：陣亡武將的裝備回倉庫，提示含名字，取走一次就清空', async () => {
++        const session = deadSetup();
++        await withBind(() => {
++            (session as unknown as Internal)._releaseGearOfInactiveGenerals();
++            const notes = session.takeGearReleaseNotices();
++            assert.equals(1, notes.length);
++            assert.isTrue(notes[0].includes('張三'));
++            assert.equals(0, session.takeGearReleaseNotices().length);
++        });
++        assert.isTrue(session.inventoryRecords.find((r) => r.Inventory_ID === 'a')!.equippedBy === null);
++    });
++
++    suite.test('關著：同樣回倉庫，但不出提示（行為照舊）', () => {
++        const session = deadSetup();
++        (session as unknown as Internal)._releaseGearOfInactiveGenerals();
++        assert.equals(0, session.takeGearReleaseNotices().length);
++        assert.isTrue(session.inventoryRecords.find((r) => r.Inventory_ID === 'a')!.equippedBy === null);
++    });
++
++    suite.test('關著：卸下鈕照舊可用（unequipGear 成功）', () => {
++        const session = sessionWith([gear('a', 'R', { equippedBy: 'g1', slotId: 'WEAPON' })]);
++        const result = session.unequipGear('g1', 'WEAPON');
++        assert.isTrue(result.ok);
++    });
++
++    suite.test('開著：卸下被擋（BOUND），裝備仍在身上', async () => {
++        const session = sessionWith([gear('a', 'R', { equippedBy: 'g1', slotId: 'WEAPON' })]);
++        await withBind(() => {
++            const result = session.unequipGear('g1', 'WEAPON');
++            assert.isTrue(result.ok === false);
++        });
++        assert.equals('g1', session.inventoryRecords.find((r) => r.Inventory_ID === 'a')!.equippedBy ?? '');
++    });
++
++    return suite;
++}

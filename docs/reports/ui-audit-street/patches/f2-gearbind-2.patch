@@ -1,0 +1,65 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c5c063b91..72b1ae274 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -4229,4 +4229,5 @@ export class GameSession implements AcademyRecordPort {
+         for (const id of freed) {
+-            const name = this._roster.getAll().find((g) => g.id === id)?.name ?? id;
+-            this._gearReleaseNotices.push(services().i18n.tr('ui.gear_bind.released_dead', GEAR_BIND_TEXT['ui.gear_bind.released_dead'], name));
++            const dead = this._roster.getAll().find((g) => g.id === id);
++            if (dead?.status !== 'dead') continue; // 離隊、退役（導師卡）不是陣亡，不出這句
++            this._gearReleaseNotices.push(services().i18n.tr('ui.gear_bind.released_dead', GEAR_BIND_TEXT['ui.gear_bind.released_dead'], dead.name));
+         }
+diff --git a/i18n-requests/1228-gear-bind.json b/i18n-requests/1228-gear-bind.json
+index 752b4d18e..f0cd190be 100644
+--- a/i18n-requests/1228-gear-bind.json
++++ b/i18n-requests/1228-gear-bind.json
+@@ -107,11 +107,4 @@
+       "note": "裝備規則文字"
+-    },
+-    {
+-      "key": "ui.gear_bind.released_dead",
+-      "zhTW": "{0}陣亡，身上的裝備已回倉庫。",
+-      "screen": "戰後提示",
+-      "maxWidth": 40,
+-      "note": "裝備規則文字"
+     }
+   ]
+-}
++}
+\ No newline at end of file
+diff --git a/tests/GearBind.test.ts b/tests/GearBind.test.ts
+index 2021e7d61..afd00a0cb 100644
+--- a/tests/GearBind.test.ts
++++ b/tests/GearBind.test.ts
+@@ -343,4 +343,4 @@ export function createGearBindSuite(): TestSuite {
+     suite.test('翻譯申請檔和繁中後備一致', () => {
+-        const file = path.join(__dirname, '..', 'i18n-requests', '1228-gear-bind.json');
+-        const asked = new Map((JSON.parse(fs.readFileSync(file, 'utf8')).requests as Array<{ key: string; zhTW: string }>).map((r) => [r.key, r.zhTW]));
++        const files = ['1228-gear-bind.json', 'PROG-gearbind-release.json'].map((f) => path.join(__dirname, '..', 'i18n-requests', f));
++        const asked = new Map(files.flatMap((file) => (JSON.parse(fs.readFileSync(file, 'utf8')).requests as Array<{ key: string; zhTW: string }>).map((r) => [r.key, r.zhTW] as const)));
+         for (const [key, zh] of Object.entries(GEAR_BIND_TEXT)) assert.equals(zh, asked.get(key));
+diff --git a/tests/GearBindReleaseNotice.test.ts b/tests/GearBindReleaseNotice.test.ts
+index a3a7ba7c4..67f8aa42c 100644
+--- a/tests/GearBindReleaseNotice.test.ts
++++ b/tests/GearBindReleaseNotice.test.ts
+@@ -29,2 +29,19 @@ export function createGearBindReleaseNoticeSuite(): TestSuite {
+ 
++    suite.test('開著：離開名冊（欠薪離隊）的武將，裝備回倉庫但不出「陣亡」提示', async () => {
++        const session = sessionWith([gear('a', 'R', { equippedBy: 'gone', slotId: 'WEAPON' })], [general('g1')]);
++        await withBind(() => {
++            (session as unknown as Internal)._releaseGearOfInactiveGenerals();
++            assert.equals(0, session.takeGearReleaseNotices().length);
++        });
++        assert.isTrue(session.inventoryRecords.find((r) => r.Inventory_ID === 'a')!.equippedBy === null);
++    });
++
++    suite.test('開著：退役成導師卡的武將，裝備回倉庫但不出「陣亡」提示', async () => {
++        const session = sessionWith([gear('a', 'R', { equippedBy: 'm', slotId: 'WEAPON' })], [general('g1'), general('m', { isMentorCard: true })]);
++        await withBind(() => {
++            (session as unknown as Internal)._releaseGearOfInactiveGenerals();
++            assert.equals(0, session.takeGearReleaseNotices().length);
++        });
++    });
++
+     suite.test('關著：同樣回倉庫，但不出提示（行為照舊）', () => {
