@@ -220,3 +220,56 @@ export function detailWindowLayout(wantedBodyHeight: number, hostHeight: number,
         bodyHeight: Math.min(wantedBodyHeight, height - head - foot),
     };
 }
+
+/**
+ * 深色 skin 頁（黑底＋黃字＋紅鈕）換白瓷皮的白名單，只比 screenId 全字相等（issue 5484）。
+ * 榮譽牆的 nurture-flow-default 也被其他 screen 共用：那些不在此表，不受影響。
+ */
+export const PORCELAIN_RESKIN_SCREENS: ReadonlySet<string> = new Set([
+    'job-change-screen',
+    'spirit-codex-screen',
+    'mercenary-panel-screen',
+    'oath-hall-screen',
+    'relation-graph-screen',
+    'wish-altar-screen',
+    'honor-wall-panel-screen',
+]);
+
+/** 換皮一律明確指定白瓷（傭兵頁的 screen scope 是 titan，不能沿用） */
+export const RESKIN_MATERIAL = 'porcelain';
+
+export function isPorcelainReskinScreen(screenId: string): boolean {
+    return !!screenId && PORCELAIN_RESKIN_SCREENS.has(screenId);
+}
+
+export type ReskinColorRole = 'dark' | 'red' | 'gold';
+
+/** 依畫好的顏色判斷角色：黑底（每通道 ≤ 0x2A）、紅鈕（紅色系）、黃字（secondaryLight 類）；其他回 null */
+export function reskinColorRole(c: { r: number; g: number; b: number }): ReskinColorRole | null {
+    if (Math.max(c.r, c.g, c.b) <= 0x2a) return 'dark';
+    if (c.r >= 0x80 && c.g * 2 <= c.r && c.b * 2 <= c.r) return 'red';
+    if (c.r >= 0xd0 && c.g >= 0xb0 && c.b <= 0x90) return 'gold';
+    return null;
+}
+
+/** 紅鈕依節點名分底板：關閉、取消、返回等次要鈕用 sub，其餘用 main */
+export function reskinButtonKind(nodeName: string): 'main' | 'sub' {
+    return /close|cancel|back|dismiss|secondary|(^|[-_.])sub($|[-_.])/i.test(nodeName) ? 'sub' : 'main';
+}
+
+/** 全螢幕遮罩、背景幕不換白瓷（只留半透明暗幕），依節點名排除（issue 5484） */
+export function isReskinBackdropName(nodeName: string): boolean {
+    return /backdrop|mask|overlay|scrim|dimmer|shade/i.test(nodeName);
+}
+
+/** 黃字（或深字）要換成「最近底板」的字色：按鈕板用該 kind 的 ink，panel 板用 panel ink；不在任何板上（暗幕）回 null＝保留原色 */
+export function reskinLabelInk(plateKind: string | null, spec: MaterialSpec): string | null {
+    if (!plateKind) return null;
+    const kind = plateKind as MaterialKind;
+    return materialInk(spec, kind, 'normal').color;
+}
+
+/** 板上保留可見的子節點：有圖、沒有文字、底色不是黑／紅（頭像等）。其餘非標籤子節點照舊被底板停用（issue 5484：關係圖頭像被藏掉） */
+export function reskinKeepChild(child: { hasLabel: boolean; hasImage: boolean; role: ReskinColorRole | null }): boolean {
+    return !child.hasLabel && child.hasImage && child.role === null;
+}

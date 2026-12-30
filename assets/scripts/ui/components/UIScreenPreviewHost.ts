@@ -12,6 +12,7 @@ import { UCUFLogger, LogCategory } from '../core/UCUFLogger';
 import { hostRebuildsInPlace, orientationReloadHandlesCurrentScene } from '../core/OrientationSceneReload';
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
+import { dressPorcelainReskin } from '../core/LobbyMaterialSkin';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
 import { applyNodeOverrides, needsOrientationRebuild, remountIfOrientationMoved, pickNodeOverrides, type Orientation } from '../core/OrientationRegions';
 
@@ -264,6 +265,8 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             if (!this._isHostUsable()) return;
             await this._loadDefaultFragments(screen);
             if (!this._isHostUsable()) return;
+            // 深色 skin 頁（白名單 screenId）在節點建好後換白瓷皮；之後列表重繪、翻頁也由 LobbyMaterialSkin 監聽補掛
+            void dressPorcelainReskin(screenId, this.node);
             await this._installSyncedInteractionSidecars(screenId, screen);
             if (!this._isHostUsable()) return;
             this._currentScreenId = screenId;
@@ -326,6 +329,16 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
                 this.onOrientationRebuilt?.(screenId, info.orientation);
             });
         });
+    }
+
+    private _reskinClock = 0;
+    /** 列表重繪會把黃字寫回節點（節點重用、不觸發加子節點）：白名單頁每 0.5 秒重掛一次換皮，非白名單頁立即返回 */
+    protected update(dt: number): void {
+        if (!this._currentScreenId) return;
+        this._reskinClock += dt;
+        if (this._reskinClock < 0.5) return;
+        this._reskinClock = 0;
+        void dressPorcelainReskin(this._currentScreenId, this.node);
     }
 
     onDestroy(): void {

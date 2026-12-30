@@ -73,6 +73,9 @@ export class MaterialPlate extends Component {
         void this.refresh();
     }
 
+    /** 底板種類（黃字依最近底板決定字色用） */
+    get plateKind(): PlateKind { return this._opts.kind; }
+
     get state(): MaterialState {
         if (this._opts.disabled) return 'disabled';
         return this._pressed ? 'pressed' : 'normal';
