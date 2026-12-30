@@ -1,0 +1,166 @@
+diff --git a/assets/scripts/core/systems/GeneralArtPaths.ts b/assets/scripts/core/systems/GeneralArtPaths.ts
+index 61ec01c32..cc9de4c92 100644
+--- a/assets/scripts/core/systems/GeneralArtPaths.ts
++++ b/assets/scripts/core/systems/GeneralArtPaths.ts
+@@ -8,2 +8,6 @@
+ 
++import { ADULT_ONLY_AGE } from '../../shared/rules/AgeGate';
++import { actualAgeOfId } from './AdultGate';
++import { isAdultArtPath, isYouthId, youthPortraitKinds } from './YouthPortraitArt';
++
+ /** 全遊戲可讀取的武將圖種類：全身、戰鬥立繪、半身、頭像、Q 版全身、Q 頭、學生造型。 */
+@@ -87,2 +91,17 @@ function fill(template: string, generalId: string): string {
+ 
++/**
++ * 咽喉：實際年齡未滿 18 時，成年種類（全身／戰鬥／半身／頭像）只給 Q 版（少年對照表；魯肅長鬍不給 qhead）。
++ * 成年與年齡不明不走這裡，回傳與改前逐字相同。
++ */
++function isMinorAgeId(id: string): boolean {
++    const age = actualAgeOfId(id);
++    return typeof age === 'number' && Number.isFinite(age) && age < ADULT_ONLY_AGE;
++}
++
++function minorSafeCandidates(id: string, kind: 'full' | 'battle' | 'bust' | 'avatar'): string[] {
++    const q: readonly GeneralArtKind[] = isYouthId(id) ? youthPortraitKinds(id) : ['qhead', 'chibi'];
++    const kinds = kind === 'bust' || kind === 'avatar' ? q.filter((k) => k !== 'chibi') : q;
++    return kinds.flatMap((k) => (k === 'full' ? _config.portrait : _config[k]).map((t) => fill(t, id))).filter((p) => !isAdultArtPath(p));
++}
++
+ /** 立繪候選路徑（依序嘗試）。可傳武將 id 或 portraitKey。 */
+@@ -90,2 +109,3 @@ export function portraitCandidates(idOrPortraitKey: string): string[] {
+     const id = generalIdFromKey(idOrPortraitKey);
++    if (isMinorAgeId(id)) return minorSafeCandidates(id, 'full');
+     return _config.portrait.map((t) => fill(t, id));
+@@ -127,2 +147,3 @@ export function bustCandidates(idOrPortraitKey: string): string[] {
+     const id = generalIdFromKey(idOrPortraitKey);
++    if (isMinorAgeId(id)) return minorSafeCandidates(id, 'bust');
+     return _config.bust.map((t) => fill(t, id));
+@@ -133,2 +154,3 @@ export function battleCandidates(idOrPortraitKey: string): string[] {
+     const id = generalIdFromKey(idOrPortraitKey);
++    if (isMinorAgeId(id)) return minorSafeCandidates(id, 'battle');
+     return _config.battle.map((t) => fill(t, id));
+@@ -139,2 +161,5 @@ export function generalArtCandidates(idOrPortraitKey: string, kind: GeneralArtKi
+     const id = generalIdFromKey(idOrPortraitKey);
++    if (kind !== 'chibi' && kind !== 'qhead' && kind !== 'student' && isMinorAgeId(id)) {
++        return minorSafeCandidates(id, kind);
++    }
+     const templates = kind === 'full' ? _config.portrait : _config[kind];
+@@ -165,2 +190,3 @@ export function avatarCandidates(idOrPortraitKey: string): string[] {
+     const id = generalIdFromKey(idOrPortraitKey);
++    if (isMinorAgeId(id)) return minorSafeCandidates(id, 'avatar');
+     return _config.avatar.map((t) => fill(t, id));
+diff --git a/assets/scripts/ui/life/StreetResidents.ts b/assets/scripts/ui/life/StreetResidents.ts
+index 874933a2c..8826a60a9 100644
+--- a/assets/scripts/ui/life/StreetResidents.ts
++++ b/assets/scripts/ui/life/StreetResidents.ts
+@@ -40,3 +40,4 @@ export function residentOccupation(id: string): string {
+ export function residentHeadPath(id: string): string | null {
+-    if (OFFICIAL_AVATAR_IDS.indexOf(id) >= 0) return `${generalArtCandidates(id, 'avatar')[0]}/texture`;
++    const official = OFFICIAL_AVATAR_IDS.indexOf(id) >= 0 ? generalArtCandidates(id, 'avatar')[0] : undefined;
++    if (official) return `${official}/texture`;
+     if (OWN_QHEAD_BY_ID[id]) return `life/street/npc_qheads/${OWN_QHEAD_BY_ID[id]}/texture`;
+diff --git a/tests/MinorCandidatesChokepoint.test.ts b/tests/MinorCandidatesChokepoint.test.ts
+new file mode 100644
+index 000000000..0f1a4230a
+--- /dev/null
++++ b/tests/MinorCandidatesChokepoint.test.ts
+@@ -0,0 +1,99 @@
++/**
++ * MinorCandidatesChokepoint.test.ts — 候選路徑咽喉（GeneralArtPaths）未滿 18 時不給成年圖（總PM 裁定）headless 測試
++ *
++ * 鎖住：成年與年齡 undefined 的候選陣列與改前逐字相同；未滿 18 的候選陣列不含任何成年路徑；
++ * 魯肅（長鬍子）不給 qhead；純 Q 版路徑可留。每案例跑完還原年齡來源。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
++import {
++    avatarCandidates, battleCandidates, bustCandidates, defaultGeneralArtPaths, generalArtCandidates, portraitCandidates,
++} from '../assets/scripts/core/systems/GeneralArtPaths';
++import { isAdultArtPath } from '../assets/scripts/core/systems/YouthPortraitArt';
++
++/** 改前的成年候選（預設樣板展開）：與咽喉改動前的回傳一致 */
++function adultExpected(id: string, field: 'portrait' | 'bust' | 'avatar' | 'battle'): string[] {
++    const file = id.replace(/-/g, '_');
++    return defaultGeneralArtPaths()[field].map((t) => t.replace(/\{file\}/g, file).replace(/\{id\}/g, id));
++}
++
++/** 全部四種成年候選（立繪、半身、頭像、戰鬥）＋經 generalArtCandidates 的成年種類 */
++function adultKindLists(id: string): string[][] {
++    return [
++        portraitCandidates(id),
++        bustCandidates(id),
++        avatarCandidates(id),
++        battleCandidates(id),
++        generalArtCandidates(id, 'full'),
++        generalArtCandidates(id, 'bust'),
++        generalArtCandidates(id, 'avatar'),
++        generalArtCandidates(id, 'battle'),
++    ];
++}
++
++/** 換年齡來源，跑完一定還原 */
++function withAges(ages: Record<string, number | undefined> | null, run: () => void): void {
++    setActualAgeSource(ages === null ? null : (id) => ages[id]);
++    try {
++        run();
++    } finally {
++        setActualAgeSource(null);
++    }
++}
++
++export function createMinorCandidatesChokepointSuite(): TestSuite {
++    const suite = new TestSuite('MinorCandidatesChokepoint (候選路徑咽喉未滿 18)');
++
++    suite.test('成年與年齡不明：立繪／半身／頭像／戰鬥候選與改前逐字相同', () => {
++        for (const ages of [null, { 'cao-cao': 40 }, { 'cao-cao': undefined }, { 'cao-cao': 18 }]) {
++            withAges(ages, () => {
++                assert.equals(JSON.stringify(adultExpected('cao-cao', 'portrait')), JSON.stringify(portraitCandidates('cao-cao')), '立繪');
++                assert.equals(JSON.stringify(adultExpected('cao-cao', 'bust')), JSON.stringify(bustCandidates('cao-cao')), '半身');
++                assert.equals(JSON.stringify(adultExpected('cao-cao', 'avatar')), JSON.stringify(avatarCandidates('cao-cao')), '頭像');
++                assert.equals(JSON.stringify(adultExpected('cao-cao', 'battle')), JSON.stringify(battleCandidates('cao-cao')), '戰鬥');
++                assert.equals(JSON.stringify(adultExpected('cao-cao', 'portrait')), JSON.stringify(generalArtCandidates('cao-cao', 'full')), 'full');
++            });
++        }
++    });
++
++    suite.test('未滿 18（非少年名單）：四種成年候選不含任何成年路徑，且只剩 Q 版或空', () => {
++        withAges({ 'lu-bu': 16 }, () => {
++            for (const list of adultKindLists('lu-bu')) {
++                for (const p of list) assert.isTrue(!isAdultArtPath(p), `不應含成年路徑：${p}`);
++                assert.isTrue(list.every((p) => p.indexOf('/qhead/') >= 0 || p.indexOf('/chibi/') >= 0), `只能是 Q 版：${list.join(',')}`);
++            }
++            assert.equals('sprites/generals/qhead/lu_bu_qhead', avatarCandidates('lu-bu')[0], '頭像改用 Q 頭');
++        });
++    });
++
++    suite.test('未滿 18（六少年）：趙雲 Q 頭；郭嘉無 Q 版則空；魯肅不給任何含 lu_su 的 qhead', () => {
++        withAges({ 'zhao-yun': 15, 'guo-jia': 15, 'lu-su': 15, 'sun-shang-xiang': 15 }, () => {
++            assert.equals('sprites/generals/qhead/zhao_yun_qhead', avatarCandidates('zhao-yun')[0], '趙雲頭像用 Q 頭');
++            for (const id of ['guo-jia', 'lu-su', 'sun-shang-xiang']) {
++                for (const list of adultKindLists(id)) {
++                    for (const p of list) assert.isTrue(!isAdultArtPath(p), `${id} 不應含成年路徑：${p}`);
++                }
++            }
++            assert.equals(0, avatarCandidates('guo-jia').length, '郭嘉無 Q 版，頭像候選為空');
++            assert.equals(0, avatarCandidates('lu-su').length, '魯肅（長鬍子）不給 qhead');
++            assert.equals(0, portraitCandidates('lu-su').length, '魯肅立繪候選為空');
++        });
++    });
++
++    suite.test('未滿 18 的 alias（舊 id）也要擋：以名冊年齡判定，不以舊 id 漏判', () => {
++        withAges({ 'cao-yan': 15, 'cai-yan': 15 }, () => {
++            for (const list of adultKindLists('cai-yan')) {
++                for (const p of list) assert.isTrue(!isAdultArtPath(p), `蔡琰不應含成年路徑：${p}`);
++            }
++        });
++    });
++
++    suite.test('測試樁還原：年齡來源清空後回到成年原樣', () => {
++        withAges({ 'lu-bu': 16 }, () => {
++            assert.isTrue(!isAdultArtPath(avatarCandidates('lu-bu')[0]), '未滿 18 時無成年路徑');
++        });
++        assert.equals(JSON.stringify(adultExpected('lu-bu', 'avatar')), JSON.stringify(avatarCandidates('lu-bu')), '還原後與改前相同');
++    });
++
++    return suite;
++}
