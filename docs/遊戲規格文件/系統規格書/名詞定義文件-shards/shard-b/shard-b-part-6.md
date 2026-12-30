@@ -12,7 +12,7 @@
 | 天命波動 | Fate_Wave | LUK 對 EP 隨機修正 |
 | 紫色因子 | Purple_Gene | 天命因子 |
 | 天命重置 | Fate_Reset | 重 roll 天命波動 |
-| 種母 | Breeding_Mother | 高 LUK 女性配種母體 |
+| 種母 | Breeding_Mother | 高 LUK 女性生子母體 |
 
 ### 留存系統
 | 名詞 | 代碼/Key | 定義 |

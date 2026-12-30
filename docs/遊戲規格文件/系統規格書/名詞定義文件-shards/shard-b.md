@@ -131,7 +131,7 @@
 | 標籤庫 | Tag_Pool / Gene_Dictionary | 共用因子定義字典 |
 | Discovery_Level | Discovery_Level | UI 可見的等級門檻 |
 | TP 折扣 | TP_Discount | 綠色因子學習戰法減半 |
-| 洗因子 | Gene_Farming | 大量配種追求特定因子 |
+| 洗因子 | Gene_Farming | 反覆更換傳承師傅追求特定因子 |
 | 純種 | Purebred | 14 人全同因子的極品 |
 | 戰法種子 | Skill_Seed | 綠色因子 |
 | 天命波動 | LUK_Fluctuation | 紫色因子對 EP 的隨機加減 |
@@ -343,7 +343,7 @@
 | 天命波動 | Fate_Wave | LUK 對 EP 隨機修正 |
 | 紫色因子 | Purple_Gene | 天命因子 |
 | 天命重置 | Fate_Reset | 重 roll 天命波動 |
-| 種母 | Breeding_Mother | 高 LUK 女性配種母體 |
+| 種母 | Breeding_Mother | 高 LUK 女性生子母體 |
 
 ### 留存系統
 | 名詞 | 代碼/Key | 定義 |

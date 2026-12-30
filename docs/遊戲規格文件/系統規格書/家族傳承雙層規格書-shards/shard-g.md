@@ -112,14 +112,14 @@
 
 | 新增 | 內容 | 約行數 |
 | --- | --- | --- |
-| `LineageService` | 儀式邏輯：抽因子（父母格只確認家學、不抽因子）、繼承率、保底、跳星（沿用 `FactorInheritance`／`WildGene`）、稀有覺醒、家傳（限非父母夫妻）、名將天賦弱化傳承 | 350 |
+| `LineageService` | 儀式邏輯：抽因子（父母若被選為師傅，與一般師傅規則相同）、繼承率、保底、跳星（沿用 `FactorInheritance`／`WildGene`）、稀有覺醒、家傳（限非父母夫妻）、名將天賦弱化傳承 | 350 |
 | `InnateArt` | 家學奧義：奧義池合併、`sharedMul` 加權抽選、`defaultArtOf`、舊檔補抽 | 190 |
 | 孤兒事件與取名 | `orphan-events.json` 載入、事件觸發頻率上限、取名視窗與重名檢查 | 130 |
 | `LineageConfig`／`FamedTalent` 載入 | fail-fast 載入、`famedTalentDefaultFrom` | 180 |
 | `LineageCompat` | 相性表查表與預覽符號 | 100 |
 | `LineageGraph` | 7 節點關係圖資料（取代 342 行的 `BloodlineGraph`） | 100 |
 | `LineageMigration` | 舊檔遷移、補預設欄位 | 130 |
-| 儀式 UI 與傳承頁 | 儀式畫面（選傳承師、相性預覽、開獎四拍、拜師門、父母格提示）；傳承頁家學欄、結緣家學預覽、出生賀禮揭曉；傳承關係圖重用既有樹元件 | 570 |
+| 儀式 UI 與傳承頁 | 儀式畫面（選傳承師、相性預覽、開獎四拍、拜師門、父母入選提示）；傳承頁家學欄、結緣家學預覽、出生賀禮揭曉；傳承關係圖重用既有樹元件 | 570 |
 | 師門、稱號、年末兩榜 | 師門成立與積分、稱號、榜單 evaluator | 220 |
 | 再育體 | 轉蛋彈窗二選一、再育體建立、`incarnation` | 160 |
 | 資料與 i18n | `lineage-config.json`、`famed-talents.json`、`lineage-compat.json`、`orphan-events.json`、四語系鍵 | 780 |

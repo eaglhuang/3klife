@@ -186,7 +186,7 @@ interface DialogueCacheKey {
 
 - 年齡段：toddler（2～5 歲）、kid（6～11 歲）、teen（12～17 歲）。
 - 性格：Brave、Loyal、Wise、Playful（與學府學員性格同一套）。
-- 父母傳承特質：str、int、lea、pol、cha、luk（取孩子由父母繼承較高的那一項五維）。
+- 兩位傳承師傅的特質：str、int、lea、pol、cha、luk（取孩子由兩位師傅傳承較高的那一項五維；鍵名 `父母傳承特質` 保留，程式在用）。
 - 場景：greet_parent、play、proud、scolded、sleepy、ask。
 - 佔位符只有兩個，程式在顯示時代入：`{parent}`＝孩子對父母的稱呼（爹／娘等），`{name}`＝孩子自己的名字（幼兒常以名字自稱）。
 - 取用：同一格內不重複抽（保留最近 3 句的記憶）；特質沒有對應格時退回同年齡段同性格的任一特質。
