@@ -1,9 +1,9 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "status": "draft-for-user-review",
   "generated_at": "2026-12-30",
   "author": "Antigravity",
-  "description": "武將起始年齡表草案（最常見 60 位；依開局黃巾之亂 184 年與史書生年，保留輩分順序、6 位同窗維持 15 歲、其餘成年 ≥18 歲、每 5 歲一格皆 ≤30%）",
+  "description": "武將遊戲設定年齡表草案（最常見 60 位；保留輩分順序、6 位同窗維持 15 歲、其餘成年登場保底 ≥18 歲、每 5 歲一格皆 ≤30%；另附與 184 年史實生年差距說明）",
   "total_generals": 60,
   "age_distribution_5yr": {
     "15-19": {
@@ -112,7 +112,7 @@
     },
     {
       "id": "cai-yan",
-      "name": "蔡琰",
+      "name": "蔡文姬",
       "starting_age": 15,
       "basis_type": "推估",
       "basis_note": "學府同窗固定 15 歲；史書約 177 年生，配合學府同窗設定。"
@@ -501,6 +501,65 @@
       "starting_age": 50,
       "basis_type": "推估",
       "basis_note": "依總PM指定老將形象給 50 歲（開局 10 年內高齡名單，供使用者裁決）。"
+    }
+  ],
+  "title": "武將遊戲設定年齡表草案（最常見 60 位）",
+  "historical_age_gap_notes": [
+    {
+      "id": "cao-pi",
+      "name": "曹丕",
+      "game_age": 18,
+      "historical_birth": 187,
+      "gap_vs_184": "晚於開局 3 年（未出生，差約 21 歲）",
+      "reason": "遊戲開局即讓曹魏核心二代成年登場，依保底 18 歲規則設定且小於父曹操（30 歲）。"
+    },
+    {
+      "id": "sun-quan",
+      "name": "孫權",
+      "game_age": 18,
+      "historical_birth": 182,
+      "gap_vs_184": "184 年實為 2 歲（差 16 歲）",
+      "reason": "江東核心君主需成年參與互動與勢力運作，保底 18 歲且小於兄孫策（21 歲）。"
+    },
+    {
+      "id": "zhuge-liang",
+      "name": "諸葛亮",
+      "game_age": 18,
+      "historical_birth": 181,
+      "gap_vs_184": "184 年實為 3 歲（差 15 歲）",
+      "reason": "人氣核心軍師需成年登場，保底 18 歲並低於龐統（22 歲）、徐庶（23 歲）。"
+    },
+    {
+      "id": "lu-xun",
+      "name": "陸遜",
+      "game_age": 18,
+      "historical_birth": 183,
+      "gap_vs_184": "184 年實為 1 歲（差 17 歲）",
+      "reason": "江東主力儒將需成年登場，保底 18 歲。"
+    },
+    {
+      "id": "jiang-wei",
+      "name": "姜維",
+      "game_age": 18,
+      "historical_birth": 202,
+      "gap_vs_184": "晚於開局 18 年（未出生，差約 36 歲）",
+      "reason": "跨世代人氣名將，為讓玩家於主線前中期即可接觸，依規則保底 18 歲。"
+    },
+    {
+      "id": "deng-ai",
+      "name": "鄧艾",
+      "game_age": 19,
+      "historical_birth": 197,
+      "gap_vs_184": "晚於開局 13 年（未出生，差約 32 歲）",
+      "reason": "跨世代名將，設 19 歲以略長於姜維（18 歲）維持輩分感。"
+    },
+    {
+      "id": "zhen-ji",
+      "name": "甄姬",
+      "game_age": 20,
+      "historical_birth": 183,
+      "gap_vs_184": "184 年實為 1 歲（差 19 歲）",
+      "reason": "紅顏書信核心滿 18 歲角色，設 20 歲以符合成年紅顏設定且小於長姊甄姜。"
     }
   ]
 }
