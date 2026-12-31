@@ -72,6 +72,39 @@ function resolveTaskLockTracePath(repositoryRoot, taskLockDir = '', tracePath = 
   return path.isAbsolute(candidatePath) ? candidatePath : path.resolve(root, candidatePath);
 }
 
+// Folder snapshot: hashes the sorted list of (relative path, type, size, mtime)
+// for every entry under the folder. File contents are never read, so large
+// folders (assets/...) cost one stat per entry. Trade-off: a same-size edit that
+// keeps mtime is missed; any add, remove, rename, resize or touch is caught.
+function readFolderSnapshot(absoluteDir, relativePath) {
+  const listing = [];
+  let fileCount = 0;
+  const walk = (dir, prefix) => {
+    const names = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const entry of names) {
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const abs = path.join(dir, entry.name);
+      const st = fs.statSync(abs);
+      if (st.isDirectory()) {
+        listing.push(`${rel}/\t0\t${Math.trunc(st.mtimeMs)}`);
+        walk(abs, rel);
+      } else {
+        fileCount += 1;
+        listing.push(`${rel}\t${st.size}\t${Math.trunc(st.mtimeMs)}`);
+      }
+    }
+  };
+  walk(absoluteDir, '');
+  return {
+    path: relativePath,
+    exists: true,
+    kind: 'directory',
+    fileCount,
+    entryCount: listing.length,
+    listingHash: hashBuffer(Buffer.from(listing.join('\n'), 'utf8')),
+  };
+}
+
 function readFileSnapshot(repositoryRoot, filePath) {
   const root = path.resolve(repositoryRoot || PROJECT_ROOT);
   const absolutePath = path.resolve(root, filePath);
@@ -84,6 +117,9 @@ function readFileSnapshot(repositoryRoot, filePath) {
   }
 
   const stats = fs.statSync(absolutePath);
+  if (stats.isDirectory()) {
+    return readFolderSnapshot(absolutePath, relativePath);
+  }
   const content = fs.readFileSync(absolutePath);
   return {
     path: relativePath,

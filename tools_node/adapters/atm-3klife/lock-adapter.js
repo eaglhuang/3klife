@@ -16,6 +16,19 @@ const lockStore = require('../../lib/task-lock-store');
 const { describeLockStaleness } = require('../../lib/lock-staleness');
 const { createLockAdapterConfig } = require('./lock-adapter-config');
 
+// Path-segment aware overlap: equal paths, or one is a folder containing the other.
+// "a/b" does not overlap "a/bc". Backslashes and trailing slashes are normalized.
+function normalizeScopeKey(filePath) {
+    return String(filePath || '').replace(/\\/g, '/').replace(/\/+$/, '');
+}
+
+function scopePathsOverlap(left, right) {
+    const a = normalizeScopeKey(left);
+    const b = normalizeScopeKey(right);
+    if (!a || !b) return false;
+    return a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+}
+
 let yamlParser = null;
 try {
     yamlParser = require('yaml');
@@ -333,7 +346,7 @@ class LockAdapter {
                 continue;
             }
             for (const filePath of normalizedFiles) {
-                if (!existing.files.includes(filePath)) {
+                if (!existing.files.some((held) => scopePathsOverlap(held, filePath))) {
                     continue;
                 }
                 if (this.coexistenceAllowsOverlap(taskId, existing.taskId, filePath)) {
