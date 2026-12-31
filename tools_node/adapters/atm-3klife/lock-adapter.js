@@ -14,6 +14,7 @@ const {
 const { dropSharedReservation } = require('../../lib/task-id-remote-occupancy');
 const lockStore = require('../../lib/task-lock-store');
 const { describeLockStaleness } = require('../../lib/lock-staleness');
+const { conflictNextStep } = require('../../lib/stale-lock-list');
 const { createLockAdapterConfig } = require('./lock-adapter-config');
 
 // Path-segment aware overlap: equal paths, or one is a folder containing the other.
@@ -171,6 +172,7 @@ class LockAdapter {
             .map(({ data: parsed, path: filePath, scope, worktree }) => ({
                 scope,
                 worktree: String(worktree || ''),
+                holderWorktree: String(parsed.worktree || '').trim(),
                 taskId: String(parsed.taskId || '').trim(),
                 agentName: String(parsed.agentName || '').trim(),
                 lockedAt: String(parsed.lockedAt || '').trim(),
@@ -357,6 +359,7 @@ class LockAdapter {
                     taskId: existing.taskId,
                     agentName: existing.agentName,
                     lockedAt: existing.lockedAt,
+                    worktree: existing.holderWorktree || '未知',
                 };
                 // Read-only hint: a blocking lock that looks abandoned says so, but is never released from here.
                 const staleHint = describeLockStaleness(existing);
@@ -433,7 +436,8 @@ class LockAdapter {
                         : `🔒 "${taskId}" 已由你 (${agentName}) 鎖定，更新時間戳`);
                     return;
                 }
-                const lockError = new Error(`鎖定失敗: "${taskId}" 已被 "${existing.agentName}" 於 ${existing.lockedAt} 鎖定（${held.path}）`);
+                const holderWorktree = String(existing.worktree || '').trim() || '未知';
+                const lockError = new Error(`鎖定失敗: "${taskId}" 已被 "${existing.agentName}" 於 ${existing.lockedAt} 鎖定（${held.path}）；持鎖者工作目錄: ${holderWorktree}；${conflictNextStep()}`);
                 lockError.result = {
                     ok: false,
                     taskId,
