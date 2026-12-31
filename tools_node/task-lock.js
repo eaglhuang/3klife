@@ -97,7 +97,7 @@ function warnAfterLock(adapter, taskId) {
 const DELIBERATE_RESERVE_IDENTITY_SOURCES = ['env'];
 
 function printUsage() {
-  console.log('Usage: task-lock.js <lock|reserve|unlock|check|check-cross-shard|validateScope|list|release-reservations|inventory> [task-id|task-prefix] [agent-name]');
+  console.log('Usage: task-lock.js <lock|reserve|unlock|check|check-cross-shard|validateScope|list|stale-locks|release-reservations|inventory> [task-id|task-prefix] [agent-name]');
   console.log('       task-lock.js release-reservations --prefix <PREFIX> [--older-than 72h] [--apply --confirm <planHash>] (dry-run by default)');
   console.log('       task-lock.js inventory [--prefix <PREFIX>] [--json] [--orphans-only] [--no-gh]   (read-only census of every lock in every location)');
 }
@@ -300,6 +300,13 @@ function main(argv = process.argv.slice(2), adapter = new LockAdapter(createLock
     case 'list':
       adapter.list();
       return 0;
+
+    case 'stale-locks': {
+      // Read-only: lists locks older than 24h. Never releases them.
+      const rows = adapter.staleLocks({ thresholdHours: require('./lib/stale-lock-list').STALE_HOURS });
+      console.log(require('./lib/stale-lock-list').formatStaleLocks(rows));
+      return 0;
+    }
 
     default:
       printUsage();

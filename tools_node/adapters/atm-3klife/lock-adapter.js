@@ -14,7 +14,25 @@ const {
 const { dropSharedReservation } = require('../../lib/task-id-remote-occupancy');
 const lockStore = require('../../lib/task-lock-store');
 const { describeLockStaleness } = require('../../lib/lock-staleness');
+const { conflictNextStep } = require('../../lib/stale-lock-list');
 const { createLockAdapterConfig } = require('./lock-adapter-config');
+
+// Path-segment aware overlap: equal paths, or one is a folder containing the other.
+// "a/b" does not overlap "a/bc". Backslashes and trailing slashes are normalized.
+// Used only for conflict matching. Fingerprint inputs are not touched.
+// Case-insensitive on purpose: a false positive blocks a lock, a false negative lets two agents collide.
+function normalizeScopeKey(filePath) {
+    const slashed = String(filePath || '').replace(/\\/g, '/');
+    const collapsed = path.posix.normalize(slashed).replace(/\/+$/, '');
+    return (collapsed === '.' ? '' : collapsed).toLowerCase();
+}
+
+function scopePathsOverlap(left, right) {
+    const a = normalizeScopeKey(left);
+    const b = normalizeScopeKey(right);
+    if (!a || !b) return false;
+    return a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+}
 
 let yamlParser = null;
 try {
@@ -152,12 +170,13 @@ class LockAdapter {
         return JSON.parse(fs.readFileSync(filePath, 'utf8'));
     }
 
-    readAllLocks() {
-        this.ensureLockDir();
+    readAllLocks({ ensure = true } = {}) {
+        if (ensure) this.ensureLockDir();
         return lockStore.listLocks(this.store())
             .map(({ data: parsed, path: filePath, scope, worktree }) => ({
                 scope,
                 worktree: String(worktree || ''),
+                holderWorktree: String(parsed.worktree || '').trim(),
                 taskId: String(parsed.taskId || '').trim(),
                 agentName: String(parsed.agentName || '').trim(),
                 lockedAt: String(parsed.lockedAt || '').trim(),
@@ -333,7 +352,7 @@ class LockAdapter {
                 continue;
             }
             for (const filePath of normalizedFiles) {
-                if (!existing.files.includes(filePath)) {
+                if (!existing.files.some((held) => scopePathsOverlap(held, filePath))) {
                     continue;
                 }
                 if (this.coexistenceAllowsOverlap(taskId, existing.taskId, filePath)) {
@@ -344,6 +363,7 @@ class LockAdapter {
                     taskId: existing.taskId,
                     agentName: existing.agentName,
                     lockedAt: existing.lockedAt,
+                    worktree: existing.holderWorktree || '未知',
                 };
                 // Read-only hint: a blocking lock that looks abandoned says so, but is never released from here.
                 const staleHint = describeLockStaleness(existing);
@@ -420,7 +440,8 @@ class LockAdapter {
                         : `🔒 "${taskId}" 已由你 (${agentName}) 鎖定，更新時間戳`);
                     return;
                 }
-                const lockError = new Error(`鎖定失敗: "${taskId}" 已被 "${existing.agentName}" 於 ${existing.lockedAt} 鎖定（${held.path}）`);
+                const holderWorktree = String(existing.worktree || '').trim() || '未知';
+                const lockError = new Error(`鎖定失敗: "${taskId}" 已被 "${existing.agentName}" 於 ${existing.lockedAt} 鎖定（${held.path}）；持鎖者工作目錄: ${holderWorktree}；${conflictNextStep()}`);
                 lockError.result = {
                     ok: false,
                     taskId,
@@ -577,6 +598,27 @@ class LockAdapter {
         }
     }
 
+    // Read-only: locks older than thresholdHours. Never releases or edits a lock.
+    staleLocks(options = {}) {
+        const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
+        const thresholdHours = Number.isFinite(options.thresholdHours) ? options.thresholdHours : 24;
+        return this.readAllLocks({ ensure: false })
+            .map((lock) => {
+                const lockedMs = Date.parse(lock.lockedAt);
+                const ageHours = Number.isFinite(lockedMs) ? Math.round(((nowMs - lockedMs) / 3600e3) * 100) / 100 : NaN;
+                return {
+                    taskId: lock.taskId,
+                    agentName: lock.agentName,
+                    lockedAt: lock.lockedAt,
+                    ageHours,
+                    reservationOnly: lock.reservationOnly,
+                    lockFile: this.normalizeRel(lock.path),
+                    lockFileExists: fs.existsSync(lock.path),
+                    worktree: lock.worktree || "",
+                };
+            })
+            .filter((row) => Number.isFinite(row.ageHours) && row.ageHours > thresholdHours);
+    }
     list() {
         this.ensureLockDir();
         const locks = this.readAllLocks();

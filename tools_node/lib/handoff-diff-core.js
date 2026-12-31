@@ -72,6 +72,60 @@ function resolveTaskLockTracePath(repositoryRoot, taskLockDir = '', tracePath = 
   return path.isAbsolute(candidatePath) ? candidatePath : path.resolve(root, candidatePath);
 }
 
+// Folder fingerprint. Two modes, chosen per folder:
+// - content mode: when the folder has at most FOLDER_MAX_FILES files and at most
+//   FOLDER_MAX_BYTES total bytes, hashes (relative name, size, content hash) of
+//   every file. mtime is never used, so touch-only changes do not alter the hash.
+// - fallback mode: above either limit, hashes only (relative name, size). A
+//   same-size content edit is missed in this mode. Entries are still sorted.
+const FOLDER_MAX_FILES = 6000;
+const FOLDER_MAX_BYTES = 64 * 1024 * 1024;
+
+function listFolderFiles(absoluteDir) {
+  const files = [];
+  let totalBytes = 0;
+  let overLimit = false;
+  const walk = (dir, prefix) => {
+    const names = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const entry of names) {
+      if (overLimit) return;
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const abs = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(abs, rel);
+        continue;
+      }
+      const st = fs.statSync(abs);
+      files.push({ rel, abs, size: st.size });
+      totalBytes += st.size;
+      if (files.length > FOLDER_MAX_FILES || totalBytes > FOLDER_MAX_BYTES) {
+        overLimit = true;
+        return;
+      }
+    }
+  };
+  walk(absoluteDir, '');
+  return { files, overLimit };
+}
+
+function readFolderSnapshot(absoluteDir, relativePath) {
+  const { files, overLimit } = listFolderFiles(absoluteDir);
+  const mode = overLimit ? 'name-size' : 'content';
+  const lines = files.map((file) => {
+    if (mode === 'name-size') return `${file.rel}\t${file.size}`;
+    const contentHash = hashBuffer(fs.readFileSync(file.abs));
+    return `${file.rel}\t${file.size}\t${contentHash}`;
+  });
+  return {
+    path: relativePath,
+    exists: true,
+    kind: 'directory',
+    mode,
+    fileCount: files.length,
+    listingHash: hashBuffer(Buffer.from(lines.join('\n'), 'utf8')),
+  };
+}
+
 function readFileSnapshot(repositoryRoot, filePath) {
   const root = path.resolve(repositoryRoot || PROJECT_ROOT);
   const absolutePath = path.resolve(root, filePath);
@@ -84,6 +138,9 @@ function readFileSnapshot(repositoryRoot, filePath) {
   }
 
   const stats = fs.statSync(absolutePath);
+  if (stats.isDirectory()) {
+    return readFolderSnapshot(absolutePath, relativePath);
+  }
   const content = fs.readFileSync(absolutePath);
   return {
     path: relativePath,
@@ -852,6 +909,8 @@ module.exports = {
   readTaskCardEvidence,
   readAllTaskLocks,
   buildScopeFingerprint,
+  FOLDER_MAX_FILES,
+  FOLDER_MAX_BYTES,
   appendTaskLockTrace,
   buildTaskScopeResult,
   buildGitTaskScopeCoverage,
