@@ -1,0 +1,214 @@
+{
+  "version": "v1",
+  "status": "提案（張飛等武將親友亂出主意用，溫暖好笑、0 嘲笑孩子長相）",
+  "selfCheck": {
+    "boyCount": 20,
+    "girlCount": 20,
+    "duplicateCount": 0,
+    "mocksAppearance": false
+  },
+  "boy": [
+    {
+      "name": "鐵柱",
+      "meaning": "像柱子一樣結實",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "大碗",
+      "meaning": "能吃三大碗飯",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "虎頭",
+      "meaning": "虎頭虎腦很神氣",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "阿旺",
+      "meaning": "人丁興旺好福氣",
+      "suggestedBy": "典韋"
+    },
+    {
+      "name": "二餅",
+      "meaning": "比大餅更討喜",
+      "suggestedBy": "甘寧"
+    },
+    {
+      "name": "石頭",
+      "meaning": "硬朗結實好養活",
+      "suggestedBy": "典韋"
+    },
+    {
+      "name": "鐵錘",
+      "meaning": "力氣大得像鐵錘",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "阿猛",
+      "meaning": "長大一定很勇猛",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "銅鑼",
+      "meaning": "哭聲響亮像銅鑼",
+      "suggestedBy": "甘寧"
+    },
+    {
+      "name": "阿牛",
+      "meaning": "力大如牛又勤快",
+      "suggestedBy": "典韋"
+    },
+    {
+      "name": "大嗓",
+      "meaning": "中氣十足喊得響",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "阿福",
+      "meaning": "圓滿有福不愁吃",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "鐵鍋",
+      "meaning": "有鍋就有熱飯吃",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "阿豹",
+      "meaning": "跑得像豹一樣快",
+      "suggestedBy": "甘寧"
+    },
+    {
+      "name": "阿雷",
+      "meaning": "氣勢如雷響噹噹",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "阿衝",
+      "meaning": "遇事往前衝不退",
+      "suggestedBy": "甘寧"
+    },
+    {
+      "name": "阿勝",
+      "meaning": "逢賭逢戰都必勝",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "阿鼓",
+      "meaning": "戰鼓一敲就精神",
+      "suggestedBy": "典韋"
+    },
+    {
+      "name": "大壯",
+      "meaning": "身強體壯少生病",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "阿寶",
+      "meaning": "全營上下當寶貝",
+      "suggestedBy": "張飛"
+    }
+  ],
+  "girl": [
+    {
+      "name": "小甜",
+      "meaning": "笑起來像蜜一樣甜",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "小花",
+      "meaning": "開開心心像朵花",
+      "suggestedBy": "典韋"
+    },
+    {
+      "name": "阿棗",
+      "meaning": "紅棗甜脆討人愛",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "小豆",
+      "meaning": "小巧機靈像豆子",
+      "suggestedBy": "甘寧"
+    },
+    {
+      "name": "阿蜜",
+      "meaning": "日子過得甜如蜜",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "小桃",
+      "meaning": "粉嫩喜氣像仙桃",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "小喜",
+      "meaning": "人見人愛滿屋喜",
+      "suggestedBy": "典韋"
+    },
+    {
+      "name": "阿乖",
+      "meaning": "聽話懂事惹人疼",
+      "suggestedBy": "典韋"
+    },
+    {
+      "name": "小團",
+      "meaning": "一家團圓好兆頭",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "阿餅",
+      "meaning": "香噴噴的麥餅味",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "小糖",
+      "meaning": "嘴甜心暖人緣好",
+      "suggestedBy": "甘寧"
+    },
+    {
+      "name": "小珠",
+      "meaning": "掌上明珠最珍貴",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "阿樂",
+      "meaning": "天天開心沒煩惱",
+      "suggestedBy": "甘寧"
+    },
+    {
+      "name": "小鈴",
+      "meaning": "笑聲清脆像銀鈴",
+      "suggestedBy": "甘寧"
+    },
+    {
+      "name": "阿笑",
+      "meaning": "愛笑的娃福氣多",
+      "suggestedBy": "張飛"
+    },
+    {
+      "name": "小梅",
+      "meaning": "梅花香裡精神足",
+      "suggestedBy": "典韋"
+    },
+    {
+      "name": "阿巧",
+      "meaning": "手巧心靈樣樣會",
+      "suggestedBy": "許褚"
+    },
+    {
+      "name": "小暖",
+      "meaning": "像小暖爐一樣暖",
+      "suggestedBy": "典韋"
+    },
+    {
+      "name": "阿杏",
+      "meaning": "杏子酸甜有精神",
+      "suggestedBy": "甘寧"
+    },
+    {
+      "name": "小吉",
+      "meaning": "吉祥如意事事順",
+      "suggestedBy": "張飛"
+    }
+  ]
+}

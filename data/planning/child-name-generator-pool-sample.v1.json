@@ -1,0 +1,1871 @@
+{
+  "version": "sample-v1",
+  "status": "提案（每份 30 字樣本，審過語感後擴充至單名 120+、雙名前後各 80+）",
+  "selfCheck": {
+    "boySingleCount": 30,
+    "boyDoubleFirstCount": 30,
+    "boyDoubleSecondCount": 30,
+    "girlSingleCount": 30,
+    "girlDoubleFirstCount": 30,
+    "girlDoubleSecondCount": 30,
+    "generatedBoySamples": 20,
+    "generatedGirlSamples": 20,
+    "collisionWithExistingGenerals": 0,
+    "collisionWithForbiddenList": 0,
+    "duplicateGeneratedNames": 0,
+    "checkedExistingGeneralsCount": 274
+  },
+  "pools": {
+    "boySingle": [
+      {
+        "char": "雲",
+        "meaning": "如雲自在高遠",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "羽",
+        "meaning": "振翅高飛之姿",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "飛",
+        "meaning": "志向高遠飛揚",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "昭",
+        "meaning": "光明磊落顯赫",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "寧",
+        "meaning": "安寧平定四方",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "遜",
+        "meaning": "謙和有禮深沉",
+        "personality": "聰慧",
+        "canBeFirst": false,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "瑜",
+        "meaning": "美玉溫潤有才",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "亮",
+        "meaning": "明朗通透豁達",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "策",
+        "meaning": "善於謀略決斷",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "權",
+        "meaning": "權衡大局穩健",
+        "personality": "穩重",
+        "canBeFirst": false,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "昂",
+        "meaning": "志氣昂揚向上",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "維",
+        "meaning": "維繫大局持重",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "統",
+        "meaning": "統率全局有度",
+        "personality": "聰慧",
+        "canBeFirst": false,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "嘉",
+        "meaning": "嘉言善行可讚",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "朗",
+        "meaning": "爽朗清澈明快",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "峻",
+        "meaning": "如山峻拔剛毅",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "謙",
+        "meaning": "謙遜有禮溫雅",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "衡",
+        "meaning": "公正平穩有度",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "毅",
+        "meaning": "果決堅毅不屈",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "澤",
+        "meaning": "恩澤廣被溫厚",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "遠",
+        "meaning": "志在千里深遠",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "軒",
+        "meaning": "氣宇軒昂大方",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "霖",
+        "meaning": "甘霖潤物溫和",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "凱",
+        "meaning": "凱旋歸來豪邁",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "鋒",
+        "meaning": "銳意進取無畏",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "桓",
+        "meaning": "威武莊重堅實",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "睿",
+        "meaning": "睿智通達明理",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "陽",
+        "meaning": "如日溫暖開朗",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "安",
+        "meaning": "平安泰然自若",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "明",
+        "meaning": "明察秋毫清朗",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      }
+    ],
+    "boyDouble": {
+      "first": [
+        {
+          "char": "子",
+          "meaning": "君子雅稱溫潤",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "文",
+          "meaning": "文采斐然明理",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "武",
+          "meaning": "英武果敢有為",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "伯",
+          "meaning": "兄長穩重擔當",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "仲",
+          "meaning": "居中調和有度",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "元",
+          "meaning": "萬象之始大氣",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "公",
+          "meaning": "公正大方無私",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "景",
+          "meaning": "前程光明遠大",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "承",
+          "meaning": "承繼家風篤實",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "志",
+          "meaning": "胸懷大志不渝",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "思",
+          "meaning": "深思熟慮聰敏",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "彥",
+          "meaning": "才德兼備俊彥",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "峻",
+          "meaning": "高峻挺拔堅毅",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "清",
+          "meaning": "清朗正直明澈",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "弘",
+          "meaning": "氣度恢弘寬廣",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "正",
+          "meaning": "正直端方不偏",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "修",
+          "meaning": "修身明德優雅",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "振",
+          "meaning": "振作奮發昂揚",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "啟",
+          "meaning": "啟迪新局開朗",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "德",
+          "meaning": "厚德載物仁善",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "敬",
+          "meaning": "敬重有禮沉穩",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "紹",
+          "meaning": "紹承先業有成",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "瑞",
+          "meaning": "吉祥如意溫和",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "靖",
+          "meaning": "安邦定國沉靜",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "豪",
+          "meaning": "豪爽大氣不羈",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "逸",
+          "meaning": "飄逸瀟灑自在",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "定",
+          "meaning": "沉著定心安邦",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "昭",
+          "meaning": "光明顯赫磊落",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "懷",
+          "meaning": "胸懷天下寬厚",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "長",
+          "meaning": "長遠綿延穩健",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        }
+      ],
+      "second": [
+        {
+          "char": "安",
+          "meaning": "歲月平安泰然",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "遠",
+          "meaning": "志向高遠深沉",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "明",
+          "meaning": "明理通透豁達",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "和",
+          "meaning": "溫和敦厚可親",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "謙",
+          "meaning": "謙恭有禮溫雅",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "毅",
+          "meaning": "堅毅果決不屈",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "軒",
+          "meaning": "器宇軒昂大方",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "澤",
+          "meaning": "仁澤廣被溫厚",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "朗",
+          "meaning": "開朗明快爽直",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "成",
+          "meaning": "功業有成踏實",
+          "personality": "穩重",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "平",
+          "meaning": "平定安康穩健",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "信",
+          "meaning": "重諾守信篤實",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "義",
+          "meaning": "重情重義豪爽",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "仁",
+          "meaning": "仁厚愛人溫善",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "禮",
+          "meaning": "知書達禮端莊",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "智",
+          "meaning": "足智多謀聰穎",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "傑",
+          "meaning": "人中豪傑出眾",
+          "personality": "英氣",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "風",
+          "meaning": "如風灑脫自在",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "川",
+          "meaning": "海納百川寬廣",
+          "personality": "穩重",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "林",
+          "meaning": "如林繁茂生機",
+          "personality": "活潑",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "陽",
+          "meaning": "如日和暖陽光",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "宇",
+          "meaning": "氣宇寬宏大度",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "然",
+          "meaning": "泰然自若從容",
+          "personality": "溫柔",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "行",
+          "meaning": "言行合一篤行",
+          "personality": "穩重",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "舟",
+          "meaning": "同舟共濟沉穩",
+          "personality": "穩重",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "衡",
+          "meaning": "持平守正有度",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "輝",
+          "meaning": "光輝燦爛明亮",
+          "personality": "英氣",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "誠",
+          "meaning": "真誠懇切可信",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "博",
+          "meaning": "博學多聞通達",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "寧",
+          "meaning": "安寧祥和定心",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        }
+      ]
+    },
+    "girlSingle": [
+      {
+        "char": "琰",
+        "meaning": "美玉溫潤有才",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "英",
+        "meaning": "英姿颯爽出眾",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "婉",
+        "meaning": "溫婉柔順可親",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "清",
+        "meaning": "清澈明朗秀雅",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "霜",
+        "meaning": "傲霜獨立清峻",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "晴",
+        "meaning": "雨過天晴開朗",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "寧",
+        "meaning": "安寧從容淡雅",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "昭",
+        "meaning": "明朗大方端莊",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      },
+      {
+        "char": "慧",
+        "meaning": "聰慧敏銳善思",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "嵐",
+        "meaning": "山間清嵐靈動",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "瑤",
+        "meaning": "美玉無瑕珍貴",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "芷",
+        "meaning": "幽蘭香草清雅",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "悅",
+        "meaning": "心生歡喜明快",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "靜",
+        "meaning": "恬靜安然持重",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "穎",
+        "meaning": "穎悟敏捷過人",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "琳",
+        "meaning": "美玉相擊清脆",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "彤",
+        "meaning": "丹彤明豔有朝氣",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "瑾",
+        "meaning": "懷瑾握瑜高潔",
+        "personality": "穩重",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "儀",
+        "meaning": "儀態端莊大方",
+        "personality": "穩重",
+        "canBeFirst": false,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "霓",
+        "meaning": "虹霓絢麗靈巧",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "翎",
+        "meaning": "飛羽輕盈英朗",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "書",
+        "meaning": "知書達禮溫雅",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "月",
+        "meaning": "如月清輝皎潔",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "星",
+        "meaning": "如星明亮靈動",
+        "personality": "活潑",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "雪",
+        "meaning": "冰雪聰明純淨",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "蘭",
+        "meaning": "蘭心蕙質高雅",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "柔",
+        "meaning": "柔中帶剛溫潤",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "敏",
+        "meaning": "思緒敏捷果決",
+        "personality": "聰慧",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "颯",
+        "meaning": "英姿颯爽俐落",
+        "personality": "英氣",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": false
+      },
+      {
+        "char": "嘉",
+        "meaning": "嘉美良善可喜",
+        "personality": "溫柔",
+        "canBeFirst": true,
+        "canBeSecond": true,
+        "sharedGender": true
+      }
+    ],
+    "girlDouble": {
+      "first": [
+        {
+          "char": "清",
+          "meaning": "清朗秀雅明澈",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "婉",
+          "meaning": "溫婉柔和雅致",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "星",
+          "meaning": "星眸靈動明亮",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "月",
+          "meaning": "月色清輝溫潤",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "思",
+          "meaning": "巧思慧心溫雅",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "若",
+          "meaning": "若水柔韌自在",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "知",
+          "meaning": "知書明理從容",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "語",
+          "meaning": "妙語連珠靈巧",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "映",
+          "meaning": "映日生輝明麗",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "舒",
+          "meaning": "舒展從容大度",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "凌",
+          "meaning": "凌雲英氣不凡",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "青",
+          "meaning": "青衿朗朗俊秀",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "明",
+          "meaning": "明眸善睞通達",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "安",
+          "meaning": "安然恬靜穩妥",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "嘉",
+          "meaning": "嘉言懿行溫良",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "秋",
+          "meaning": "秋水澄澈冷靜",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "雲",
+          "meaning": "行雲流水素雅",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "錦",
+          "meaning": "前程似錦華美",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "素",
+          "meaning": "素心淡雅純真",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "採",
+          "meaning": "神采飛揚靈動",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "詠",
+          "meaning": "詠絮之才聰慧",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "含",
+          "meaning": "含章內斂溫潤",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "沐",
+          "meaning": "如沐春風和煦",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": false,
+          "sharedGender": false
+        },
+        {
+          "char": "曦",
+          "meaning": "晨曦微露開朗",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "瑾",
+          "meaning": "美玉高潔端莊",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "芷",
+          "meaning": "蘭芷清芬雅致",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "昭",
+          "meaning": "昭明端方大氣",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "霜",
+          "meaning": "清霜獨立堅韌",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "書",
+          "meaning": "書香溫雅聰敏",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "樂",
+          "meaning": "樂觀開懷明快",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        }
+      ],
+      "second": [
+        {
+          "char": "寧",
+          "meaning": "歲月安寧靜好",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "月",
+          "meaning": "明月清輝皎潔",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "英",
+          "meaning": "巾幗英氣爽朗",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "霜",
+          "meaning": "傲霜堅毅清冷",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "晴",
+          "meaning": "天朗氣清開懷",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "瑤",
+          "meaning": "瓊瑤美玉溫潤",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "嵐",
+          "meaning": "青嵐靈動飄逸",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "慧",
+          "meaning": "蘭心慧質聰敏",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "儀",
+          "meaning": "端莊有禮大度",
+          "personality": "穩重",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "然",
+          "meaning": "淡然自若從容",
+          "personality": "穩重",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "音",
+          "meaning": "清音悅耳溫雅",
+          "personality": "溫柔",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "雪",
+          "meaning": "踏雪尋梅清雅",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "心",
+          "meaning": "赤誠澄澈溫厚",
+          "personality": "溫柔",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "歌",
+          "meaning": "清歌明快活潑",
+          "personality": "活潑",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "微",
+          "meaning": "見微知著細膩",
+          "personality": "聰慧",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "華",
+          "meaning": "風華絕代大方",
+          "personality": "英氣",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "羽",
+          "meaning": "輕羽翩然靈巧",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "蘭",
+          "meaning": "幽蘭清雅高潔",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "溪",
+          "meaning": "清溪潺潺靈動",
+          "personality": "活潑",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "蓉",
+          "meaning": "出水芙蓉明麗",
+          "personality": "溫柔",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "竹",
+          "meaning": "虛心有節堅韌",
+          "personality": "英氣",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "琳",
+          "meaning": "琳琅美玉清脆",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "言",
+          "meaning": "溫言善語通達",
+          "personality": "聰慧",
+          "canBeFirst": false,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "靜",
+          "meaning": "寧靜致遠沉穩",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "安",
+          "meaning": "平安喜樂穩重",
+          "personality": "穩重",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": true
+        },
+        {
+          "char": "彤",
+          "meaning": "紅彤明媚活潑",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "穎",
+          "meaning": "聰穎靈慧過人",
+          "personality": "聰慧",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "婉",
+          "meaning": "溫婉賢淑可親",
+          "personality": "溫柔",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "翎",
+          "meaning": "飛翎颯爽俐落",
+          "personality": "英氣",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        },
+        {
+          "char": "悅",
+          "meaning": "和顏悅色明朗",
+          "personality": "活潑",
+          "canBeFirst": true,
+          "canBeSecond": true,
+          "sharedGender": false
+        }
+      ]
+    }
+  },
+  "forbiddenRules": {
+    "commonSurnamesChecked": [
+      "劉",
+      "關",
+      "張",
+      "趙",
+      "曹",
+      "孫",
+      "呂",
+      "馬",
+      "黃",
+      "周",
+      "陸",
+      "諸葛",
+      "司馬",
+      "夏侯"
+    ],
+    "ruleNotes": [
+      "程式生成全名時，必先比對 generals.json 全部武將姓名（目前 274 位），完全同名即重骰。",
+      "雙字名禁止前後兩字完全相同（疊字不進正式名池）。",
+      "姓＋名若命中歷史帝王名單或諧音不雅表，即刻重骰。"
+    ],
+    "historicalEmperors": [
+      "劉邦",
+      "劉盈",
+      "劉恆",
+      "劉啟",
+      "劉徹",
+      "劉秀",
+      "劉莊",
+      "劉協",
+      "曹丕",
+      "曹叡",
+      "曹芳",
+      "曹髦",
+      "曹奐",
+      "孫權",
+      "孫亮",
+      "孫休",
+      "孫皓",
+      "司馬炎",
+      "司馬衷",
+      "嬴政",
+      "李世民",
+      "朱元璋"
+    ],
+    "badHomophoneCombos": [
+      {
+        "fullName": "劉產",
+        "reason": "諧音「流產」，不吉利"
+      },
+      {
+        "fullName": "劉忙",
+        "reason": "諧音「流氓」，不雅"
+      },
+      {
+        "fullName": "曹尼",
+        "reason": "諧音不雅"
+      },
+      {
+        "fullName": "馬桶",
+        "reason": "日常器物諧音，易被嘲笑"
+      },
+      {
+        "fullName": "馬統",
+        "reason": "諧音「馬桶」"
+      },
+      {
+        "fullName": "夏建",
+        "reason": "諧音「下賤」，不雅"
+      },
+      {
+        "fullName": "夏流",
+        "reason": "諧音「下流」，不雅"
+      },
+      {
+        "fullName": "周扒",
+        "reason": "諧音「周扒皮」，負面聯想"
+      },
+      {
+        "fullName": "黃瓜",
+        "reason": "蔬果諧音，易被戲稱"
+      },
+      {
+        "fullName": "張狂",
+        "reason": "貶義詞，性格負面"
+      },
+      {
+        "fullName": "孫子",
+        "reason": "易生輩分歧義"
+      },
+      {
+        "fullName": "呂洞",
+        "reason": "諧音「漏洞」"
+      },
+      {
+        "fullName": "趙事",
+        "reason": "諧音「肇事」"
+      },
+      {
+        "fullName": "關門",
+        "reason": "日常動詞，不像人名"
+      },
+      {
+        "fullName": "司馬昭",
+        "reason": "歷史名人且有「司馬昭之心」典故，同時撞名風險"
+      }
+    ]
+  },
+  "generatedSamples": {
+    "boy": [
+      {
+        "fullName": "劉遜",
+        "type": "兩字名",
+        "surname": "劉",
+        "givenName": "遜",
+        "meaning": "謙和有禮深沉"
+      },
+      {
+        "fullName": "關策",
+        "type": "兩字名",
+        "surname": "關",
+        "givenName": "策",
+        "meaning": "善於謀略決斷"
+      },
+      {
+        "fullName": "張維",
+        "type": "兩字名",
+        "surname": "張",
+        "givenName": "維",
+        "meaning": "維繫大局持重"
+      },
+      {
+        "fullName": "趙朗",
+        "type": "兩字名",
+        "surname": "趙",
+        "givenName": "朗",
+        "meaning": "爽朗清澈明快"
+      },
+      {
+        "fullName": "曹衡",
+        "type": "兩字名",
+        "surname": "曹",
+        "givenName": "衡",
+        "meaning": "公正平穩有度"
+      },
+      {
+        "fullName": "孫遠",
+        "type": "兩字名",
+        "surname": "孫",
+        "givenName": "遠",
+        "meaning": "志在千里深遠"
+      },
+      {
+        "fullName": "馬睿",
+        "type": "兩字名",
+        "surname": "馬",
+        "givenName": "睿",
+        "meaning": "睿智通達明理"
+      },
+      {
+        "fullName": "黃明",
+        "type": "兩字名",
+        "surname": "黃",
+        "givenName": "明",
+        "meaning": "明察秋毫清朗"
+      },
+      {
+        "fullName": "周飛",
+        "type": "兩字名",
+        "surname": "周",
+        "givenName": "飛",
+        "meaning": "志向高遠飛揚"
+      },
+      {
+        "fullName": "劉策",
+        "type": "兩字名",
+        "surname": "劉",
+        "givenName": "策",
+        "meaning": "善於謀略決斷"
+      },
+      {
+        "fullName": "張文謙",
+        "type": "三字名",
+        "surname": "張",
+        "givenName": "文謙",
+        "meaning": "文采斐然明理；謙恭有禮溫雅"
+      },
+      {
+        "fullName": "趙伯澤",
+        "type": "三字名",
+        "surname": "趙",
+        "givenName": "伯澤",
+        "meaning": "兄長穩重擔當；仁澤廣被溫厚"
+      },
+      {
+        "fullName": "曹元平",
+        "type": "三字名",
+        "surname": "曹",
+        "givenName": "元平",
+        "meaning": "萬象之始大氣；平定安康穩健"
+      },
+      {
+        "fullName": "孫景仁",
+        "type": "三字名",
+        "surname": "孫",
+        "givenName": "景仁",
+        "meaning": "前程光明遠大；仁厚愛人溫善"
+      },
+      {
+        "fullName": "呂志傑",
+        "type": "三字名",
+        "surname": "呂",
+        "givenName": "志傑",
+        "meaning": "胸懷大志不渝；人中豪傑出眾"
+      },
+      {
+        "fullName": "馬彥林",
+        "type": "三字名",
+        "surname": "馬",
+        "givenName": "彥林",
+        "meaning": "才德兼備俊彥；如林繁茂生機"
+      },
+      {
+        "fullName": "黃清然",
+        "type": "三字名",
+        "surname": "黃",
+        "givenName": "清然",
+        "meaning": "清朗正直明澈；泰然自若從容"
+      },
+      {
+        "fullName": "諸葛維",
+        "type": "三字名（複姓）",
+        "surname": "諸葛",
+        "givenName": "維",
+        "meaning": "維繫大局持重"
+      },
+      {
+        "fullName": "司馬謙",
+        "type": "三字名（複姓）",
+        "surname": "司馬",
+        "givenName": "謙",
+        "meaning": "謙遜有禮溫雅"
+      },
+      {
+        "fullName": "夏侯軒",
+        "type": "三字名（複姓）",
+        "surname": "夏侯",
+        "givenName": "軒",
+        "meaning": "氣宇軒昂大方"
+      }
+    ],
+    "girl": [
+      {
+        "fullName": "關婉",
+        "type": "兩字名",
+        "surname": "關",
+        "givenName": "婉",
+        "meaning": "溫婉柔順可親"
+      },
+      {
+        "fullName": "張晴",
+        "type": "兩字名",
+        "surname": "張",
+        "givenName": "晴",
+        "meaning": "雨過天晴開朗"
+      },
+      {
+        "fullName": "趙慧",
+        "type": "兩字名",
+        "surname": "趙",
+        "givenName": "慧",
+        "meaning": "聰慧敏銳善思"
+      },
+      {
+        "fullName": "曹芷",
+        "type": "兩字名",
+        "surname": "曹",
+        "givenName": "芷",
+        "meaning": "幽蘭香草清雅"
+      },
+      {
+        "fullName": "孫穎",
+        "type": "兩字名",
+        "surname": "孫",
+        "givenName": "穎",
+        "meaning": "穎悟敏捷過人"
+      },
+      {
+        "fullName": "呂瑾",
+        "type": "兩字名",
+        "surname": "呂",
+        "givenName": "瑾",
+        "meaning": "懷瑾握瑜高潔"
+      },
+      {
+        "fullName": "馬翎",
+        "type": "兩字名",
+        "surname": "馬",
+        "givenName": "翎",
+        "meaning": "飛羽輕盈英朗"
+      },
+      {
+        "fullName": "黃星",
+        "type": "兩字名",
+        "surname": "黃",
+        "givenName": "星",
+        "meaning": "如星明亮靈動"
+      },
+      {
+        "fullName": "周柔",
+        "type": "兩字名",
+        "surname": "周",
+        "givenName": "柔",
+        "meaning": "柔中帶剛溫潤"
+      },
+      {
+        "fullName": "陸嘉",
+        "type": "兩字名",
+        "surname": "陸",
+        "givenName": "嘉",
+        "meaning": "嘉美良善可喜"
+      },
+      {
+        "fullName": "孫若晴",
+        "type": "三字名",
+        "surname": "孫",
+        "givenName": "若晴",
+        "meaning": "若水柔韌自在；天朗氣清開懷"
+      },
+      {
+        "fullName": "呂語慧",
+        "type": "三字名",
+        "surname": "呂",
+        "givenName": "語慧",
+        "meaning": "妙語連珠靈巧；蘭心慧質聰敏"
+      },
+      {
+        "fullName": "馬舒音",
+        "type": "三字名",
+        "surname": "馬",
+        "givenName": "舒音",
+        "meaning": "舒展從容大度；清音悅耳溫雅"
+      },
+      {
+        "fullName": "黃青歌",
+        "type": "三字名",
+        "surname": "黃",
+        "givenName": "青歌",
+        "meaning": "青衿朗朗俊秀；清歌明快活潑"
+      },
+      {
+        "fullName": "周安羽",
+        "type": "三字名",
+        "surname": "周",
+        "givenName": "安羽",
+        "meaning": "安然恬靜穩妥；輕羽翩然靈巧"
+      },
+      {
+        "fullName": "陸秋蓉",
+        "type": "三字名",
+        "surname": "陸",
+        "givenName": "秋蓉",
+        "meaning": "秋水澄澈冷靜；出水芙蓉明麗"
+      },
+      {
+        "fullName": "劉錦言",
+        "type": "三字名",
+        "surname": "劉",
+        "givenName": "錦言",
+        "meaning": "前程似錦華美；溫言善語通達"
+      },
+      {
+        "fullName": "諸葛昭",
+        "type": "三字名（複姓）",
+        "surname": "諸葛",
+        "givenName": "昭",
+        "meaning": "明朗大方端莊"
+      },
+      {
+        "fullName": "司馬芷",
+        "type": "三字名（複姓）",
+        "surname": "司馬",
+        "givenName": "芷",
+        "meaning": "幽蘭香草清雅"
+      },
+      {
+        "fullName": "夏侯琳",
+        "type": "三字名（複姓）",
+        "surname": "夏侯",
+        "givenName": "琳",
+        "meaning": "美玉相擊清脆"
+      }
+    ]
+  }
+}
