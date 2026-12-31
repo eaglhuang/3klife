@@ -19,8 +19,12 @@ const { createLockAdapterConfig } = require('./lock-adapter-config');
 
 // Path-segment aware overlap: equal paths, or one is a folder containing the other.
 // "a/b" does not overlap "a/bc". Backslashes and trailing slashes are normalized.
+// Used only for conflict matching. Fingerprint inputs are not touched.
+// Case-insensitive on purpose: a false positive blocks a lock, a false negative lets two agents collide.
 function normalizeScopeKey(filePath) {
-    return String(filePath || '').replace(/\\/g, '/').replace(/\/+$/, '');
+    const slashed = String(filePath || '').replace(/\\/g, '/');
+    const collapsed = path.posix.normalize(slashed).replace(/\/+$/, '');
+    return (collapsed === '.' ? '' : collapsed).toLowerCase();
 }
 
 function scopePathsOverlap(left, right) {

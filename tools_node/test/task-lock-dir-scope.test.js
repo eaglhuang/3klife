@@ -125,6 +125,66 @@ test('unrelated paths do not conflict', () => {
   assert.strictEqual(adapter.checkCrossShard('PROG-2-90010', ['docs/two/a.md']).ok, true);
 });
 
+test('conflict is case-insensitive (Assets/a vs assets/a)', () => {
+  const { root, adapter } = makeRepo();
+  writeFile(root, 'assets/a/x.txt', 'x');
+  adapter.lock('PROG-2-91001', 'agent-one', ['Assets/a']);
+  assert.strictEqual(adapter.checkCrossShard('PROG-2-91002', ['assets/a']).ok, false);
+});
+
+test('conflict normalizes ../ segments (a/x/../b vs a/b/c.ts)', () => {
+  const { root, adapter } = makeRepo();
+  writeFile(root, 'a/b/c.ts', 'x');
+  adapter.lock('PROG-2-91003', 'agent-one', ['a/x/../b']);
+  assert.strictEqual(adapter.checkCrossShard('PROG-2-91004', ['a/b/c.ts']).ok, false);
+});
+
+test('conflict normalizes ./ prefix (./a vs a/f.md)', () => {
+  const { root, adapter } = makeRepo();
+  writeFile(root, 'a/f.md', 'x');
+  adapter.lock('PROG-2-91005', 'agent-one', ['./a']);
+  assert.strictEqual(adapter.checkCrossShard('PROG-2-91006', ['a/f.md']).ok, false);
+});
+
+test('conflict normalizes duplicate slashes', () => {
+  const { root, adapter } = makeRepo();
+  writeFile(root, 'a/f.md', 'x');
+  adapter.lock('PROG-2-91007', 'agent-one', ['a//f.md']);
+  assert.strictEqual(adapter.checkCrossShard('PROG-2-91008', ['a/f.md']).ok, false);
+});
+
+test('mtime-only change keeps folder fingerprint (content hash, not mtime)', () => {
+  const { root } = makeRepo();
+  const inside = writeFile(root, 'assets/m/a.txt', 'same');
+  const before = handoffDiff.buildScopeFingerprint(root, ['assets/m']).fingerprint;
+  const later = new Date('2030-01-01T00:00:00.000Z');
+  fs.utimesSync(inside, later, later);
+  const after = handoffDiff.buildScopeFingerprint(root, ['assets/m']).fingerprint;
+  assert.strictEqual(after, before);
+});
+
+test('same-size content change changes folder fingerprint', () => {
+  const { root } = makeRepo();
+  const inside = writeFile(root, 'assets/c/a.txt', 'aaaa');
+  const before = handoffDiff.buildScopeFingerprint(root, ['assets/c']).fingerprint;
+  fs.writeFileSync(inside, 'bbbb', 'utf8');
+  const after = handoffDiff.buildScopeFingerprint(root, ['assets/c']).fingerprint;
+  assert.notStrictEqual(after, before);
+});
+
+test('over file-count limit falls back to name+size (same-size edit missed)', () => {
+  const { root } = makeRepo();
+  const dir = path.join(root, 'assets', 'big');
+  fs.mkdirSync(dir, { recursive: true });
+  for (let i = 0; i < handoffDiff.FOLDER_MAX_FILES + 1; i += 1) {
+    fs.writeFileSync(path.join(dir, `f${i}.txt`), 'a', 'utf8');
+  }
+  const before = handoffDiff.buildScopeFingerprint(root, ['assets/big']).fingerprint;
+  fs.writeFileSync(path.join(dir, 'f0.txt'), 'b', 'utf8');
+  const after = handoffDiff.buildScopeFingerprint(root, ['assets/big']).fingerprint;
+  assert.strictEqual(after, before);
+});
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try {
