@@ -590,6 +590,27 @@ class LockAdapter {
         }
     }
 
+    // Read-only: locks older than thresholdHours. Never releases or edits a lock.
+    staleLocks(options = {}) {
+        const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
+        const thresholdHours = Number.isFinite(options.thresholdHours) ? options.thresholdHours : 24;
+        return this.readAllLocks()
+            .map((lock) => {
+                const lockedMs = Date.parse(lock.lockedAt);
+                const ageHours = Number.isFinite(lockedMs) ? Math.round(((nowMs - lockedMs) / 3600e3) * 100) / 100 : NaN;
+                return {
+                    taskId: lock.taskId,
+                    agentName: lock.agentName,
+                    lockedAt: lock.lockedAt,
+                    ageHours,
+                    reservationOnly: lock.reservationOnly,
+                    lockFile: this.normalizeRel(lock.path),
+                    lockFileExists: fs.existsSync(lock.path),
+                    worktree: lock.worktree || "",
+                };
+            })
+            .filter((row) => Number.isFinite(row.ageHours) && row.ageHours > thresholdHours);
+    }
     list() {
         this.ensureLockDir();
         const locks = this.readAllLocks();
