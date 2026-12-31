@@ -89,6 +89,23 @@ test('formatter shows holder, age and the no-auto-release note', () => {
   assert.ok(/不會自動解/.test(text));
 });
 
+test('stale-locks is pure read: no lock dir created, .gitignore untouched', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stale-list-readonly-'));
+  cleanups.push(root);
+  const gitignore = path.join(root, '.gitignore');
+  fs.writeFileSync(gitignore, 'node_modules/\n', 'utf8');
+  const lockDir = path.join(root, '.task-locks');
+  const adapter = new LockAdapter({
+    projectRoot: root,
+    lockDir,
+    taskCardDir: path.join(root, 'docs', 'agent-briefs', 'tasks'),
+  });
+  const rows = adapter.staleLocks({ nowMs: NOW, thresholdHours: 24 });
+  assert.deepStrictEqual(rows, []);
+  assert.strictEqual(fs.existsSync(lockDir), false, 'lock dir must not be created');
+  assert.strictEqual(fs.readFileSync(gitignore, 'utf8'), 'node_modules/\n', '.gitignore must not change');
+});
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try {

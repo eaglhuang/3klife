@@ -166,8 +166,8 @@ class LockAdapter {
         return JSON.parse(fs.readFileSync(filePath, 'utf8'));
     }
 
-    readAllLocks() {
-        this.ensureLockDir();
+    readAllLocks({ ensure = true } = {}) {
+        if (ensure) this.ensureLockDir();
         return lockStore.listLocks(this.store())
             .map(({ data: parsed, path: filePath, scope, worktree }) => ({
                 scope,
@@ -598,7 +598,7 @@ class LockAdapter {
     staleLocks(options = {}) {
         const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
         const thresholdHours = Number.isFinite(options.thresholdHours) ? options.thresholdHours : 24;
-        return this.readAllLocks()
+        return this.readAllLocks({ ensure: false })
             .map((lock) => {
                 const lockedMs = Date.parse(lock.lockedAt);
                 const ageHours = Number.isFinite(lockedMs) ? Math.round(((nowMs - lockedMs) / 3600e3) * 100) / 100 : NaN;
