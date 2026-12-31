@@ -41,6 +41,15 @@ export function createRuleVerReleasedListSuite(): TestSuite {
         assert.equals('37,35,34', keptRuleVers(37).join(','));
     });
 
+    suite.test('v64 公開 38、1228-a 40（總PM 12/27）：伺服器 38 收 38、37、35；40 收 40、38、37', () => {
+        assert.equals('38,37,35', keptRuleVers(38).join(','));
+        assert.equals('40,38,37', keptRuleVers(40).join(','));
+    });
+
+    suite.test('41～48 都不單獨公開（總PM 12/28 01:10；使用者 12/28「繼續」）：伺服器 48 收 48、40、38', () => {
+        assert.equals('48,40,38', keptRuleVers(48).join(','));
+    });
+
     suite.test('沒傳清單時與舊行為相同（數字往回算）', () => {
         assert.equals('30,29,28', keptRuleVers(30, 3, []).join(','));
         assert.isTrue(Array.isArray(RELEASED_RULE_VERS));
