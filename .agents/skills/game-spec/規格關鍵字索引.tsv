@@ -1,0 +1,83 @@
+# 3KLife 規格關鍵字索引（單一上限 300 行 / 30KB；格式：主詞\t同義詞(/)\t系統\t檔案#章節(;)\t決策編號(,)\t一句話答案(<=30字)）
+#取代 patrol-system-card.v1.md=>patrol-system-card.v2.md
+#取代 academy-legacy-system-card.v1.md=>academy-legacy-system-card.v2.md
+#取代 patrol-city-stations-20cities.v1.md=>patrol-city-stations-20cities.v2.md
+#取代 patrol-diary-12full.v1.md=>patrol-diary-12full.v2.md
+#取代 five-stage-awakening-6samples.v1.md=>five-stage-awakening-6samples.v2.md
+#取代 tiger-tally-34-troops-visual-spec.v1.md=>tiger-tally-34-troops-visual-spec.v2.md
+主公不老	訪客帳號/主角沒有年紀/不老不死/主公身分	世界觀	plan:keen-eye-and-ageless-lord-spec.v2.md#「慧眼識人」、故人來信	D-407	主公是AI幻象不老不死無年紀，不直說破。
+玩法核心心法	會不會gameover/輕鬆休閒/紅點	世界觀	plan:no-red-dot-life-hints-spec.v1.md#「不用紅點的生活化提示」	D-400	輕鬆休閒不會gameover，不要到處紅點。
+參考來源範圍	正史/演義/無雙/稗官野史	世界觀	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）	D-393	題材不限正史演義野史，但不可抄原創劇情台詞。
+開場順序	首子/少年名將/開場信/抓周	世界觀	docs:系統規格書/首子誕生與少年名將開場流程規格書-shards/shard-a.md#1. 開場總順序		未定
+AI武將覺醒	世界觀/史境Online/頭盔/網路梗	世界觀	docs:系統規格書/世界觀與故事總綱規格書-shards/shard-a.md#0. 結論		未定
+人員占用	互斥矩陣/OCC/同時做事	技術	docs:系統規格書/人員占用系統Base框架規格書-shards/shard-a.md#1. 目的與範圍		未定
+小遊戲底座	GameBase/休閒場/獨立遊玩	技術	plan:gamebase-and-leisure-hall-spec.v1.md#GameBase 小遊戲底座與休閒天地	D-401	有玩法的小遊戲繼承GameBase，預設與主遊戲脫鉤。
+台詞快取	NPC中台/全球快取鍵/配額	技術	docs:系統規格書/NPC台詞中台全球快取鍵與配額規格書.md#1. 原則		未定
+共用框架	base框架/共通網路協定/api.mode	技術	docs:系統規格書/共用框架總綱規格書-shards/shard-a.md#1. 原則與目的		未定
+抗轟炸	429/連續請求/冷卻/限流	技術	docs:系統規格書/雲端伺服器抗轟炸與連續請求防護規格書.md#1. 目標		未定
+雲端伺服器	Cloudflare/DurableObject/防作弊/存檔對帳	技術	docs:系統規格書/雲端伺服器架構總綱規格書.md#1. 定位與總原則		未定
+錯誤回報	當機紀錄/LocalPrefStore/手機小記憶	技術	docs:系統規格書/雲端伺服器架構總綱規格書.md#2. 元件與部署	D-389,D-390	四種小記憶走LocalPrefStore；錯誤上傳預設關。
+狙擊軍師	爆頭/擔架抬走/遠程打軍師	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-411	遠距離狙擊可打軍師失去智力加成，不見血。
+看破	佛寺/高僧/猜陷阱/看破招數	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-412	佛寺跟高僧學的特殊技能，一定準，細節未定。
+特殊兵種	虎符兵種/34營/elite-troop-codex	戰場	docs:系統規格書/三國特殊兵種三十四營編制與專屬戰法規格書.md#§2. 特殊兵種三十四營總表;plan:tiger-tally-34-troops-visual-spec.v2.md#34 種虎符兵種畫面需求規格書		未定
+猛獸軍團	戰象/雪狼/猛獸部隊	戰場	plan:beast-legion-8-candidates-spec.v2.md#新增猛獸軍團候選 8 種規格書		未定
+單挑演出	三國志2/黑白畫面/男女單挑/呂布貂蟬	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-417,D-418,D-419,D-420	男扣武女扣魅，呂布對貂蟬固定暈倒。
+場景戰法	火攻/水淹/夜襲/埋伏/節拍表	戰場	plan:scene-tactics-6-beat-sheets-spec.v2.md#6 種場景戰法節拍表規格書	D-442	六種場景戰法節拍，遠征時軍師可用。
+衝鋒	拒絕單挑/九角圍毆/挖洞抓人	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-415,D-416	拒單挑武力差10內或剩一兵可衝，文官可挖洞。
+戰場系統卡	戰場總覽/打仗/對決	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-380,D-403	玄鐵介面，火場六將為戰場Q版標準。
+戰場情誼	合擊/放水/敵將故意打偏	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-414	看真實交情並影響結算；機率門檻提案未定。
+戰場部署	出兵布陣/格子/部署檢核	戰場	docs:系統規格書/戰場部署系統-shards/shard-a.md#A. 系統描述		未定
+戰場適性	天氣代碼/季節天氣/晴雨雪霧	戰場	docs:系統規格書/戰場適性系統-shards/shard-d.md#K. 天氣代碼總表與舊碼對照		未定
+歷史戰役	赤壁/火燒連營/假如分支	戰場	plan:historical-battles-and-leisure-v2.md#歷史戰役（赤壁）		未定
+內政系統卡	太守制/自動治理/城池管理	內政	plan:system-cards/domestic-system-card.v1.md#系統卡：內政（v1）	D-443,D-445	砍掉自動治理，太守自動做，加強效果30～50%隨機。
+天災人禍	蝗災/水災/旱災/瘟疫/治水/豐收	內政	plan:system-cards/domestic-system-card.v1.md#系統卡：內政（v1）	D-446	一年一到兩次，治水照臨時任務派人解救。
+太守每季報告	太守台詞/穩重/愛說笑/愛操心	內政	plan:governor-quarterly-report-4remaining.v1.md#太守每季報告台詞;plan:governor-quarterly-report-2samples.v1.md#太守每季報告台詞樣本		六個性×八情境共96句；數值公式未定。
+太守屬下稱呼	田曹/金曹/主客/兵曹/督郵	內政	plan:system-cards/domestic-system-card.v1.md#系統卡：內政（v1）	D-444	屬下職稱放小字旁，大字寫農耕等白話。
+大廳任務循環	產生派遣/結算刷新/任務板	任務出巡	docs:系統規格書/大廳任務完整循環規格書.md#1. 定位與範圍		未定
+出巡20城	站點/漢代特產/當地名將	任務出巡	plan:patrol-city-stations-20cities.v2.md#出巡各城站點設定		未定
+出巡日記	第一人稱日記/回城日記/12則	任務出巡	plan:patrol-diary-12full.v2.md#出巡日記完整版		未定
+出巡路上事件	漢中事件/洛陽事件/成都事件/60則	任務出巡	plan:patrol-road-events-batch1-6cities.v2.md#出巡路上事件第一批;plan:patrol-road-events-batch3-5cities.v1.md#出巡路上事件第三批		數值影響總表未定。
+任務出巡卡	任務入口/出巡/派人出去/遠行	任務出巡	plan:system-cards/patrol-system-card.v2.md#系統卡：任務出巡（v2）	D-440,D-441,D-442	單一入口三頁籤，移除派人出去，出巡最長四季。
+征戰任務卡	短任務/夜探情/12張征戰卡	任務出巡	plan:campaign-mission-cards-12full.v1.md#征戰任務卡文案完整版		獎勵與成功機率未定。
+169小孩住城	開局小孩/籍貫分散	學府傳承	plan:kids-169-residence-notes-and-conflicts.v1.md#169 位開局小孩住城補齊說明		未定
+女神祈禱	年度過渡/祈禱爆發/師恩	學府傳承	docs:系統規格書/學府女神祈禱年度過渡爆發規格書.md#1. 定位與觸發		未定
+小孩教育方向	每年問一次/六方向/資質揭露	學府傳承	plan:child-annual-education-and-talents-spec.v1.1.md#小孩每年教育方向	D-434,D-397	父母打底師傅塑骨學府長肉；六方向數值暫停。
+六位同學	趙雲/郭嘉/魯肅/黃月英/蔡文姬/孫尚香/遊學	學府傳承	plan:classmates-6-destination-proposal.v1.md#六位同學去向	D-371,D-372,D-450	肉體唯一，第4年夏交情70投靠；兩套素材。
+支援卡與教官池	連線卡/支援卡/教官/師門六席	學府傳承	docs:系統規格書/學府支援卡與教官池規格書-shards/shard-a.md#學府支援卡與教官池規格書		未定
+孩子姓名產生器	取名/單名雙名/骰子隨機/好笑名字	學府傳承	plan:child-name-generator-v2-notes.v1.md#孩子姓名產生器字庫 v2	D-435	單名60雙名40，首子三年內必進取名畫面。
+畢業評級	成績單/評級門檻/重修	學府傳承	docs:系統規格書/學府培育畢業評級模型與三份成績單定型規格書.md#2. 畢業評級換算模型與階梯門檻		未定
+期中達標	心情/幹勁/每季隨機事件/18回合	學府傳承	docs:系統規格書/學府培育心情季事件與期中達標規格書.md#4. 第 18 回合期中達標（12/10 兩學年制；原第 12 回合）		未定
+道場傳承	四種因子/爆發力/寒門新血/金杯銀杯/傳承跟生小孩	學府傳承	plan:dojo-inheritance-spec.v0.3.md#1. 四種因子（每位武將出師時凝成，退役或過世時補上生平）	D-370	v0.3為現行草稿，v0.4為提案不可當現行。
+慧眼識人	押寶資質/鄰居說法/忠誠100	學府傳承	plan:keen-eye-and-ageless-lord-spec.v2.md#「慧眼識人」、故人來信	D-436	一年三次押寶S～F；不做長大嫁給玩家。
+學府修業	學府畫面/選課/36回合/兩學年	學府傳承	docs:系統規格書/學府修業畫面與接線設計-shards/shard-a.md#學府修業畫面與接線設計;docs:系統規格書/學府培育12-09裁定彙整.md#12/10 使用者裁定：學制改兩學年（取代 12/09 第 5 條學制寫法）		未定
+學府傳承卡	學府總覽/育成/道場傳承	學府傳承	plan:system-cards/academy-legacy-system-card.v2.md#系統卡：學府傳承（v2）	D-370,D-451	傳承與生小孩分開；血統圖與道場圖並存。
+雙層傳承	家族傳承/開蒙禮/家學奧義/師門	學府傳承	docs:系統規格書/家族傳承雙層規格書-shards/shard-a.md#0. 結論（先看這段）	D-451	親生血統遺傳因子已廢，命鏡命紋先藏起來。
+人際關係唯一	FriendshipService/交情/好感度	人際關係	docs:系統規格書/關係親密度每季衰退維護與家風傳承規格書.md#§1. 動態親密度數值模型與換季衰退公式	D-409,D-422	全遊戲人際關係只有一套，大家讀同一服務。
+家族子嗣總綱	配偶/義子/分家外嫁/姻緣流程	人際關係	docs:系統規格書/家族子嗣與血統總規格書-shards/shard-a.md#0. 結論	D-396,D-408	滿18才能婚生，無一夫一妻限制。
+婚禮敬酒詞	生子賀詞/喜酒/結義敬酒/爸媽賀詞	人際關係	plan:wedding-and-birth-toasts-samples.v1.md#三、樣本 A：爸媽（上座，兩行每行 ≤ 8 字，共 12 句）		樣本24句待審；挑人排序為提案未定。
+提親門檻	結婚/求婚/交情70/紅顏書信	人際關係	plan:lord-marriage-and-betrothal-proposal.v1.md#主公婚姻與指腹為婚	D-372,D-374,D-408	雙方滿18且交情70可提親；紅顏信寫給主公。
+生活技能	52項技能/小遊戲/配方作品	生活圈	docs:系統規格書/Q版生活技能擴充企劃書.md#0. 摘要		未定
+紅顏尋寶	書信尋寶/發光寶物/紙條	生活圈	plan:red-letter-treasure-hunt-proposal.v1.md#紅顏書信尋寶	D-375	點子未定案；次數與交情上限皆暫定。
+歷年榮譽牆	年終頒獎/風雲榜/名師榜	生活圈	docs:系統規格書/歷年榮譽牆系統規格書.md#1. 系統目標與框架定位		未定
+Q版生活系統	作息/喜好/動態符號/主角互動	生活圈	docs:系統規格書/Q版生活系統規格書-shards/shard-a.md#0. 結論（先看這段）		未定
+Q版社會總綱	生活圈架構/場景切換/大街	生活圈	docs:系統規格書/Q版社會總規格書.md#0. 結論（先看這段）	D-395	街上武將必為本人，全世界沒有分身。
+五段覺醒	名將大招/終極覺醒/趙雲分身	武將養成	plan:five-stage-awakening-6samples.v2.md#武將五段覺醒 6 位名將樣張;plan:five-stage-awakening-batch3-addendum.v1.md#五段覺醒第三批審查補件	D-423,D-426	名將三招兩被動，歷史靠英魂小孩用卷軸。
+坐騎與馬廄	名馬/追風/素馬重甲/騎術	武將養成	docs:系統規格書/騎術系統與馬廄規格書-shards/shard-a.md#1. 定位與總則;plan:famous-horses-24-spec.v2.md#名馬名錄 24 匹規格書	D-428,D-429	選素馬Q萌與重甲；名馬不死；配種未定。
+武將養成卡	五段覺醒/女將生平/史書出處	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）	D-423,D-424,D-425	五段覺醒專屬道具，交情不給覺醒道具。
+通用奧義名	借用招名/22招/極意	武將養成	plan:ult-shouts-and-22-classification-spec.v1.md#大招喊聲	D-454	借用者改用22通用招名，本人保留典故名。
+開局年齡	30歲上限/孫堅/孫策/五波登場	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）	D-394,D-410	開局最老30歲，孫策改為孫尚香之弟。
+轉蛋閃電現身	現身台詞/30位樣本/268位	武將養成	plan:gacha-lightning-intro-30samples.v1.md#轉蛋閃電現身台詞 30 位樣本	D-453	前6位保留，先交30位樣本審閱。
+AI武將強度	強度系統/評估	武將養成	docs:系統規格書/AI武將強度系統.md#A. 系統描述		未定
+大廳彈窗佇列	自動彈窗/彈出順序	美術UI	docs:系統規格書/大廳系統.md#E. 製作功能清單	D-398	進同一動態佇列，劇情典禮優先，一次一個。
+女性立繪標準	呂玲綺/貂蟬/大喬臉/領口上限/輕甲絲質	美術UI	docs:系統規格書/人物頁六頁Tab圖示兩態規格與最小點擊熱區標準規格書.md#2. 觸控熱區與尺寸規格規範	D-376,D-377,D-378,D-379	領口以貂蟬0003為上限，限滿18；六關打磨。
+介面外框與色系	漆木/絹紙白/玄鐵/翠綠/大廳定稿	美術UI	docs:系統規格書/大廳系統.md#A. 系統描述	D-402,D-430,D-452	內政翠綠軍事玄鐵學府絹紙白，大廳採甲。
+字型標準	NotoSerif/NotoSans/丙字型/大數字	美術UI	docs:系統規格書/人物頁六頁Tab圖示兩態規格與最小點擊熱區標準規格書.md#1. 六大分頁圖示命名與意象矩陣	D-383,D-405	宋體標題黑體數字，大數字用粗宋體鎏金斜丙。
+剪影一整套	五尺寸/男女剪影/透明背景	美術UI	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）	D-449	全遊戲一套五尺寸，禁從武將圖臨時剪。
+強敵對決畫面	宿敵降臨/魂獸/虎女爭鋒/VS	美術UI	plan:rivals-and-annual-awards-full-spec.v1.md#天生勁敵與年終頒獎大會五大獎	D-381,D-382,D-404	紅綠兩半閃電VS，女上方花男上方獸。
+清單與名冊	破邊紙卡/桃園結義頁/橫木紋	美術UI	docs:系統規格書/大廳系統.md#B. 系統目的	D-431,D-432	清單墨綠近黑框破邊卡，漆木橫木紋。
+貨幣與資源	金/銀兩/糧草/三種貨幣	道具經濟	docs:系統規格書/貨幣與資源總規格書-shards/shard-a.md#1. 使用者裁決（11/21，原文）		未定
+通行證	月卡/賽季通行證/入口保留	道具經濟	plan:system-cards/patrol-system-card.v2.md#系統卡：任務出巡（v2）	D-448	通行證入口留著不收，升級功能列待做。
+換季商隊	賣馬商隊/市集買馬/200到3000金	道具經濟	docs:系統規格書/貨幣與資源總規格書-shards/shard-a.md#2. 資源與貨幣總表（唯一定義）	D-373	換季賣馬商隊砍掉，改市集買，價錢照舊。
+道具發放循環	道具製作統計表/最急28項/治理令	道具經濟	plan:item-distribution-loop-and-urgent28.v1.md#全遊戲玩法循環圖與最急 28 項道具發放表	D-447	道具發放由企劃統一制定並登錄統計表。
+轉蛋系統	抽卡/保底/雙池/運鏡/靈玉	道具經濟	docs:系統規格書/轉蛋系統-shards/core.md#A. 系統描述;docs:系統規格書/轉蛋系統-shards/rulings.md#L. 所有轉蛋都是轉蛋系統的一池（2026-11-12 使用者裁定）	D-453	遠拍十道雷拉近剪影到上色，直條電視雜訊。
+寶物圖鑑	收集度/寶物條目/解鎖檢視	道具經濟	docs:系統規格書/寶物圖鑑收集度統計與解鎖檢視模型規格書.md#1. 核心定位與職責範圍		未定
