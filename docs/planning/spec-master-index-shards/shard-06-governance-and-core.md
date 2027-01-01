@@ -14,3 +14,7 @@
 | `docs/planning/no-red-dot-life-hints-spec.v1.md` | 2.8 KB | 現行（提案） |
 | `docs/planning/save-fields-v2-and-kids-city-note.v1.md` | 1.3 KB | 現行（提案） |
 | `docs/planning/spec-master-index.v1.md` | 5.6 KB | **(已過時)** → 改看 `spec-master-index.v2.md` |
+| `docs/planning/system-cards/battle-system-card.v1.md` | <4 KB | 現行（系統卡 v1） |
+| `docs/planning/system-cards/domestic-system-card.v1.md` | <4 KB | 現行（系統卡 v1） |
+| `docs/planning/system-cards/general-growth-system-card.v1.md` | <4 KB | 現行（系統卡 v1） |
+| `docs/planning/system-cards/academy-legacy-system-card.v1.md` | <4 KB | 現行（系統卡 v1） |
