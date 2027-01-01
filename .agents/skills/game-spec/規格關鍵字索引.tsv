@@ -27,6 +27,7 @@ AI武將覺醒	世界觀/史境Online/頭盔/網路梗	世界觀	docs:系統規�
 船與渡河	船/渡河/涉水/水淹船隻/船塢	戰場	plan:army-economy-one-pager-v1.md#六、半頁：船的用處與渡河規則		水面分有船與涉水，水淹需船。
 單挑演出	三國志2/黑白畫面/男女單挑/呂布貂蟬	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-417,D-418,D-419,D-420	男扣武女扣魅，呂布對貂蟬固定暈倒。
 場景戰法	火攻/水淹/夜襲/埋伏/節拍表/抓將/俘虜/包圍/圍城/策反/內應/說客/口才/逃走	戰場	plan:scene-tactics-6-beat-sheets-spec.v2.md#6 種場景戰法節拍表規格書;plan:strategic-capture-spec.v0.3.md#戰略抓名將規格書（v0.3 完整合併版）	D-442	六種場景戰法節拍，遠征時軍師可用。
+監獄與勸降	監獄/勸降/贖回/交換俘虜/劫獄	戰場	plan:prisoner-and-jail-spec.v1.md#俘虜與監獄規格書（v1）	D-538	天人合一不進勸降；馬會自己回家。
 衝鋒	拒絕單挑/九角圍毆/挖洞抓人	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-415,D-416	拒單挑武力差10內或剩一兵可衝，文官可挖洞。
 戰場系統卡	戰場總覽/打仗/對決	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-380,D-403	玄鐵介面，火場六將為戰場Q版標準。
 戰場情誼	合擊/放水/敵將故意打偏	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-414	看真實交情並影響結算；機率門檻提案未定。
@@ -45,6 +46,7 @@ AI武將覺醒	世界觀/史境Online/頭盔/網路梗	世界觀	docs:系統規�
 任務出巡卡	任務入口/出巡/派人出去/遠行	任務出巡	plan:system-cards/patrol-system-card.v2.md#系統卡：任務出巡（v2）	D-440,D-441,D-442	單一入口三頁籤，移除派人出去，出巡最長四季。
 征戰任務卡	短任務/夜探情/12張征戰卡	任務出巡	plan:campaign-mission-cards-12full.v1.md#征戰任務卡文案完整版		獎勵與成功機率未定。
 盲盒	完美盲盒/開盲盒/出巡盲盒	任務出巡	plan:system-cards/patrol-system-card.v2.md#系統卡：任務出巡（v2）	D-441	出巡回來開盲盒，次數上限待定。
+貿易商隊	貿易團/走進別國城/南方買馬	任務出巡	plan:trade-caravan-foreign-city-spec.v1.md#貿易商隊走進別國城規格書（v1）	D-373,D-440	屬長途旅行任務；換季賣馬商隊已砍。
 169小孩住城	開局小孩/籍貫分散	學府傳承	plan:kids-169-residence-notes-and-conflicts.v1.md#169 位開局小孩住城補齊說明		未定
 女神祈禱	年度過渡/祈禱爆發/師恩	學府傳承	docs:系統規格書/學府女神祈禱年度過渡爆發規格書.md#1. 定位與觸發		未定
 小孩教育方向	每年問一次/六方向/資質揭露	學府傳承	plan:child-annual-education-and-talents-spec.v1.1.md#小孩每年教育方向	D-434,D-397	父母打底師傅塑骨學府長肉；六方向數值暫停。
@@ -88,7 +90,7 @@ Q版社會總綱	生活圈架構/場景切換/大街	生活圈	docs:系統規格
 隨身全套	名將隨身/專屬兵器/唯一/開局裝備	武將養成	plan:famous-generals-full-loadout-v0.2.md#名將隨身全套配置表與規則頁（v0.2，併入神器定義與裝備名馬戰場作用）	D-428,D-447	草案：23位全套表含CSV；神器名馬唯一。
 隨身全套補件	十位推薦/開局唯一清單/赤兔合併	武將養成	plan:famous-generals-full-loadout-addendum.v1.md#名將隨身全套補件（唯一清單與另外 10 位推薦名單，v1）	D-428,D-447	神器名馬唯一開局清單與另10位推薦。
 轉蛋閃電現身	現身台詞/30位樣本/268位	武將養成	plan:gacha-lightning-intro-30samples.v1.md#轉蛋閃電現身台詞 30 位樣本	D-453	前6位保留，先交30位樣本審閱。
-轉職與轉生	轉職/轉生/將階	武將養成	plan:class-change-and-event-ranking-spec.v1.md#轉職規格書（v1，活動當期主打與雙周活動排行榜）		留給活動當期主打與雙周活動排行榜。
+轉職與轉生	轉職/轉生/將階	武將養成	plan:class-change-and-event-ranking-spec.v1.1.md#轉職規格書（v1.1，活動當期主打與雙周活動排行榜）		留給活動當期主打與雙周活動排行榜。
 覺醒道具	專屬覺醒道具/五階道具	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）	D-424,D-425	每位專屬不可互通，交情與社交不給覺醒道具。
 AI武將強度	強度系統/評估	武將養成	docs:系統規格書/AI武將強度系統.md#A. 系統描述		未定
 七頁畫稿資料	畫稿資料/召見太守/稅收設定/家族里程碑	美術UI	plan:ui-mock-data-7pages.v1.md#畫稿資料：總 PM 即將繪製 7 頁（v1，每頁約 5 行）	D-443,D-539	總PM畫稿用7頁標題按鈕數字狀態彙整。
