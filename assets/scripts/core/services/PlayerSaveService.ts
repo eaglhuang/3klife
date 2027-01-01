@@ -181,6 +181,8 @@ export const PLAYER_SAVE_KEY = 'player.save';
 export const PLAYER_SAVE_BACKUP_SUFFIX = '.bak';
 /** 「重新開始」前留的整局備份（PROG-2-12361）：只留最近一份，主檔、旁路鍵與相關資料一起存 */
 export const PLAYER_SAVE_RESTART_SUFFIX = '.restart';
+/** 舊手機進度被另一台接走前的備份（總PM 2027-01-01 13:22） */
+export const PLAYER_SAVE_TAKEOVER_SUFFIX = '.takeover';
 /** 對調還原時暫放目前這局的中繼鍵；成功後刪除，失敗時留著就不會遺失 */
 export const PLAYER_SAVE_SWAP_SUFFIX = '.swap';
 /** 讀檔失敗時的原樣備份（鍵名 player.save.loadfail）：最近一份，不解析、不升版 */
@@ -1505,6 +1507,27 @@ export class PlayerSaveService {
             await this._adapter.set(key, env);
             const back = await this._readEnvelope(key);
             return back !== null && back !== 'BAD' && back.savedAt === env.savedAt && envelopeDiff(back, env).length === 0;
+        } catch {
+            return false;
+        }
+    }
+
+    /**
+     * 舊手機進度被另一台接走（伺服器 E717）：接回雲端前先把這台的進度另存一份，主檔不動。
+     * 沒有存檔或寫入讀回對不上回 false。
+     */
+    public async backupBeforeTakeover(now: number = Date.now()): Promise<boolean> {
+        await this._ensureReady();
+        let snapshot: PlayerSaveSnapshot | null;
+        try {
+            snapshot = await this.load();
+        } catch {
+            return false;
+        }
+        if (!snapshot) return false;
+        try {
+            const env = await this._captureEnvelope(snapshot, now, null);
+            return await this._writeVerified(`${this._key}${PLAYER_SAVE_TAKEOVER_SUFFIX}`, env);
         } catch {
             return false;
         }
