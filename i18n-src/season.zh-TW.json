@@ -2,5 +2,6 @@
   "season.reload.retry": "這一季沒能順利結束，已經幫你回到季初，請再試一次。",
   "season.reload.stop": "這一季還是沒能順利結束，你的進度都在。請先匯出存檔，晚點再試。",
   "season.presave.fail": "進度沒存成功，這一季先不開始。清出一些手機空間，再試一次。",
-  "season.reload.stop_ok": "知道了"
+  "season.reload.stop_ok": "知道了",
+  "season.presave.busy": "現在還不能存檔，請稍等一下再推進一季。"
 }

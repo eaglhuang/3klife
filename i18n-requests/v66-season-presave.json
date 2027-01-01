@@ -14,6 +14,13 @@
       "screen": "season",
       "maxWidth": 8,
       "note": "換季存檔失敗彈窗"
+    },
+    {
+      "key": "season.presave.busy",
+      "zhTW": "現在還不能存檔，請稍等一下再推進一季。",
+      "screen": "season",
+      "maxWidth": 40,
+      "note": "推進一季時存檔暫時被占用"
     }
   ]
 }

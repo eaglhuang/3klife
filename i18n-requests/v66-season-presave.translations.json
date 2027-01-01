@@ -2,15 +2,18 @@
   "translations": {
     "zh-CN": {
       "season.presave.fail": "进度没存成功，这一季先不开始。清出一些手机空间，再试一次。",
-      "season.reload.stop_ok": "知道了"
+      "season.reload.stop_ok": "知道了",
+      "season.presave.busy": "现在还不能存档，请稍等一下再推进一季。"
     },
     "en": {
       "season.presave.fail": "Your progress couldn't be saved, so the season hasn't started yet. Free up some phone storage and try again.",
-      "season.reload.stop_ok": "Got it"
+      "season.reload.stop_ok": "Got it",
+      "season.presave.busy": "Can't save just yet. Give it a moment, then advance the season."
     },
     "ja": {
       "season.presave.fail": "進行状況を保存できなかったため、この季節はまだ始めません。端末の空き容量を増やして、もう一度お試しください。",
-      "season.reload.stop_ok": "了解"
+      "season.reload.stop_ok": "了解",
+      "season.presave.busy": "今はまだ保存できません。少し待ってから季節を進めてください。"
     }
   }
 }

@@ -2,5 +2,6 @@
   "season.reload.retry": "This season couldn't finish properly, so we've returned you to its start. Please try again.",
   "season.reload.stop": "The season still couldn't finish, but your progress is safe. Please export your save and try again later.",
   "season.presave.fail": "Your progress couldn't be saved, so the season hasn't started yet. Free up some phone storage and try again.",
-  "season.reload.stop_ok": "Got it"
+  "season.reload.stop_ok": "Got it",
+  "season.presave.busy": "Can't save just yet. Give it a moment, then advance the season."
 }
