@@ -37,7 +37,7 @@ async function setup(keep: readonly string[]) {
 }
 
 const NEW = { savedAt: 1, roster: [{ id: 'guanyu' }, { id: 'zhangfei' }], questState: { active: ['q1'] }, marketListings: [{ id: 'm1' }] };
-const WORLD_KEEP = ['world_cities', 'world_wars', 'world_pacts', 'world_lord_plans', 'world_officers', 'world_rulers', 'academy_year', 'battle_claim'];
+const WORLD_KEEP = ['world_cities', 'world_wars', 'world_pacts', 'world_lord_plans', 'world_officers', 'world_rulers', 'academy_year', 'world_city_owners', 'battle_claim'];
 const OLD = { savedAt: 2, roster: [{ id: 'guanyu' }], questState: { active: ['q2'] } };
 
 describe('舊版存檔少了整塊時保留伺服器那份（PROG-2-12712）', () => {

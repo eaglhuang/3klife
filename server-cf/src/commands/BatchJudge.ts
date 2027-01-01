@@ -79,6 +79,8 @@ export interface JudgeInput {
     configStatus?: (configVer: string) => 'ok' | 'expired' | 'unchecked';
     /** 依命令的配表版本查級別（獎池幣別等，PROG-2-12525）；不給時 reward.roll 視為 A 級被拒 */
     tierContextOf?: (record: CommandRecord) => TierContext;
+    /** 共用規則的命令檢查（PROG-2-12717，例：提親未滿 18 歲）；回錯誤碼＝這筆拒收 */
+    ruleCheckOf?: (record: CommandRecord) => string | undefined;
     /**
      * 新帳號對齊（PROG-2-12720）：水位 0 且伺服器還沒有任何命令紀錄時為 true；
      * 此時從第一筆的起始序號對齊（記 CMD_SEQ_REBASED），之後照舊要連號。
@@ -167,9 +169,10 @@ export function judgeBatch(input: JudgeInput): JudgeOutput {
         if (rule.mode === 'clamp') row.reason = rule.reason;
         else if (input.configStatus?.(record.configVer) === 'expired') row.reason = API_ERRORS.CONFIG_VERSION_EXPIRED.code;
 
-        if (tierOf(record.name, record.args, input.tierContextOf?.(record)) !== 'B') {
+        const ruleReject = input.ruleCheckOf?.(record);
+        if (tierOf(record.name, record.args, input.tierContextOf?.(record)) !== 'B' || ruleReject) {
             row.status = 'rejected';
-            row.reason = API_ERRORS.COMMAND_UNKNOWN.code;
+            row.reason = ruleReject ?? API_ERRORS.COMMAND_UNKNOWN.code;
             rejected = true;
             if (breakSeq === undefined) breakSeq = record.seq;
             out.rows.push(row);

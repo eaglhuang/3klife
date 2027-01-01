@@ -587,7 +587,7 @@ export class ServiceLoader {
                 await this.loadBloodlineRuleTables();
                 return this.session.spouseHost.enrollGeneratedSpouse(slot);
             },
-            enrollBond: async (generalId) => { await this.loadBloodlineRuleTables(); return this.session.spouseHost.enrollBond(generalId); },
+            enrollBond: async (generalId, partnerId) => { await this.loadBloodlineRuleTables(); return this.session.spouseHost.enrollBond(generalId, partnerId); },
             enrollDiplomatic: async (nationId) => { await this.loadBloodlineRuleTables(); return this.session.spouseHost.enrollDiplomatic(nationId); },
             matchmakerOffer: async () => { await this.loadBloodlineRuleTables(); return this.session.spouseHost.matchmakerOffer(); },
             enrollMatchmaker: async (pick) => { await this.loadBloodlineRuleTables(); return this.session.spouseHost.enrollMatchmaker(pick); },

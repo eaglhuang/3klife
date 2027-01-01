@@ -5,13 +5,12 @@
  * 年齡要用**實際年齡**（名冊上的那一筆；少年版是 15 歲起），不要拿 generals.json 的成年模板去判。
  * 新增提親、喝酒入口一律呼叫這裡；tests/AdultGate.test.ts 會掃配偶寫入點。
  */
-export const ADULT_ONLY_AGE = 18;
+import { ADULT_ONLY_AGE, isAdultAge } from '../../shared/AdultAge';
+
+/** 判定本身放在共用規則（PROG-2-12717），伺服器裁決提親命令用同一份 */
+export { ADULT_ONLY_AGE, isAdultAge };
 /** 含酒的生活作品送禮標籤 */
 export const WINE_GIFT_TAG = 'tag_wine';
-
-export function isAdultAge(age: unknown): boolean {
-    return typeof age === 'number' && Number.isFinite(age) && age >= ADULT_ONLY_AGE;
-}
 
 let actualAgeSource: ((generalId: string) => number | undefined) | null = null;
 

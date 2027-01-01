@@ -762,6 +762,8 @@ export interface FamilyEnrollSpouseArgs {
     source: FamilySpouseSource;
     /** bond：要納的女性武將 id */
     generalId?: string;
+    /** bond：另一方（當家以外的我方武將）；雙方滿 18、未婚、不是親屬（總PM 12/28 選 A）。沒帶＝照舊 */
+    partnerId?: string;
     /** diplomatic：聯姻的勢力 id */
     nationId?: string;
     /** matchmaker：候選位序 0~2 */
