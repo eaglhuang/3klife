@@ -146,6 +146,14 @@ export const DO_MIGRATIONS: readonly DoMigration[] = Object.freeze([
             "CREATE TABLE b_state (slice TEXT PRIMARY KEY, body TEXT NOT NULL, body_hash TEXT NOT NULL, ownership TEXT NOT NULL CHECK (ownership IN ('owned','mirror')), applied_seq INTEGER NOT NULL, rule_ver INTEGER NOT NULL, bytes INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
         ],
     },
+    {
+        version: 7,
+        note: 'PROG-2-12727 重新開始後的新局（總PM 2027-01-01）：舊局的伺服器狀態與命令紀錄先備份再收起；玩家存檔格式不變',
+        statements: [
+            'CREATE TABLE game_archive (game_id TEXT PRIMARY KEY, retired_at INTEGER NOT NULL, acked_seq INTEGER NOT NULL, save_rev INTEGER NOT NULL, b_state_json TEXT NOT NULL)',
+            'CREATE TABLE command_log_archive (game_id TEXT NOT NULL, seq INTEGER NOT NULL, name TEXT NOT NULL, args_json TEXT NOT NULL, idem_key TEXT NOT NULL, status TEXT NOT NULL, reason TEXT, server_time INTEGER NOT NULL, PRIMARY KEY (game_id, seq))',
+        ],
+    },
 ]);
 
 export function latestSchemaVersion(migrations: readonly DoMigration[] = DO_MIGRATIONS): number {

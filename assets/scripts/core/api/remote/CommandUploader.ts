@@ -47,6 +47,8 @@ export async function uploadOutbox(
     token: string,
     state: UploadState,
     have: ContentVersions,
+    /** 這批命令屬於哪一局（存檔的 npcPlayerId）；伺服器靠它認新局、擋舊局（PROG-2-12727） */
+    gameId?: string,
 ): Promise<UploadResult> {
     const batch = outbox.peekBatch();
     if (batch.length === 0) return { kind: 'idle' };
@@ -58,6 +60,7 @@ export async function uploadOutbox(
         }
         const body: CommandBatchRequest = {
             v: API_PROTOCOL_VERSION, reqId: reqId('cmds'), baseRev: state.baseRev, fromSeq: batch[0].seq, commands: batch, have,
+            ...(gameId ? { gameId } : {}),
         };
         const res = await transport.post(COMMANDS_ROUTE, body, token);
         if (res.kind === 'network') return { kind: 'offline' };
