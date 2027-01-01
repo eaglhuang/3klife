@@ -1,0 +1,19 @@
+{
+  "translations": {
+    "zh-CN": {
+      "ui.red_letter.mail.empty_hint": "第一封信还在路上。先去忙吧，回到大厅就会收到。",
+      "ui.ceremony.reward_silver": "{0} 银两",
+      "ui.ceremony.reward_jade": "{0} 灵玉"
+    },
+    "en": {
+      "ui.red_letter.mail.empty_hint": "Your first letter is on its way. Carry on; it will be waiting when you return to the hall.",
+      "ui.ceremony.reward_silver": "{0} Silver",
+      "ui.ceremony.reward_jade": "{0} Gems"
+    },
+    "ja": {
+      "ui.red_letter.mail.empty_hint": "最初の手紙はまだ道中です。先に用事をどうぞ。ホールに戻れば届いています。",
+      "ui.ceremony.reward_silver": "銀両 {0}",
+      "ui.ceremony.reward_jade": "霊玉 {0}"
+    }
+  }
+}

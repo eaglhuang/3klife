@@ -1,0 +1,26 @@
+{
+  "task": "v66-redletter-ceremony",
+  "requests": [
+    {
+      "key": "ui.red_letter.mail.empty_hint",
+      "zhTW": "第一封信還在路上。先去忙吧，回到大廳就會收到。",
+      "screen": "red_letter",
+      "maxWidth": 46,
+      "note": "v66 公開前補齊"
+    },
+    {
+      "key": "ui.ceremony.reward_silver",
+      "zhTW": "{0} 銀兩",
+      "screen": "ceremony",
+      "maxWidth": 16,
+      "note": "v66 公開前補齊"
+    },
+    {
+      "key": "ui.ceremony.reward_jade",
+      "zhTW": "{0} 靈玉",
+      "screen": "ceremony",
+      "maxWidth": 16,
+      "note": "v66 公開前補齊"
+    }
+  ]
+}

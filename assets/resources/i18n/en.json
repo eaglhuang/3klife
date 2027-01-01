@@ -17729,5 +17729,8 @@
   "world.season_report.rest": "Other Wars",
   "world.season_report.empty": "No wars this season",
   "ui.nurture.legendary.no_roster_general": "Instructor only: cannot pass on the Way",
-  "battle.deploy.militia.pickLane": "Pick a lane to send Militia"
+  "battle.deploy.militia.pickLane": "Pick a lane to send Militia",
+  "ui.red_letter.mail.empty_hint": "Your first letter is on its way. Carry on; it will be waiting when you return to the hall.",
+  "ui.ceremony.reward_silver": "{0} Silver",
+  "ui.ceremony.reward_jade": "{0} Gems"
 }

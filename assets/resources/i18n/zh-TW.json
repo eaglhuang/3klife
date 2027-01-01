@@ -17729,5 +17729,8 @@
   "world.season_report.rest": "其他戰事",
   "world.season_report.empty": "本季沒有戰事",
   "ui.nurture.legendary.no_roster_general": "這位先生只當教官，不能傳道",
-  "battle.deploy.militia.pickLane": "先點一條路，鄉勇才出得去"
+  "battle.deploy.militia.pickLane": "先點一條路，鄉勇才出得去",
+  "ui.red_letter.mail.empty_hint": "第一封信還在路上。先去忙吧，回到大廳就會收到。",
+  "ui.ceremony.reward_silver": "{0} 銀兩",
+  "ui.ceremony.reward_jade": "{0} 靈玉"
 }
