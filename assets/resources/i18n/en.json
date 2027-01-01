@@ -17742,5 +17742,7 @@
   "avatarJump.siblings": "Schoolmates",
   "avatarJump.general": "To General",
   "avatarJump.away": "In {place}; out of reach",
-  "avatarJump.unknown": "Not acquainted yet"
+  "avatarJump.unknown": "Not acquainted yet",
+  "season.presave.fail": "Your progress couldn't be saved, so the season hasn't started yet. Free up some phone storage and try again.",
+  "season.reload.stop_ok": "Got it"
 }

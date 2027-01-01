@@ -17742,5 +17742,7 @@
   "avatarJump.siblings": "同門を見る",
   "avatarJump.general": "武将ページへ",
   "avatarJump.away": "{place}にいるため行けません",
-  "avatarJump.unknown": "面識がなく行けません"
+  "avatarJump.unknown": "面識がなく行けません",
+  "season.presave.fail": "進行状況を保存できなかったため、この季節はまだ始めません。端末の空き容量を増やして、もう一度お試しください。",
+  "season.reload.stop_ok": "了解"
 }

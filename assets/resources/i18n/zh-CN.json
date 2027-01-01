@@ -17742,5 +17742,7 @@
   "avatarJump.siblings": "看师兄弟姊妹",
   "avatarJump.general": "前往武将页",
   "avatarJump.away": "人在{place}，这里带不过去",
-  "avatarJump.unknown": "还不认识，去不了"
+  "avatarJump.unknown": "还不认识，去不了",
+  "season.presave.fail": "进度没存成功，这一季先不开始。清出一些手机空间，再试一次。",
+  "season.reload.stop_ok": "知道了"
 }

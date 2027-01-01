@@ -1,4 +1,6 @@
 {
   "season.reload.retry": "这一季没能顺利结束，已经帮你回到季初，请再试一次。",
-  "season.reload.stop": "这一季还是没能顺利结束，你的进度都在。请先导出存档，晚点再试。"
+  "season.reload.stop": "这一季还是没能顺利结束，你的进度都在。请先导出存档，晚点再试。",
+  "season.presave.fail": "进度没存成功，这一季先不开始。清出一些手机空间，再试一次。",
+  "season.reload.stop_ok": "知道了"
 }

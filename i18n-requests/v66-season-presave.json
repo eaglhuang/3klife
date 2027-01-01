@@ -1,0 +1,19 @@
+{
+  "task": "v66-season-presave",
+  "requests": [
+    {
+      "key": "season.presave.fail",
+      "zhTW": "進度沒存成功，這一季先不開始。清出一些手機空間，再試一次。",
+      "screen": "season",
+      "maxWidth": 64,
+      "note": "換季存檔失敗彈窗"
+    },
+    {
+      "key": "season.reload.stop_ok",
+      "zhTW": "知道了",
+      "screen": "season",
+      "maxWidth": 8,
+      "note": "換季存檔失敗彈窗"
+    }
+  ]
+}
