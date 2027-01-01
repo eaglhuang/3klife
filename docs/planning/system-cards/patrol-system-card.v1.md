@@ -1,0 +1,28 @@
+# 系統卡：任務出巡（樣本 v1）
+
+- **一句話說明這個系統**：讓玩家派多名武將組隊離開本城遠行、每站觸發路上事件（最長四季），並於回程帶回特產、情報與出巡日記。
+- **主規格**：`docs/planning/patrol-city-stations-20cities.v2.md`（重要章節：20 座城漢代特產、關卡地形、當地名將／名士與生年檢核）
+- **製作人決定**：
+  - 出巡定案：多人組隊、真的離開本城、每一站都有事件、最長一年四季、走完才回來。
+  - 征戰定案：與出巡／內政區隔，為短任務（獎勵與機率統一留待製作人）。
+  - 用詞與年代：嚴禁辣椒、花生、紅包、銀票、鏢局、燈會、煞車、馬蹄鐵、轎子、茶館等非漢末詞。
+- **補充文件**（什麼時候要看）：
+  - `docs/planning/patrol-road-events-9samples.v1.md`：看許昌／建業／武威 3 城 9 則基準樣本語感時。
+  - `docs/planning/patrol-road-events-batch1-6cities.v2.md`：看成都／襄陽／洛陽／長安／鄴城／南皮 18 則事件時。
+  - `docs/planning/patrol-road-events-batch2-6cities.v1.md`：看晉陽／薊城／北海／下邳／壽春／吳郡 18 則事件時。
+  - `docs/planning/patrol-road-events-batch3-5cities.v1.md`：看柴桑／江陵／長沙／漢中／宛城 15 則事件時。
+  - `docs/planning/patrol-diary-12full.v2.md`：看回城後寫入生活圈的 12 則第一人稱出巡日記時。
+  - `docs/planning/campaign-mission-cards-12full.v1.md`：看 12 張征戰短任務卡（五欄＋笑點）時。
+- **關聯系統**（改這裡會影響誰與原因）：
+  - **人際關係**：路上事件與同隊出巡會影響武將互動與 `FriendshipService` 交情。
+  - **道具經濟**：出巡產出「情報」與各城特產，出發消耗乾糧／銀兩（見 `item-distribution-loop-and-urgent28.v1.md`）。
+  - **生活圈**：回程的出巡日記會顯示於生活圈。
+  - **存檔**：若新增「正在出巡隊伍狀態／日記紀錄」，須先經製作人核准存檔欄位。
+- **已被取代（已過時）**：
+  - `patrol-city-stations-5samples.v1.md`、`patrol-city-stations-20cities.v1.md` → `patrol-city-stations-20cities.v2.md`
+  - `patrol-road-events-batch1-6cities.v1.md` → `patrol-road-events-batch1-6cities.v2.md`
+  - `patrol-diary-3samples.v1.md`、`patrol-diary-12full.v1.md` → `patrol-diary-12full.v2.md`
+  - `campaign-mission-cards-4samples.v1.md` → `campaign-mission-cards-12full.v1.md`
+- **還沒決定**（等製作人回答）：
+  - 全 20 城 60 則路上事件文末「待製作人決定之數值／道具影響總表」是否實裝及實際幅度。
+  - 12 張征戰任務卡的實際獎勵與成功機率。

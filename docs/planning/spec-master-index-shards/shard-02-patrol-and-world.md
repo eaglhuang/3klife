@@ -21,3 +21,4 @@
 | `docs/planning/patrol-road-events-batch2-6cities.v1.md` | 18.3 KB | 現行（提案／>6KB建議評估分片） |
 | `docs/planning/patrol-road-events-batch3-5cities.v1.md` | 15.3 KB | 現行（提案／>6KB建議評估分片） |
 | `docs/planning/red-letter-treasure-hunt-proposal.v1.md` | 4.4 KB | 現行（提案） |
+| `docs/planning/system-cards/patrol-system-card.v1.md` | 2.7 KB | 現行（系統卡樣本 v1） |
