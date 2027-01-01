@@ -1,0 +1,19 @@
+{
+  "task": "v66-saveload-letterhint",
+  "requests": [
+    {
+      "key": "ui.save_load.reading",
+      "zhTW": "正在讀取進度…",
+      "screen": "save_load",
+      "maxWidth": 24,
+      "note": "v66 公開前補齊"
+    },
+    {
+      "key": "ui.lobby.window.opening_letter_hint",
+      "zhTW": "紅顏來信",
+      "screen": "lobby",
+      "maxWidth": 20,
+      "note": "v66 公開前補齊"
+    }
+  ]
+}

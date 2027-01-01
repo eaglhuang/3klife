@@ -185,5 +185,6 @@
   "ui.lobby.single_mode.toast_off": "Offline Mode disabled",
   "ui.lobby.gacha.local_ten_header": "Local Gacha Results · 10-Pull",
   "ui.lobby.toast.instructor_codex_failed": "Instructor codex failed to load.",
-  "ui.lobby.hint.goal_none": "No target to go to right now"
+  "ui.lobby.hint.goal_none": "No target to go to right now",
+  "ui.lobby.window.opening_letter_hint": "Letter from a Lady"
 }

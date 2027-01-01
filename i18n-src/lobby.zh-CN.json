@@ -185,5 +185,6 @@
   "ui.lobby.single_mode.toast_off": "单机模式已关闭",
   "ui.lobby.gacha.local_ten_header": "本地抽卡结果 · 十连抽",
   "ui.lobby.toast.instructor_codex_failed": "教官图鉴数据加载失败。",
-  "ui.lobby.hint.goal_none": "目前没有可前往的目标"
+  "ui.lobby.hint.goal_none": "目前没有可前往的目标",
+  "ui.lobby.window.opening_letter_hint": "红颜来信"
 }

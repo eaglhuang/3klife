@@ -17732,5 +17732,7 @@
   "battle.deploy.militia.pickLane": "先点一条路，乡勇才出得去",
   "ui.red_letter.mail.empty_hint": "第一封信还在路上。先去忙吧，回到大厅就会收到。",
   "ui.ceremony.reward_silver": "{0} 银两",
-  "ui.ceremony.reward_jade": "{0} 灵玉"
+  "ui.ceremony.reward_jade": "{0} 灵玉",
+  "ui.save_load.reading": "正在读取进度…",
+  "ui.lobby.window.opening_letter_hint": "红颜来信"
 }

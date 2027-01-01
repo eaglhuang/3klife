@@ -185,5 +185,6 @@
   "ui.lobby.single_mode.toast_off": "単独モードOFF",
   "ui.lobby.gacha.local_ten_header": "ローカルガチャ結果 · 10連",
   "ui.lobby.toast.instructor_codex_failed": "教官図鑑の読込に失敗。",
-  "ui.lobby.hint.goal_none": "向かえる目標がありません"
+  "ui.lobby.hint.goal_none": "向かえる目標がありません",
+  "ui.lobby.window.opening_letter_hint": "佳人からの手紙"
 }

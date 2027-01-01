@@ -17732,5 +17732,7 @@
   "battle.deploy.militia.pickLane": "Pick a lane to send Militia",
   "ui.red_letter.mail.empty_hint": "Your first letter is on its way. Carry on; it will be waiting when you return to the hall.",
   "ui.ceremony.reward_silver": "{0} Silver",
-  "ui.ceremony.reward_jade": "{0} Gems"
+  "ui.ceremony.reward_jade": "{0} Gems",
+  "ui.save_load.reading": "Loading progress…",
+  "ui.lobby.window.opening_letter_hint": "Letter from a Lady"
 }

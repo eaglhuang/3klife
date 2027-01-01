@@ -1,0 +1,16 @@
+{
+  "translations": {
+    "zh-CN": {
+      "ui.save_load.reading": "正在读取进度…",
+      "ui.lobby.window.opening_letter_hint": "红颜来信"
+    },
+    "en": {
+      "ui.save_load.reading": "Loading progress…",
+      "ui.lobby.window.opening_letter_hint": "Letter from a Lady"
+    },
+    "ja": {
+      "ui.save_load.reading": "データを読み込み中…",
+      "ui.lobby.window.opening_letter_hint": "佳人からの手紙"
+    }
+  }
+}
