@@ -1,0 +1,12 @@
+{
+  "task": "v66-lineage-grasp",
+  "requests": [
+    {
+      "key": "ui.lineage.grasp_failed",
+      "zhTW": "剛才沒有記錄到，請再選一次。",
+      "screen": "lineage",
+      "maxWidth": 32,
+      "note": "抓周選擇沒存成功"
+    }
+  ]
+}

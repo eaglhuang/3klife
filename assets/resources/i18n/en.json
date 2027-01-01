@@ -17745,5 +17745,6 @@
   "avatarJump.unknown": "Not acquainted yet",
   "season.presave.fail": "Your progress couldn't be saved, so the season hasn't started yet. Free up some phone storage and try again.",
   "season.reload.stop_ok": "Got it",
-  "season.presave.busy": "Can't save just yet. Give it a moment, then advance the season."
+  "season.presave.busy": "Can't save just yet. Give it a moment, then advance the season.",
+  "ui.lineage.grasp_failed": "That choice didn't save. Please pick again."
 }

@@ -21,5 +21,6 @@
   "lineage.dojo.candidates.title": "Waitlist",
   "lineage.dojo.candidates.row": "{a} & {b}'s heir　{n}S",
   "ui.lineage.academy_note": "Enroll to pick ancestor mentors.",
-  "lineage.dojo.visit.failed": "Visit failed. Try again."
+  "lineage.dojo.visit.failed": "Visit failed. Try again.",
+  "ui.lineage.grasp_failed": "That choice didn't save. Please pick again."
 }

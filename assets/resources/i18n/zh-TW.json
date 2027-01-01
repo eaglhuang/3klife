@@ -17745,5 +17745,6 @@
   "avatarJump.unknown": "還不認識，去不了",
   "season.presave.fail": "進度沒存成功，這一季先不開始。清出一些手機空間，再試一次。",
   "season.reload.stop_ok": "知道了",
-  "season.presave.busy": "現在還不能存檔，請稍等一下再推進一季。"
+  "season.presave.busy": "現在還不能存檔，請稍等一下再推進一季。",
+  "ui.lineage.grasp_failed": "剛才沒有記錄到，請再選一次。"
 }

@@ -1,0 +1,13 @@
+{
+  "translations": {
+    "en": {
+      "ui.lineage.grasp_failed": "That choice didn't save. Please pick again."
+    },
+    "ja": {
+      "ui.lineage.grasp_failed": "うまく記録できませんでした。もう一度選んでください。"
+    },
+    "zh-CN": {
+      "ui.lineage.grasp_failed": "刚才没有记录到，请再选一次。"
+    }
+  }
+}

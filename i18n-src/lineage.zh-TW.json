@@ -21,5 +21,6 @@
   "lineage.dojo.candidates.title": "候補名單",
   "lineage.dojo.candidates.row": "{a}與{b}之子　{n}季",
   "ui.lineage.academy_note": "送入學府後可挑先祖教官指導。",
-  "lineage.dojo.visit.failed": "這次沒拜訪成，再試一次"
+  "lineage.dojo.visit.failed": "這次沒拜訪成，再試一次",
+  "ui.lineage.grasp_failed": "剛才沒有記錄到，請再選一次。"
 }

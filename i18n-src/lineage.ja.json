@@ -21,5 +21,6 @@
   "lineage.dojo.candidates.title": "候補名簿",
   "lineage.dojo.candidates.row": "{a}と{b}の子　{n}季",
   "ui.lineage.academy_note": "入学後、先祖の教官を選べます。",
-  "lineage.dojo.visit.failed": "訪問失敗。もう一度お試しを"
+  "lineage.dojo.visit.failed": "訪問失敗。もう一度お試しを",
+  "ui.lineage.grasp_failed": "うまく記録できませんでした。もう一度選んでください。"
 }
