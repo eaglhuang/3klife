@@ -157,6 +157,8 @@ export const API_ERRORS = Object.freeze({
     BSTATE_SLICE_TOO_LARGE: def('E714', 'BSTATE_SLICE_TOO_LARGE'),
     CHECKPOINT_STALE: def('E715', 'CHECKPOINT_STALE'),
     REPLAY_BACKLOG: def('E716', 'REPLAY_BACKLOG', true),
+    /** 舊手機送的序號已被另一台用過（idemKey 不同）：不入帳，客戶端先備份再提示接回雲端（總PM 2027-01-01 13:22） */
+    PROGRESS_TAKEN_OVER: def('E717', 'PROGRESS_TAKEN_OVER'),
     // 金流與收據（E720～E749，伺服器權威防作弊與收據驗證規格書 doc_spec_1610 §8）
     RECEIPT_INVALID: def('E720', 'RECEIPT_INVALID'),
     RECEIPT_ALREADY_USED: def('E721', 'RECEIPT_ALREADY_USED'),

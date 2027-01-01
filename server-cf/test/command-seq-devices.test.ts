@@ -2,7 +2,7 @@
  * PROG-2-12720 跨裝置測試（總PM 12/30 01:58：#5429 補跨裝置測試）。#5429 已在 12/30 01:05 併入 v13，這份另開分支補。
  * 同一個帳號、兩台手機的待上傳清單：
  * 1. 換手機接回後，新手機從伺服器水位往後接著送：照收。
- * 2. 舊手機沒接回、還送自己的舊序號（小於等於水位）：伺服器略過，不重複入帳。
+ * 2. 舊手機沒接回、還送自己的舊序號（小於等於水位、idemKey 不同）：回 E717，不重複入帳；同一台重送照舊略過。
  * 3. 新帳號對齊只發生一次：第一台對齊後，第二台從 1 開始送不會再對齊。
  * 4. 合併過的那筆跨過水位：拒收，不重複計算。
  * 目前沒有「同一身分在第二台登入」的端點，兩台用同一組權杖模擬。
@@ -45,13 +45,20 @@ describe('待上傳清單序號：兩台手機（PROG-2-12720）', () => {
         expect(await logged()).toEqual(['1:A-1', '2:A-2', '3:A-3', '4:B-4', '5:B-5']);
     });
 
-    it('舊手機沒接回、送自己的舊序號：略過，不重複入帳', async () => {
+    it('舊手機沒接回、送自己的舊序號：回 E717 進度已被接走，不重複入帳（總PM 1/1 13:22 選 B）', async () => {
         const { upload, logged } = await account();
         await upload([rec(1, 'A'), rec(2, 'A'), rec(3, 'A')]);
         const stale = await upload([rec(1, 'B'), rec(2, 'B')]);
-        expect(stale.ok).toBe(true);
-        expect(stale.ackSeq).toBe(3);
+        expect(stale.ok).toBe(false);
+        expect(stale.errorCode).toBe('E717');
         expect(await logged()).toEqual(['1:A-1', '2:A-2', '3:A-3']);
+    });
+
+    it('同一台重送已確認的紀錄（網路重試）：照舊略過、回成功', async () => {
+        const { upload, logged } = await account();
+        await upload([rec(1, 'A'), rec(2, 'A'), rec(3, 'A')]);
+        expect(await upload([rec(2, 'A'), rec(3, 'A'), rec(4, 'A')])).toMatchObject({ ok: true, ackSeq: 4 });
+        expect(await logged()).toEqual(['1:A-1', '2:A-2', '3:A-3', '4:A-4']);
     });
 
     it('新帳號對齊只發生一次：第二台從 1 開始送，不會再對齊', async () => {

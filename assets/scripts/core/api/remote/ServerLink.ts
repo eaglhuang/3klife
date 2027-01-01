@@ -15,6 +15,8 @@ import { SeedPool, type SeedPoolSnapshot } from '../seed/SeedPool';
 import { REWARD_SEED_PURPOSE } from '../../../shared/reward/RewardRules';
 import { AuthSession, type StoredAuth, type TokenStore } from './AuthSession';
 import { uploadOutbox, type UploadResult, type UploadState } from './CommandUploader';
+import { API_ERRORS } from '../../../shared/api/ApiErrors';
+import type { ProgressTakeover } from './ProgressTakeover';
 import { HttpTransport, type FetchLike } from './HttpTransport';
 import { refillSeedPool } from './SeedBatchClient';
 
@@ -58,6 +60,8 @@ export interface ServerLinkOptions {
     writable?: () => Promise<boolean>;
     /** 同上的同步版，給 saveSeedPool 用 */
     blocked?: () => boolean;
+    /** 舊手機進度被接走（E717）：先備份再提示，提示期間暫停上傳（總PM 2027-01-01 13:22） */
+    takeover?: ProgressTakeover;
 }
 
 /** 伺服器抽 gems 池的參數與結果（PROG-2-12528；伺服器端 PROG-2-12527） */
@@ -241,7 +245,11 @@ export class ServerLink {
             if (await refillSeedPool(this.seedPool, this.transport, this.auth, purpose)) seedsRefilled.push(purpose);
         }
         if (seedsRefilled.length > 0) this.saveSeedPool();
-        const upload = await uploadOutbox(this._opts.outbox, this.transport, token, this._state, this._opts.have?.() ?? { config: '' });
+        const takeover = this._opts.takeover;
+        const upload: UploadResult = takeover?.uploadsPaused
+            ? { kind: 'rejected', errorCode: API_ERRORS.PROGRESS_TAKEN_OVER.code }
+            : await uploadOutbox(this._opts.outbox, this.transport, token, this._state, this._opts.have?.() ?? { config: '' });
+        if (takeover) await takeover.onUploadResult(upload);
         if (this._state.baseRev !== null && !this._opts.blocked?.()) this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev));
         return { online: upload.kind !== 'offline', signedIn: true, seedsRefilled, upload };
     }

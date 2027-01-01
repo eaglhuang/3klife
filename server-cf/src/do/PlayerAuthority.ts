@@ -424,8 +424,10 @@ export class PlayerAuthority extends DurableObject<Env> {
         const ruleCheckOf = (r: CommandRecord) => spouseAgeRejectCode(r, rosterFactsOf);
                 // 新帳號對齊（PROG-2-12720）：水位 0、還沒有任何命令紀錄時，從第一筆的序號對齊
         const rebaseIfEmpty = ackedSeq === 0 && sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM command_log').one().n === 0;
-        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf, rebaseIfEmpty, ruleCheckOf });
+        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf, rebaseIfEmpty, ruleCheckOf,
+            loggedIdemOf: (seq) => sql.exec<{ idem_key: string }>('SELECT idem_key FROM command_log WHERE seq = ?', seq).toArray()[0]?.idem_key });
         if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
+        if (judged.errorCode === API_ERRORS.PROGRESS_TAKEN_OVER.code) return fail(API_ERRORS.PROGRESS_TAKEN_OVER, '這台手機的進度已經被另一台手機接走');
 
         const hour = Math.floor(now / 3_600_000) * 3_600_000;
         this.ctx.storage.transactionSync(() => {

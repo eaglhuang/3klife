@@ -86,6 +86,11 @@ export interface JudgeInput {
      * 此時從第一筆的起始序號對齊（記 CMD_SEQ_REBASED），之後照舊要連號。
      */
     rebaseIfEmpty?: boolean;
+    /**
+     * 已確認序號當時記下的 idemKey（總PM 2027-01-01 13:22）；不給或查不到＝照舊略過。
+     * 重送的紀錄 idemKey 一樣＝網路重試，略過；不一樣＝另一台手機的歷史，回 E717 停下來。
+     */
+    loggedIdemOf?: (seq: number) => string | undefined;
 }
 
 export interface JudgeOutput {
@@ -141,7 +146,11 @@ export function judgeBatch(input: JudgeInput): JudgeOutput {
         if (!isRecord(raw)) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
         const start = startSeqOf(raw);
         if (start === undefined) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
-        if (raw.seq <= input.ackedSeq) continue;
+        if (raw.seq <= input.ackedSeq) {
+            const logged = raw.merged === undefined ? input.loggedIdemOf?.(raw.seq) : undefined;
+            if (logged !== undefined && logged !== raw.idemKey) return { ...out, errorCode: API_ERRORS.PROGRESS_TAKEN_OVER.code };
+            continue;
+        }
         if (start <= input.ackedSeq) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
         if (input.rebaseIfEmpty && input.ackedSeq === 0 && fresh.length === 0 && !rebased && start > expect) {
             out.anomalies.push({ code: 'CMD_SEQ_REBASED', detail: { fromSeq: start } });
