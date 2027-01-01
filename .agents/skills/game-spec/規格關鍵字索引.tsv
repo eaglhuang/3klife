@@ -18,6 +18,7 @@ AI武將覺醒	世界觀/史境Online/頭盔/網路梗	世界觀	docs:系統規�
 雲端伺服器	Cloudflare/DurableObject/防作弊/存檔對帳	技術	docs:系統規格書/雲端伺服器架構總綱規格書.md#1. 定位與總原則		未定
 錯誤回報	當機紀錄/LocalPrefStore/手機小記憶	技術	docs:系統規格書/雲端伺服器架構總綱規格書.md#2. 元件與部署	D-389,D-390	四種小記憶走LocalPrefStore；錯誤上傳預設關。
 狙擊軍師	爆頭/擔架抬走/遠程打軍師	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-411	遠距離狙擊可打軍師失去智力加成，不見血。
+虎符	虎符卡/虎豹騎/丹陽兵	戰場	plan:famous-generals-full-loadout-v0.1.md#二、虎符兩人共用三組：兩個做法給製作人選		三組共用虎符列兩方案待製作人選。
 看破	佛寺/高僧/猜陷阱/看破招數	戰場	plan:system-cards/battle-system-card.v1.md#系統卡：戰場（v1）	D-412	佛寺跟高僧學的特殊技能，一定準，細節未定。
 特殊兵種	虎符兵種/34營/elite-troop-codex	戰場	docs:系統規格書/三國特殊兵種三十四營編制與專屬戰法規格書.md#§2. 特殊兵種三十四營總表;plan:tiger-tally-34-troops-visual-spec.v2.md#34 種虎符兵種畫面需求規格書		未定
 猛獸軍團	戰象/雪狼/猛獸部隊	戰場	plan:beast-legion-8-candidates-spec.v2.md#新增猛獸軍團候選 8 種規格書		未定
@@ -55,28 +56,33 @@ AI武將覺醒	世界觀/史境Online/頭盔/網路梗	世界觀	docs:系統規�
 學府傳承卡	學府總覽/育成/道場傳承	學府傳承	plan:system-cards/academy-legacy-system-card.v2.md#系統卡：學府傳承（v2）	D-370,D-451	傳承與生小孩分開；血統圖與道場圖並存。
 雙層傳承	家族傳承/開蒙禮/家學奧義/師門	學府傳承	docs:系統規格書/家族傳承雙層規格書-shards/shard-a.md#0. 結論（先看這段）	D-451	親生血統遺傳因子已廢，命鏡命紋先藏起來。
 人際關係唯一	FriendshipService/交情/好感度	人際關係	docs:系統規格書/關係親密度每季衰退維護與家風傳承規格書.md#§1. 動態親密度數值模型與換季衰退公式	D-409,D-422	全遊戲人際關係只有一套，大家讀同一服務。
-合一	唯一一套/人際合一/關係合一	人際關係	plan:relation-system-spec.v1.1.md#關係系統規格書（v1.1）	D-409	全遊戲人際關係只有一套，統一讀寫同一服務。
+合一	唯一一套/人際合一/關係合一	人際關係	plan:relation-system-spec.v1.2.md#關係系統規格書（v1.2）	D-409	全遊戲人際關係只有一套，統一讀寫同一服務。
 家族子嗣總綱	配偶/義子/分家外嫁/姻緣流程	人際關係	docs:系統規格書/家族子嗣與血統總規格書-shards/shard-a.md#0. 結論	D-396,D-408	滿18才能婚生，無一夫一妻限制。
-師兄弟	同門/同拜一師	人際關係	plan:relation-system-spec.v1.1.md#二、全關係類型總表（13 種）	D-409	同拜正式師傅為雙向關係，可與結義並存。
-婚禮敬酒詞	生子賀詞/喜酒/結義敬酒/爸媽賀詞	人際關係	plan:event-toast-condition-table.v3.md#賀詞條件挑句設計表（v3，取代 v2 綁人名寫法）		量產88句覆蓋四語氣；挑人排序為提案未定。
+師兄弟	同門/同拜一師	人際關係	plan:relation-system-spec.v1.2.md#二、全關係類型總表（14 種，含「兄弟姊妹」提案）	D-409	同拜正式師傅為雙向關係，可與結義並存。
+婚禮敬酒詞	生子賀詞/喜酒/結義敬酒/爸媽賀詞	人際關係	plan:event-toast-condition-table.v3.1.md#賀詞條件挑句設計表（v3.1，補齊性別／個性／父母對照與未滿 18 句）		量產88句覆蓋四語氣；挑人排序為提案未定。
 提親門檻	結婚/求婚/交情70/紅顏書信	人際關係	plan:lord-marriage-and-betrothal-proposal.v1.md#主公婚姻與指腹為婚	D-372,D-374,D-408	雙方滿18且交情70可提親；紅顏信寫給主公。
-關係系統	深仇大恨/殺父仇人/傭兵結義/關係事件	人際關係	plan:relation-system-spec.v1.1.md#關係系統規格書（v1.1）	D-409	唯一一套，新增深仇與殺父仇人；數值未定。
-八卦特刊	特刊/每季新聞/三國日報特刊/報錯更正	生活圈	plan:gossip-special-edition-spec.v1.1.md#八卦特刊規格書（v1.1）		每季報上季新關係，偶爾報錯下期更正。
-日報	三國日報/每日新聞/報紙	生活圈	docs:系統規格書/三國日報行為Log映射與四插槽敘事生成規格書.md#三國日報行為Log映射與四插槽敘事生成規格書;plan:general-real-life-draft.v0.1.md#武將真實生活規格書（草案 v0.1）		除謠言外必真發生有數值；武將生活為草案。
+關係系統	深仇大恨/殺父仇人/傭兵結義/關係事件	人際關係	plan:relation-system-spec.v1.2.md#關係系統規格書（v1.2）	D-409	唯一一套，新增深仇與殺父仇人；數值未定。
+八卦特刊	特刊/每季新聞/三國日報特刊/報錯更正	生活圈	plan:gossip-special-edition-spec.v1.2.md#八卦特刊規格書（v1.2）		每季報上季新關係，偶爾報錯下期更正。
+日報	三國日報/每日新聞/報紙	生活圈	docs:系統規格書/三國日報行為Log映射與四插槽敘事生成規格書.md#三國日報行為Log映射與四插槽敘事生成規格書;plan:general-real-life-draft.v0.2.md#武將真實生活規格書（草案 v0.2）		除謠言外必真發生有數值；武將生活為草案。
 生活技能	52項技能/小遊戲/配方作品	生活圈	docs:系統規格書/Q版生活技能擴充企劃書.md#0. 摘要		未定
-目擊	轉述/事件簿/街邊路人/目擊者	生活圈	plan:general-real-life-draft.v0.1.md#四、目擊與轉述		草案：在場才能轉述，進事件簿才算真新聞。
+目擊	轉述/事件簿/街邊路人/目擊者	生活圈	plan:general-real-life-draft.v0.2.md#二、目擊、轉述與引用		草案：在場才能轉述，進事件簿才算真新聞。
+肉體	肉身/不重複分身	生活圈	docs:系統規格書/Q版社會總規格書.md#0. 結論（先看這段）	D-395,D-371	街上武將必為本人；六同學肉體唯一無分身。
 紅顏尋寶	書信尋寶/發光寶物/紙條	生活圈	plan:red-letter-treasure-hunt-proposal.v1.md#紅顏書信尋寶	D-375	點子未定案；次數與交情上限皆暫定。
 實體	肉體唯一/沒有分身/街上本人	生活圈	docs:系統規格書/Q版社會總規格書.md#0. 結論（先看這段）	D-395,D-371	街上武將必為本人；六同學肉體唯一無分身。
 歷年榮譽牆	年終頒獎/風雲榜/名師榜	生活圈	docs:系統規格書/歷年榮譽牆系統規格書.md#1. 系統目標與框架定位		未定
 Q版生活系統	作息/喜好/動態符號/主角互動	生活圈	docs:系統規格書/Q版生活系統規格書-shards/shard-a.md#0. 結論（先看這段）		未定
 Q版社會總綱	生活圈架構/場景切換/大街	生活圈	docs:系統規格書/Q版社會總規格書.md#0. 結論（先看這段）	D-395	街上武將必為本人，全世界沒有分身。
 五段覺醒	名將大招/終極覺醒/趙雲分身	武將養成	plan:five-stage-awakening-6samples.v2.md#武將五段覺醒 6 位名將樣張;plan:five-stage-awakening-batch3-addendum.v1.md#五段覺醒第三批審查補件	D-423,D-426	名將三招兩被動，歷史靠英魂小孩用卷軸。
+天人合一	武將合一	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）		四好處：裝備/生子/騎馬/獸魂；達成方式未定。
+名馬	坐騎/赤兔/的盧/絕影	武將養成	plan:famous-generals-full-loadout-v0.1.md#名將隨身全套配置表與規則一頁（草案 v0.1）	D-428,D-429	名馬不死全世界唯一，赤兔雙編號須合併。
 坐騎與馬廄	名馬/追風/素馬重甲/騎術	武將養成	docs:系統規格書/騎術系統與馬廄規格書-shards/shard-a.md#1. 定位與總則;plan:famous-horses-24-spec.v2.md#名馬名錄 24 匹規格書	D-428,D-429	選素馬Q萌與重甲；名馬不死；配種未定。
 武將養成卡	五段覺醒/女將生平/史書出處	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）	D-423,D-424,D-425	五段覺醒專屬道具，交情不給覺醒道具。
 英靈	雷鳴谷/英魂/靈魂光/英靈世家	武將養成	plan:heroic-spirit-system-spec.v1.md#英靈系統規格書（v1）;docs:系統規格書/英靈世家系統.md#英靈世家系統規格書	D-395,D-426,D-451	半透明加靈魂光註明雷鳴谷；命鏡命紋先藏。
 通用奧義名	借用招名/22招/極意	武將養成	plan:ult-shouts-and-22-classification-spec.v1.md#大招喊聲	D-454	借用者改用22通用招名，本人保留典故名。
 開局年齡	30歲上限/孫堅/孫策/五波登場	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）	D-394,D-410	開局最老30歲，孫策改為孫尚香之弟。
+隨身全套	名將隨身/專屬兵器/唯一/開局裝備	武將養成	plan:famous-generals-full-loadout-v0.1.md#名將隨身全套配置表與規則一頁（草案 v0.1）	D-428,D-447	草案：23位全套表含CSV；神器名馬唯一。
 轉蛋閃電現身	現身台詞/30位樣本/268位	武將養成	plan:gacha-lightning-intro-30samples.v1.md#轉蛋閃電現身台詞 30 位樣本	D-453	前6位保留，先交30位樣本審閱。
+轉職與轉生	轉職/轉生/將階	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）		缺口：待補正式轉職轉生將階規格書。
 覺醒道具	專屬覺醒道具/五階道具	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）	D-424,D-425	每位專屬不可互通，交情與社交不給覺醒道具。
 AI武將強度	強度系統/評估	武將養成	docs:系統規格書/AI武將強度系統.md#A. 系統描述		未定
 大廳系統	大廳/首頁/推進一季/四季背景	美術UI	plan:lobby-system-spec.v1.1.md#大廳系統規格書（v1.1）	D-452,D-398,D-441,D-448	大廳採甲墨綠米白大理石，推進一季朱紅。
