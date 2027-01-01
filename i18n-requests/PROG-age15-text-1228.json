@@ -31,7 +31,7 @@
     },
     {
       "key": "ui.nurture.unveil_toast",
-      "zhTW": "{0} 滿 5 歲，天賦揭曉！到「培育 → 開獎・培育 → 宿命」選一個",
+      "zhTW": "{0} 滿 5 歲，天賦揭曉！到「培育 → 開獎・培育」決定天命",
       "screen": "lobby",
       "maxWidth": 36,
       "note": "子嗣開獎提示"
