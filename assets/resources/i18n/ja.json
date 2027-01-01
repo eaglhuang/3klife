@@ -17736,5 +17736,11 @@
   "ui.save_load.reading": "データを読み込み中…",
   "ui.lobby.window.opening_letter_hint": "佳人からの手紙",
   "season.reload.retry": "この季節をうまく終えられなかったため、季節の初めに戻しました。もう一度お試しください。",
-  "season.reload.stop": "やはり季節を終えられませんでしたが、進行状況は残っています。セーブを書き出してから、後でもう一度お試しください。"
+  "season.reload.stop": "やはり季節を終えられませんでしたが、進行状況は残っています。セーブを書き出してから、後でもう一度お試しください。",
+  "avatarJump.dojo": "道場へ",
+  "avatarJump.house": "世家へ",
+  "avatarJump.siblings": "同門を見る",
+  "avatarJump.general": "武将ページへ",
+  "avatarJump.away": "{place}にいるため行けません",
+  "avatarJump.unknown": "面識がなく行けません"
 }

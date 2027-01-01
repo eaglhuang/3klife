@@ -1,0 +1,47 @@
+{
+  "task": "v67-avatar-jump",
+  "requests": [
+    {
+      "key": "avatarJump.dojo",
+      "zhTW": "前往道場",
+      "screen": "avatarJump",
+      "maxWidth": 16,
+      "note": "頭像跳轉小按鈕與短提示"
+    },
+    {
+      "key": "avatarJump.house",
+      "zhTW": "前往世家",
+      "screen": "avatarJump",
+      "maxWidth": 16,
+      "note": "頭像跳轉小按鈕與短提示"
+    },
+    {
+      "key": "avatarJump.siblings",
+      "zhTW": "看師兄弟姊妹",
+      "screen": "avatarJump",
+      "maxWidth": 20,
+      "note": "頭像跳轉小按鈕與短提示"
+    },
+    {
+      "key": "avatarJump.general",
+      "zhTW": "前往武將頁",
+      "screen": "avatarJump",
+      "maxWidth": 18,
+      "note": "頭像跳轉小按鈕與短提示"
+    },
+    {
+      "key": "avatarJump.away",
+      "zhTW": "人在{place}，這裡帶不過去",
+      "screen": "avatarJump",
+      "maxWidth": 34,
+      "note": "頭像跳轉小按鈕與短提示"
+    },
+    {
+      "key": "avatarJump.unknown",
+      "zhTW": "還不認識，去不了",
+      "screen": "avatarJump",
+      "maxWidth": 22,
+      "note": "頭像跳轉小按鈕與短提示"
+    }
+  ]
+}

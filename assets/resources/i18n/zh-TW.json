@@ -17736,5 +17736,11 @@
   "ui.save_load.reading": "正在讀取進度…",
   "ui.lobby.window.opening_letter_hint": "紅顏來信",
   "season.reload.retry": "這一季沒能順利結束，已經幫你回到季初，請再試一次。",
-  "season.reload.stop": "這一季還是沒能順利結束，你的進度都在。請先匯出存檔，晚點再試。"
+  "season.reload.stop": "這一季還是沒能順利結束，你的進度都在。請先匯出存檔，晚點再試。",
+  "avatarJump.dojo": "前往道場",
+  "avatarJump.house": "前往世家",
+  "avatarJump.siblings": "看師兄弟姊妹",
+  "avatarJump.general": "前往武將頁",
+  "avatarJump.away": "人在{place}，這裡帶不過去",
+  "avatarJump.unknown": "還不認識，去不了"
 }

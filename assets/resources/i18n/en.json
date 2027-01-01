@@ -17736,5 +17736,11 @@
   "ui.save_load.reading": "Loading progress…",
   "ui.lobby.window.opening_letter_hint": "Letter from a Lady",
   "season.reload.retry": "This season couldn't finish properly, so we've returned you to its start. Please try again.",
-  "season.reload.stop": "The season still couldn't finish, but your progress is safe. Please export your save and try again later."
+  "season.reload.stop": "The season still couldn't finish, but your progress is safe. Please export your save and try again later.",
+  "avatarJump.dojo": "To Dojo",
+  "avatarJump.house": "To Family",
+  "avatarJump.siblings": "Schoolmates",
+  "avatarJump.general": "To General",
+  "avatarJump.away": "In {place}; out of reach",
+  "avatarJump.unknown": "Not acquainted yet"
 }
