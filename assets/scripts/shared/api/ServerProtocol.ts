@@ -63,6 +63,8 @@ export interface CommandBatchRequest {
     fromSeq: number;
     commands: CommandRecord[];
     have: ContentVersions;
+    /** 這批命令屬於哪一局（存檔現有的 npcPlayerId；請求欄位，不是存檔欄位；PROG-2-12727） */
+    gameId?: string;
 }
 
 /** 單筆命令被伺服器調整的紀錄 */

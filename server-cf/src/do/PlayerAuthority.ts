@@ -379,6 +379,9 @@ export class PlayerAuthority extends DurableObject<Env> {
         if (!Array.isArray(commands) || !Number.isInteger(body.baseRev)) return fail(API_ERRORS.INVALID_SCHEMA, '需要 baseRev 與 commands 陣列');
         if (commands.length > COMMAND_BATCH_MAX) return fail(API_ERRORS.INVALID_SCHEMA, `每批最多 ${COMMAND_BATCH_MAX} 筆`);
         if (body.baseRev !== saveRev) return fail(API_ERRORS.REV_CONFLICT, '存檔版本已變，請先拉最新存檔再重送');
+        // 新局（PROG-2-12727）：批次帶遊戲編號時，退場過的舊局回 E717；沒見過的編號＝新局，先收起舊局
+        const game = this.enterGame(typeof body.gameId === 'string' ? body.gameId : undefined, now);
+        if (game === 'retired') return fail(API_ERRORS.PROGRESS_TAKEN_OVER, '這是已經換掉的舊局，請接回雲端進度');
 
         const policy = this.commandPolicy;
         const lastAtRaw = this.getMeta('rate_credit_at');
@@ -694,6 +697,10 @@ export class PlayerAuthority extends DurableObject<Env> {
         if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) return fail(API_ERRORS.INVALID_SCHEMA, 'snapshot 必須是物件');
         const forbidden = findAuthorityField(snapshot);
         if (forbidden) return fail(API_ERRORS.FORBIDDEN_FIELD, `快照不得帶 A 級欄位 ${forbidden}`);
+        // 新局（PROG-2-12727）：存檔現有的遊戲編號換了＝新局或舊局，不加存檔欄位
+        const npcPlayerId = (snapshot as Record<string, unknown>).npcPlayerId;
+        const game = this.enterGame(typeof npcPlayerId === 'string' ? npcPlayerId : undefined, now);
+        if (game === 'retired') return fail(API_ERRORS.PROGRESS_TAKEN_OVER, '這份存檔是已經換掉的舊局，請接回雲端進度');
 
         // 檢查點帶 ackSeq（快照當下已確認的最後一筆命令）；沒帶就用伺服器目前的確認水位（SRV-14 第 5.3 節）
         const rawAck = asRecord(req.body).args && asRecord(asRecord(req.body).args).ackSeq;
@@ -726,6 +733,38 @@ export class PlayerAuthority extends DurableObject<Env> {
         }
         if (archived.length > 0) await this.archiveSnapshots(archived);
         return out;
+    }
+
+    /**
+     * 遊戲編號（PROG-2-12727）：沒帶或跟目前一樣＝照舊；退場過的舊局＝'retired'；
+     * 沒見過的編號＝新局：目前這局的分片與命令紀錄先備份到 game_archive／command_log_archive，
+     * 再清掉、確認水位歸 0，新局從序號 1 起算（存檔快照本來就逐版保留）。
+     */
+    private enterGame(gameId: string | undefined, now: number): 'same' | 'switched' | 'retired' {
+        if (!gameId || gameId.length > 128) return 'same';
+        const sql = this.ctx.storage.sql;
+        const current = this.getMeta('game_id');
+        if (current === gameId) return 'same';
+        if (sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM game_archive WHERE game_id = ?', gameId).one().n > 0) return 'retired';
+        this.ctx.storage.transactionSync(() => {
+            if (current) {
+                const slices = sql.exec<Record<string, SqlStorageValue>>('SELECT * FROM b_state ORDER BY slice').toArray();
+                sql.exec(
+                    'INSERT INTO game_archive (game_id, retired_at, acked_seq, save_rev, b_state_json) VALUES (?, ?, ?, ?, ?)',
+                    current, now, this.metaInt('cmd_acked_seq'), this.metaInt('save_rev'), JSON.stringify(slices),
+                );
+                sql.exec(
+                    'INSERT INTO command_log_archive (game_id, seq, name, args_json, idem_key, status, reason, server_time) SELECT ?, seq, name, args_json, idem_key, status, reason, server_time FROM command_log',
+                    current,
+                );
+                sql.exec('DELETE FROM command_log');
+                sql.exec('DELETE FROM b_state');
+                sql.exec("DELETE FROM meta WHERE key = 'bstate_base_seq'");
+                this.setMeta('cmd_acked_seq', '0');
+            }
+            this.setMeta('game_id', gameId);
+        });
+        return current ? 'switched' : 'same';
     }
 
     /** 超過 5 份的舊快照壓縮後搬到 R2（SRV-07 第 5 章） */
