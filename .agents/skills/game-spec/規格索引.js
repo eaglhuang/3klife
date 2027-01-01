@@ -130,7 +130,7 @@ function cmdAdd(args) {
     console.log('已新增一行：' + vals[0]);
   }
   writeIndex(head, all);
-  return 0;
+  return cmdSlim();
 }
 
 function supersededMap(lines) {
