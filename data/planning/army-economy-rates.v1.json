@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "note": "養兵經濟唯一一套單價與稅基設定（所有數字皆標提案，由目標「新手1城養民兵+2一般有剩、第2城才養得起特殊兵」倒推）",
+  "taxBasePerCity": {
+    "comm": 12000,
+    "pop": 10000
+  },
+  "salaryPerRankPerSeason": 50,
+  "costPerSquadPerSeason": {
+    "militia": 0,
+    "normal": 600,
+    "special": 2600
+  },
+  "discountFloor": 0.7
+}
