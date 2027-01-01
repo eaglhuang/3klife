@@ -4,6 +4,8 @@
 #取代 patrol-city-stations-20cities.v1.md=>patrol-city-stations-20cities.v2.md
 #取代 patrol-diary-12full.v1.md=>patrol-diary-12full.v2.md
 #取代 five-stage-awakening-6samples.v1.md=>five-stage-awakening-6samples.v2.md
+#取代 army-economy-one-pager-v1.1.md=>army-economy-one-pager-v1.3.md
+#取代 army-economy-one-pager-v1.2.md=>army-economy-one-pager-v1.3.md
 #取代 tiger-tally-34-troops-visual-spec.v1.md=>tiger-tally-34-troops-visual-spec.v2.md
 主公不老	訪客帳號/主角沒有年紀/不老不死/主公身分	世界觀	plan:keen-eye-and-ageless-lord-spec.v2.md#「慧眼識人」、故人來信	D-407	主公是AI幻象不老不死無年紀，不直說破。
 玩法核心心法	會不會gameover/輕鬆休閒/紅點	世界觀	plan:no-red-dot-life-hints-spec.v1.md#「不用紅點的生活化提示」	D-400	輕鬆休閒不會gameover，不要到處紅點。
@@ -35,7 +37,7 @@ AI武將覺醒	世界觀/史境Online/頭盔/網路梗	世界觀	docs:系統規�
 天災人禍	蝗災/水災/旱災/瘟疫/治水/豐收	內政	plan:system-cards/domestic-system-card.v1.md#系統卡：內政（v1）	D-446	一年一到兩次，治水照臨時任務派人解救。
 太守每季報告	太守台詞/穩重/愛說笑/愛操心	內政	plan:governor-quarterly-report-4remaining.v1.md#太守每季報告台詞;plan:governor-quarterly-report-2samples.v1.md#太守每季報告台詞樣本		六個性×八情境共96句；數值公式未定。
 太守屬下稱呼	田曹/金曹/主客/兵曹/督郵	內政	plan:system-cards/domestic-system-card.v1.md#系統卡：內政（v1）	D-444	屬下職稱放小字旁，大字寫農耕等白話。
-稅收	商業稅/全民稅/交易稅/稅率/免稅	內政	plan:army-economy-one-pager-v1.2.md#養兵經濟「一頁版」（v1.2，唯一單價設定＋程式實算結果表）		稅率3/10/30%加全國免稅一年，NPC掛單生交易稅。
+稅收	商業稅/全民稅/交易稅/稅率/免稅	內政	plan:army-economy-one-pager-v1.3.md#養兵經濟「一頁版」（v1.3，表格置頂・十秒看懂）		稅率3/10/30%加全國免稅一年，NPC掛單生交易稅。
 大廳任務循環	產生派遣/結算刷新/任務板	任務出巡	docs:系統規格書/大廳任務完整循環規格書.md#1. 定位與範圍		未定
 出巡20城	站點/漢代特產/當地名將	任務出巡	plan:patrol-city-stations-20cities.v2.md#出巡各城站點設定		未定
 出巡日記	第一人稱日記/回城日記/12則	任務出巡	plan:patrol-diary-12full.v2.md#出巡日記完整版		未定
@@ -87,6 +89,7 @@ Q版社會總綱	生活圈架構/場景切換/大街	生活圈	docs:系統規格
 轉職與轉生	轉職/轉生/將階	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）		缺口：待補正式轉職轉生將階規格書。
 覺醒道具	專屬覺醒道具/五階道具	武將養成	plan:system-cards/general-growth-system-card.v1.md#系統卡：武將養成（v1）	D-424,D-425	每位專屬不可互通，交情與社交不給覺醒道具。
 AI武將強度	強度系統/評估	武將養成	docs:系統規格書/AI武將強度系統.md#A. 系統描述		未定
+七頁畫稿資料	畫稿資料/召見太守/稅收設定/家族里程碑	美術UI	plan:ui-mock-data-7pages.v1.md#畫稿資料：總 PM 即將繪製 7 頁（v1，每頁約 5 行）	D-443,D-539	總PM畫稿用7頁標題按鈕數字狀態彙整。
 大廳系統	大廳/首頁/推進一季/四季背景	美術UI	plan:lobby-system-spec.v1.1.md#大廳系統規格書（v1.1）	D-452,D-398,D-441,D-448	大廳採甲墨綠米白大理石，推進一季朱紅。
 大廳彈窗佇列	自動彈窗/彈出順序	美術UI	docs:系統規格書/大廳系統.md#E. 製作功能清單	D-398	進同一動態佇列，劇情典禮優先，一次一個。
 女性立繪標準	呂玲綺/貂蟬/大喬臉/領口上限/輕甲絲質	美術UI	docs:系統規格書/人物頁六頁Tab圖示兩態規格與最小點擊熱區標準規格書.md#2. 觸控熱區與尺寸規格規範	D-376,D-377,D-378,D-379	領口以貂蟬0003為上限，限滿18；六關打磨。
@@ -103,8 +106,8 @@ AI武將強度	強度系統/評估	武將養成	docs:系統規格書/AI武將強
 通行證	月卡/賽季通行證/入口保留	道具經濟	plan:system-cards/patrol-system-card.v2.md#系統卡：任務出巡（v2）	D-448	通行證入口留著不收，升級功能列待做。
 換季商隊	賣馬商隊/市集買馬/200到3000金	道具經濟	docs:系統規格書/貨幣與資源總規格書-shards/shard-a.md#2. 資源與貨幣總表（唯一定義）	D-373	換季賣馬商隊砍掉，改市集買，價錢照舊。
 道具發放循環	道具製作統計表/最急28項/治理令	道具經濟	plan:item-distribution-loop-and-urgent28.v1.md#全遊戲玩法循環圖與最急 28 項道具發放表	D-447	道具發放由企劃統一制定並登錄統計表。
-養兵一頁版	市集/掛單/停工/復工/自動扣錢/國有	道具經濟	plan:army-economy-one-pager-v1.2.md#養兵經濟「一頁版」（v1.2，唯一單價設定＋程式實算結果表）		兩公式七軍需，入庫扣錢不夠停工必回報。
-養兵經濟	產速/成本/軍需/馬匹/馬場/弓坊/鐵匠/委託/民兵/募兵/養兵	道具經濟	plan:army-economy-one-pager-v1.2.md#養兵經濟「一頁版」（v1.2，唯一單價設定＋程式實算結果表）		六軍需含醫療，產量前五平均，模擬推薦7折底價。
+養兵一頁版	市集/掛單/停工/復工/自動扣錢/國有	道具經濟	plan:army-economy-one-pager-v1.3.md#養兵經濟「一頁版」（v1.3，表格置頂・十秒看懂）		兩公式七軍需，入庫扣錢不夠停工必回報。
+養兵經濟	產速/成本/軍需/馬匹/馬場/弓坊/鐵匠/委託/民兵/募兵/養兵	道具經濟	plan:army-economy-one-pager-v1.3.md#養兵經濟「一頁版」（v1.3，表格置頂・十秒看懂）		六軍需含醫療，產量前五平均，模擬推薦7折底價。
 轉蛋系統	抽卡/保底/雙池/運鏡/靈玉	道具經濟	docs:系統規格書/轉蛋系統-shards/core.md#A. 系統描述;docs:系統規格書/轉蛋系統-shards/rulings.md#L. 所有轉蛋都是轉蛋系統的一池（2026-11-12 使用者裁定）	D-453	遠拍十道雷拉近剪影到上色，直條電視雜訊。
 轉蛋雷色	閃電顏色/雷色/等階閃電	道具經濟	docs:系統規格書/轉蛋系統-shards/core.md#轉蛋系統規格書	D-453	閃電顏色代表等階，遠拍十道雷拉近上色。
 寶物圖鑑	收集度/寶物條目/解鎖檢視	道具經濟	docs:系統規格書/寶物圖鑑收集度統計與解鎖檢視模型規格書.md#1. 核心定位與職責範圍		未定

@@ -1,0 +1,8 @@
+{
+  "version": "1.1",
+  "note": "唯一一套單價設定（提案）。只靠兵多、特殊兵多、裝備損耗多自然讓軍費佔比隨規模從 ~50% 爬升至 ~75-80%，無任何懲罰稅。",
+  "taxBasePerCity": { "comm": 12000, "pop": 10000 },
+  "salaryPerRankPerSeason": 50,
+  "costPerSquadPerSeason": { "militia": 0, "normal": 600, "special": 2600 },
+  "discountFloor": 0.7
+}
