@@ -1,0 +1,19 @@
+{
+  "task": "v66-season-reload",
+  "requests": [
+    {
+      "key": "season.reload.retry",
+      "zhTW": "這一季沒能順利結束，已經幫你回到季初，請再試一次。",
+      "screen": "season",
+      "maxWidth": 64,
+      "note": "換季失敗彈窗內文"
+    },
+    {
+      "key": "season.reload.stop",
+      "zhTW": "這一季還是沒能順利結束，你的進度都在。請先匯出存檔，晚點再試。",
+      "screen": "season",
+      "maxWidth": 64,
+      "note": "換季失敗彈窗內文"
+    }
+  ]
+}

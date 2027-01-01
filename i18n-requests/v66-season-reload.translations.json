@@ -1,0 +1,16 @@
+{
+  "translations": {
+    "zh-CN": {
+      "season.reload.retry": "这一季没能顺利结束，已经帮你回到季初，请再试一次。",
+      "season.reload.stop": "这一季还是没能顺利结束，你的进度都在。请先导出存档，晚点再试。"
+    },
+    "en": {
+      "season.reload.retry": "This season couldn't finish properly, so we've returned you to its start. Please try again.",
+      "season.reload.stop": "The season still couldn't finish, but your progress is safe. Please export your save and try again later."
+    },
+    "ja": {
+      "season.reload.retry": "この季節をうまく終えられなかったため、季節の初めに戻しました。もう一度お試しください。",
+      "season.reload.stop": "やはり季節を終えられませんでしたが、進行状況は残っています。セーブを書き出してから、後でもう一度お試しください。"
+    }
+  }
+}

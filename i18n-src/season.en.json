@@ -1,0 +1,4 @@
+{
+  "season.reload.retry": "This season couldn't finish properly, so we've returned you to its start. Please try again.",
+  "season.reload.stop": "The season still couldn't finish, but your progress is safe. Please export your save and try again later."
+}

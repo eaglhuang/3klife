@@ -17734,5 +17734,7 @@
   "ui.ceremony.reward_silver": "{0} 銀兩",
   "ui.ceremony.reward_jade": "{0} 靈玉",
   "ui.save_load.reading": "正在讀取進度…",
-  "ui.lobby.window.opening_letter_hint": "紅顏來信"
+  "ui.lobby.window.opening_letter_hint": "紅顏來信",
+  "season.reload.retry": "這一季沒能順利結束，已經幫你回到季初，請再試一次。",
+  "season.reload.stop": "這一季還是沒能順利結束，你的進度都在。請先匯出存檔，晚點再試。"
 }
