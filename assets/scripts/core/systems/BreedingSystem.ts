@@ -70,7 +70,8 @@ export const DEFAULT_BREEDING_RULES: Readonly<BreedingRulesConfig> = {
     pregnancyLockSeasons: 2,
 };
 
-export const BREEDING_MIN_AGE = 20;
+/** 生子門檻 18（總PM 2027-01-01 選 A；要跟規則版號升 51 那次一起上） */
+export const BREEDING_MIN_AGE = 18;
 export const FATHER_VIGOR_COST = 50;
 export const MOTHER_VIGOR_COST = 100;
 /** 2026-11-20 裁決（PROG-2-9180）：受孕後待產 2 季（原 4 季，對應 breeding-rules.json） */

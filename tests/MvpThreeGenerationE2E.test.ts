@@ -48,9 +48,9 @@ export function createMvpThreeGenerationE2ESuite(): TestSuite {
     suite.test('三代：第二代成年結緣、祖輩退役帶第三代畢業，存讀檔後血脈一致', async () => {
         setActiveSeasonModifiers(DEFAULT_SEASON_MODIFIERS);
         const adapter = new MemoryStorageAdapter();
-        // 祖輩 45 歲：第二代成年（20 歲）時正好過 65 歲可退役；兩位不同性別的同輩配偶候選
+        // 祖輩 47 歲：第二代成年（18 歲，生子門檻）時正好過 65 歲可退役；兩位不同性別的同輩配偶候選
         const w = buildWorld(adapter, [
-            person('grandpa', '男', 45), person('grandma', '女', 43),
+            person('grandpa', '男', 47), person('grandma', '女', 45),
             person('suitor-m', '男', 8), person('suitor-f', '女', 8),
         ]);
         w.session.startNewGame(20261024);
