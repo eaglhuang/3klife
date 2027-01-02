@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "source": "../舊存檔遷移盤點_1207.md",
+  "indexTitle": "舊存檔遷移盤點（1207）",
+  "keepSourceIntact": true,
+  "type": "markdown-h2",
+  "preambleShard": "preamble",
+  "defaultShard": "preamble",
+  "shards": [
+    { "name": "preamble", "title": "前言", "pattern": "^__never_preamble__$" },
+    { "name": "s1-summary", "title": "一、結論摘要", "pattern": "^一、結論摘要$" },
+    { "name": "s2-top-level", "title": "二、存檔頂層欄位（PlayerSaveService）", "pattern": "^二、存檔頂層欄位（PlayerSaveService）$" },
+    { "name": "s3-academy-snapshot", "title": "三、學府快照（AcademyStateSnapshot，存於 academy.committed／before）", "pattern": "^三、學府快照（AcademyStateSnapshot，存於 academy.committed／before）$" },
+    { "name": "s4-new-states", "title": "四、尚未進存檔的新狀態（P2 純邏輯）", "pattern": "^四、尚未進存檔的新狀態（P2 純邏輯）$" },
+    { "name": "s5-risks", "title": "五、風險與未確認項", "pattern": "^五、風險與未確認項$" },
+    { "name": "s6-open-items", "title": "六、待確認清單", "pattern": "^六、待確認清單$" }
+  ]
+}
