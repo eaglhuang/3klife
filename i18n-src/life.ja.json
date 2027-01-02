@@ -2469,5 +2469,8 @@
   "life.tea.invite.none": "今、店に誘える人がいない",
   "life.tea.want": "客が飲みたいもの：{0}",
   "life.tea.temp": "湯温 {0}°C",
-  "life.tea.steeping": "抽出 {0}秒"
+  "life.tea.steeping": "抽出 {0}秒",
+  "life.listing_board.buy": "買う",
+  "life.listing_board.sell": "出品",
+  "life.shop.game.title": "町の店"
 }

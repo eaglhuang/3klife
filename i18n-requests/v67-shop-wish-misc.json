@@ -1,0 +1,89 @@
+{
+  "task": "v67-shop-wish-misc",
+  "requests": [
+    {
+      "key": "life.listing_board.buy",
+      "zhTW": "買",
+      "screen": "misc",
+      "maxWidth": 8,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "life.listing_board.sell",
+      "zhTW": "上架",
+      "screen": "misc",
+      "maxWidth": 8,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "ui.mailbox.note.conquest",
+      "zhTW": "攻下城池",
+      "screen": "misc",
+      "maxWidth": 12,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "life.shop.game.title",
+      "zhTW": "市井店面",
+      "screen": "misc",
+      "maxWidth": 12,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "ui.academy.flow.int.graduation.body",
+      "zhTW": "兩年的課都上完了，該出去闖闖了。",
+      "screen": "misc",
+      "maxWidth": 36,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "wish.effect.oracle",
+      "zhTW": "請名士占卜一次",
+      "screen": "misc",
+      "maxWidth": 18,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "wish.effect.jobChange",
+      "zhTW": "武將轉職時使用",
+      "screen": "misc",
+      "maxWidth": 18,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "wish.effect.vitality",
+      "zhTW": "恢復 {n} 點精力",
+      "screen": "misc",
+      "maxWidth": 19,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "wish.effect.longevity",
+      "zhTW": "壽命增加 {n} 歲",
+      "screen": "misc",
+      "maxWidth": 19,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "wish.effect.admission",
+      "zhTW": "讓一個孩子入學（消耗 1 張）",
+      "screen": "misc",
+      "maxWidth": 31,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "battle.tally.short.troops",
+      "zhTW": "兵力不足",
+      "screen": "misc",
+      "maxWidth": 12,
+      "note": "看板、結算、許願壇等短字"
+    },
+    {
+      "key": "battle.tally.short.food",
+      "zhTW": "糧草不足",
+      "screen": "misc",
+      "maxWidth": 12,
+      "note": "看板、結算、許願壇等短字"
+    }
+  ]
+}

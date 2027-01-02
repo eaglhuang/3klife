@@ -387,5 +387,6 @@
   "ui.academy.deck.effect_next": "専門は{0}の授業。同席で収穫が増え、他の授業では人数と絆の効果のみ。",
   "ui.academy.mobile.ami_name": "アミ",
   "life.find.name.ami": "アミ",
-  "ui.academy.int.midterm.rival_pending": "第18ターン終了時に宿敵と対決"
+  "ui.academy.int.midterm.rival_pending": "第18ターン終了時に宿敵と対決",
+  "ui.academy.flow.int.graduation.body": "二年の学びも修了だ。さあ、世に出て腕を試してこい。"
 }

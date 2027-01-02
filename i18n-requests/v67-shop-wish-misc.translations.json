@@ -1,0 +1,46 @@
+{
+  "translations": {
+    "zh-CN": {
+      "life.listing_board.buy": "买",
+      "life.listing_board.sell": "上架",
+      "ui.mailbox.note.conquest": "攻下城池",
+      "life.shop.game.title": "市井店面",
+      "ui.academy.flow.int.graduation.body": "两年的课都上完了，该出去闯闯了。",
+      "wish.effect.oracle": "请名士占卜一次",
+      "wish.effect.jobChange": "武将转职时使用",
+      "wish.effect.vitality": "恢复 {n} 点精力",
+      "wish.effect.longevity": "寿命增加 {n} 岁",
+      "wish.effect.admission": "让一个孩子入学（消耗 1 张）",
+      "battle.tally.short.troops": "兵力不足",
+      "battle.tally.short.food": "粮草不足"
+    },
+    "en": {
+      "life.listing_board.buy": "Buy",
+      "life.listing_board.sell": "List",
+      "ui.mailbox.note.conquest": "City Captured",
+      "life.shop.game.title": "Street Shops",
+      "ui.academy.flow.int.graduation.body": "Two years of lessons, all done. Time to go make your mark.",
+      "wish.effect.oracle": "One Sage Oracle reading",
+      "wish.effect.jobChange": "Used for a General's job change",
+      "wish.effect.vitality": "Restores {n} Energy",
+      "wish.effect.longevity": "Lifespan +{n} years",
+      "wish.effect.admission": "Enroll one child (uses 1)",
+      "battle.tally.short.troops": "Not enough troops",
+      "battle.tally.short.food": "Not enough food"
+    },
+    "ja": {
+      "life.listing_board.buy": "買う",
+      "life.listing_board.sell": "出品",
+      "ui.mailbox.note.conquest": "城を攻略",
+      "life.shop.game.title": "町の店",
+      "ui.academy.flow.int.graduation.body": "二年の学びも修了だ。さあ、世に出て腕を試してこい。",
+      "wish.effect.oracle": "有識者の占いを1回",
+      "wish.effect.jobChange": "武将の転職に使用",
+      "wish.effect.vitality": "気力を{n}回復",
+      "wish.effect.longevity": "寿命+{n}歳",
+      "wish.effect.admission": "子ども1人を入学（1枚消費）",
+      "battle.tally.short.troops": "兵力不足",
+      "battle.tally.short.food": "兵糧不足"
+    }
+  }
+}

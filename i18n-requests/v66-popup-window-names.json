@@ -1,0 +1,201 @@
+{
+  "task": "v66-popup-window-names",
+  "requests": [
+    {
+      "key": "ui.lobby.window.prisoner",
+      "zhTW": "俘虜處置",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.daughter",
+      "zhTW": "紅顏",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.marriage",
+      "zhTW": "提親",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.jealousy",
+      "zhTW": "吃醋",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.ceremony",
+      "zhTW": "典禮",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.lineage",
+      "zhTW": "家譜",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.rankUnlock",
+      "zhTW": "升位",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.redFace",
+      "zhTW": "紅顏展示",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.offer",
+      "zhTW": "開局提議",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.opening_letter",
+      "zhTW": "開場信",
+      "screen": "lobby",
+      "maxWidth": 10,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.letterPage",
+      "zhTW": "紅顏來信",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.redLetter",
+      "zhTW": "紅顏書信",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.battleResume",
+      "zhTW": "未打完的戰鬥",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.unification",
+      "zhTW": "天下一統",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.yearReport",
+      "zhTW": "年度總結",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.factor",
+      "zhTW": "天賦回饋",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.chronicle",
+      "zhTW": "三國季報",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.lord",
+      "zhTW": "諸侯來信",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.childGrowth",
+      "zhTW": "孩子的成長小事",
+      "screen": "lobby",
+      "maxWidth": 18,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.seasonWrap",
+      "zhTW": "本季回顧",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.opening_invite",
+      "zhTW": "邀約",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.epiphany",
+      "zhTW": "頓悟",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.cityUpgrade",
+      "zhTW": "城池升級",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.daily",
+      "zhTW": "今日日報",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.firstYearMoment",
+      "zhTW": "歲末盤點",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.seasonReport",
+      "zhTW": "季報",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.modals",
+      "zhTW": "事件訊息",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "彈窗佇列的視窗名稱"
+    },
+    {
+      "key": "ui.lobby.window.subpage",
+      "zhTW": "開著的頁面",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "彈窗佇列的視窗名稱"
+    }
+  ]
+}

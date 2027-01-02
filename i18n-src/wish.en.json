@@ -1,0 +1,7 @@
+{
+  "wish.effect.oracle": "One Sage Oracle reading",
+  "wish.effect.jobChange": "Used for a General's job change",
+  "wish.effect.vitality": "Restores {n} Energy",
+  "wish.effect.longevity": "Lifespan +{n} years",
+  "wish.effect.admission": "Enroll one child (uses 1)"
+}

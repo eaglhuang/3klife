@@ -72,5 +72,6 @@
   "ui.mailbox.note.dailySub": "今天的消息",
   "ui.mailbox.note.offer": "紅顏來信",
   "ui.mailbox.note.offerSub": "有人寫信給你",
-  "ui.mailbox.note.letter": "紅顏書信"
+  "ui.mailbox.note.letter": "紅顏書信",
+  "ui.mailbox.note.conquest": "攻下城池"
 }

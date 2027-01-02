@@ -387,5 +387,6 @@
   "ui.academy.deck.effect_next": "專長是{0}課，到場時能讓該課收穫更多；在其他課出現時只有人數與羈絆效果。",
   "ui.academy.mobile.ami_name": "阿米",
   "life.find.name.ami": "阿米",
-  "ui.academy.int.midterm.rival_pending": "第 18 回合結束時與宿敵比試"
+  "ui.academy.int.midterm.rival_pending": "第 18 回合結束時與宿敵比試",
+  "ui.academy.flow.int.graduation.body": "兩年的課都上完了，該出去闖闖了。"
 }

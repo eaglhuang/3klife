@@ -293,5 +293,7 @@
   "battle.lordwar.body_siege_safe": "打赢敌军就退；打输不丢城，只被掠走一些军粮，敌军收兵。{0}是主城或最后一座城，不应战也不会丢，到期敌军自己收兵。",
   "battle.quickview.load_failed": "武将资料加载失败，重新加载中",
   "battle.deploy.militia.pickLane": "先点一条路，乡勇才出得去",
-  "battle.encounter.name.lordwar_defense": "守城"
+  "battle.encounter.name.lordwar_defense": "守城",
+  "battle.tally.short.troops": "兵力不足",
+  "battle.tally.short.food": "粮草不足"
 }

@@ -72,5 +72,6 @@
   "ui.mailbox.note.dailySub": "Today's news",
   "ui.mailbox.note.offer": "Letter from a Lady",
   "ui.mailbox.note.offerSub": "Someone wrote to you",
-  "ui.mailbox.note.letter": "Letters from a Lady"
+  "ui.mailbox.note.letter": "Letters from a Lady",
+  "ui.mailbox.note.conquest": "City Captured"
 }

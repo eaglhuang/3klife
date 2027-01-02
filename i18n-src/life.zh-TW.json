@@ -2469,5 +2469,8 @@
   "life.tea.invite.none": "店裡現在沒有人可以請",
   "life.tea.want": "客人想喝：{0}",
   "life.tea.temp": "水溫 {0}°C",
-  "life.tea.steeping": "浸泡 {0} 秒"
+  "life.tea.steeping": "浸泡 {0} 秒",
+  "life.listing_board.buy": "買",
+  "life.listing_board.sell": "上架",
+  "life.shop.game.title": "市井店面"
 }

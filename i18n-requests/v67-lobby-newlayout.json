@@ -1,0 +1,96 @@
+{
+  "task": "v67-lobby-newlayout",
+  "requests": [
+    {
+      "key": "lobby.newLayout.entry.resources",
+      "zhTW": "資源列",
+      "screen": "lobby",
+      "maxWidth": 10,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.entry.more",
+      "zhTW": "☰",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.entry.goal",
+      "zhTW": "首年目標",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.entry.today",
+      "zhTW": "今日",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.entry.namecard",
+      "zhTW": "主將名牌",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.more.clan",
+      "zhTW": "道場總覽／世家總覽",
+      "screen": "lobby",
+      "maxWidth": 22,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.more.battleReview",
+      "zhTW": "戰後檢視",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.more.worldDigest",
+      "zhTW": "世界摘要",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.more.keepsake",
+      "zhTW": "紀念物",
+      "screen": "lobby",
+      "maxWidth": 10,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.more.lordsBoard",
+      "zhTW": "主公名冊",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "lobby.newLayout.more.tournament",
+      "zhTW": "天下武道會",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "ui.placeholder.pending_art",
+      "zhTW": "待換圖",
+      "screen": "lobby",
+      "maxWidth": 10,
+      "note": "大廳新版面與更多選單"
+    },
+    {
+      "key": "tasklist.portrait.hot_tag",
+      "zhTW": "只剩1季",
+      "screen": "lobby",
+      "maxWidth": 11,
+      "note": "大廳新版面與更多選單"
+    }
+  ]
+}

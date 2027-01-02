@@ -957,6 +957,11 @@
     "ui.city_tribute_table.col_city",
     "ui.city_tribute_table.total",
     "prison.beheadBtn",
-    "prisonerDisposal.behead.yes"
+    "prisonerDisposal.behead.yes",
+    "ui.lobby.window.epiphany",
+    "ui.lobby.window.seasonReport",
+    "battle.tally.short.troops",
+    "lobby.newLayout.entry.more",
+    "lobby.newLayout.entry.today"
   ]
 }

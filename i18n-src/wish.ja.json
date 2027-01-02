@@ -1,0 +1,7 @@
+{
+  "wish.effect.oracle": "有識者の占いを1回",
+  "wish.effect.jobChange": "武将の転職に使用",
+  "wish.effect.vitality": "気力を{n}回復",
+  "wish.effect.longevity": "寿命+{n}歳",
+  "wish.effect.admission": "子ども1人を入学（1枚消費）"
+}

@@ -2469,5 +2469,8 @@
   "life.tea.invite.none": "No one here to invite right now",
   "life.tea.want": "Guest wants: {0}",
   "life.tea.temp": "Water temp {0}°C",
-  "life.tea.steeping": "Steep {0} s"
+  "life.tea.steeping": "Steep {0} s",
+  "life.listing_board.buy": "Buy",
+  "life.listing_board.sell": "List",
+  "life.shop.game.title": "Street Shops"
 }

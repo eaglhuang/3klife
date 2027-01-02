@@ -1,0 +1,49 @@
+{
+  "translations": {
+    "zh-CN": {
+      "lobby.newLayout.entry.resources": "资源栏",
+      "lobby.newLayout.entry.more": "☰",
+      "lobby.newLayout.entry.goal": "首年目标",
+      "lobby.newLayout.entry.today": "今日",
+      "lobby.newLayout.entry.namecard": "主将名牌",
+      "lobby.newLayout.more.clan": "道场总览／世家总览",
+      "lobby.newLayout.more.battleReview": "战后检视",
+      "lobby.newLayout.more.worldDigest": "世界摘要",
+      "lobby.newLayout.more.keepsake": "纪念物",
+      "lobby.newLayout.more.lordsBoard": "主公名册",
+      "lobby.newLayout.more.tournament": "天下武道会",
+      "ui.placeholder.pending_art": "待换图",
+      "tasklist.portrait.hot_tag": "只剩1季"
+    },
+    "en": {
+      "lobby.newLayout.entry.resources": "Resources",
+      "lobby.newLayout.entry.more": "☰",
+      "lobby.newLayout.entry.goal": "Year 1 Goals",
+      "lobby.newLayout.entry.today": "Today",
+      "lobby.newLayout.entry.namecard": "Commander",
+      "lobby.newLayout.more.clan": "Dojos / Clans",
+      "lobby.newLayout.more.battleReview": "Battle Review",
+      "lobby.newLayout.more.worldDigest": "World Digest",
+      "lobby.newLayout.more.keepsake": "Keepsakes",
+      "lobby.newLayout.more.lordsBoard": "Lords",
+      "lobby.newLayout.more.tournament": "Realm Tournament",
+      "ui.placeholder.pending_art": "Art pending",
+      "tasklist.portrait.hot_tag": "1 season left"
+    },
+    "ja": {
+      "lobby.newLayout.entry.resources": "資源",
+      "lobby.newLayout.entry.more": "☰",
+      "lobby.newLayout.entry.goal": "初年度目標",
+      "lobby.newLayout.entry.today": "今日",
+      "lobby.newLayout.entry.namecard": "主将札",
+      "lobby.newLayout.more.clan": "道場／名門一覧",
+      "lobby.newLayout.more.battleReview": "戦後の確認",
+      "lobby.newLayout.more.worldDigest": "世界の動き",
+      "lobby.newLayout.more.keepsake": "記念品",
+      "lobby.newLayout.more.lordsBoard": "主君名簿",
+      "lobby.newLayout.more.tournament": "天下武道会",
+      "ui.placeholder.pending_art": "画像差替予定",
+      "tasklist.portrait.hot_tag": "残り1季"
+    }
+  }
+}
