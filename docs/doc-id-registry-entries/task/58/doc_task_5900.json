@@ -1,0 +1,6 @@
+{
+  "id": "doc_task_5900",
+  "path": "docs/agent-briefs/tasks/PROG/PROG-2-12731.md",
+  "title": "[PROG-2-12731] 命令佇列超過 1MB 的清理：預設關閉、先備份再合併、可還原",
+  "category": "task"
+}
