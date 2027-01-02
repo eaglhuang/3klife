@@ -134,4 +134,4 @@ AI武將強度	強度系統/評估	武將養成	docs:系統規格書/AI武將強
 慈音女神	女神定名/許願壇女神/傳承女神像	世界觀	plan:wishing-altar-spec.v1.md#許願壇規格書（v1 定案小補）		定名慈音女神，許願壇/學府/傳承同一位。
 攤位擺攤	武將擺攤/擺攤規則/stallId	生活圈	plan:gold-channels-and-stall-rules.v1.md#四、攤位擺攤規則（**提案，待製作人決定*	D-395,D-400	提案：依真實位置與生活技能配對，禁分身。
 校內事件	acad_01/acad_13/第三選項/ABC選項	學府傳承	plan:academy-campus-events-3options-sample2.v1.md#學府校內事件第三選項樣本	D-400	ABC三選項≤14字無數值，先交2則樣本。
-圍城規則	圍城/駐軍/撤退封鎖/包圍85%	戰場	plan:siege-rules-supplement.v1.md#圍城規則補完規格（v1｜提案，兩頁內）	D-400	提案：第1季預警下季生效，駐軍1000暫定。
+圍城規則	跨季圍城/駐軍/撤退封鎖/包圍85%	戰場	plan:siege-rules-supplement.v1.md#圍城規則補完規格（v1｜提案，兩頁內）	D-400	提案：第1季預警下季生效，駐軍1000暫定。
