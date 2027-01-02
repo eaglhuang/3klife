@@ -496,6 +496,8 @@ export class ServiceLoader {
             outbox,
             writable: () => this.saveService?.writable() ?? Promise.resolve(true),
             blocked: () => this.saveService?.saveBlocked ?? false,
+            // 命令批次帶這局的遊戲編號（PROG-2-12729）；伺服器收到新編號才當新局，退場的舊局回 E717
+            gameId: () => this.session.npcPlayerId ?? undefined,
         });
     }
 

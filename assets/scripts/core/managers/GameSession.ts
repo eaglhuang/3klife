@@ -6884,6 +6884,11 @@ export class GameSession implements AcademyRecordPort {
         return isAcademyRecordActive(this._academyRecord);
     }
 
+    /** 這局的遊戲編號（存檔原有的 npcPlayerId）；伺服器靠它分辨新局與舊手機（PROG-2-12729） */
+    public get npcPlayerId(): string | null {
+        return this._npcPlayerId;
+    }
+
     /** 學府種子與存檔用的家族識別：沿用玩家擁有者 id（同一存檔固定） */
     public get clanUuid(): string {
         return this._npcPlayerId ?? 'clan-local';
