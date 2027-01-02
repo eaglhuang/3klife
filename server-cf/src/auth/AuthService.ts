@@ -169,6 +169,34 @@ export class AuthService {
         return { ok: true, pair: issued.pair, platform: b.platform as ServerPlatform };
     }
 
+    /**
+     * POST /api/v1/auth/signin：新手機用已綁定的 Google 身分登入（帳號找回第 1 步，總PM 2027-01-02）。
+     * 身分沒綁過回 E795；這台裝置原本接的是別的帳號（例：新手機先玩了訪客）就改接到綁定的帳號。
+     */
+    async signin(body: unknown, now: number): Promise<AuthOutcome> {
+        const b = body as Partial<{ v: number; provider: string; credential: string; deviceId: string; platform: ServerPlatform }>;
+        if (typeof b?.v !== 'number' || typeof b.credential !== 'string' || !b.credential || !isValidDeviceId(b.deviceId) || !PLATFORMS.includes(b.platform as ServerPlatform)) {
+            return bad('auth/signin 需要 v、provider、credential、deviceId、platform');
+        }
+        if (b.provider !== 'google') return bad('第一階段只開放 Google 登入');
+        const verified = await this.identity.verify(b.provider, b.credential, now);
+        if (!verified.ok) return { ok: false, err: API_ERRORS.AUTH_TOKEN_INVALID, message: '身分憑證無效' };
+        const account = await this.db
+            .prepare('SELECT player_id, status, deletion_requested_at, google_sub, apple_sub, web_sub FROM accounts WHERE google_sub = ?')
+            .bind(`google:${verified.subject}`)
+            .first<AccountRow>();
+        if (!account) return { ok: false, err: API_ERRORS.AUTH_LINK_REQUIRED, message: '這個 Google 帳號還沒綁定遊戲帳號' };
+        if (account.status === 'deleted') return { ok: false, err: API_ERRORS.ACCOUNT_DELETED, message: '帳號已刪除' };
+        if (account.deletion_requested_at != null) return pendingDeletion();
+        const deviceId = b.deviceId as string;
+        await this.db
+            .prepare('INSERT INTO devices (device_id, player_id, platform, first_seen_at, last_seen_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(device_id) DO UPDATE SET player_id = excluded.player_id, platform = excluded.platform, last_seen_at = excluded.last_seen_at')
+            .bind(deviceId, account.player_id, b.platform, now, now)
+            .run();
+        const { pair } = await this.issue(account.player_id, deviceId, 1, now);
+        return { ok: true, pair, platform: b.platform as ServerPlatform };
+    }
+
     /** POST /api/v1/auth/restore：冷靜期內用同一裝置取消刪除（SRV-12 第 4.1 節第 3 點），回新權杖 */
     async restore(body: unknown, now: number): Promise<AuthOutcome> {
         const b = body as Partial<{ v: number; deviceId: string; platform: ServerPlatform }>;
