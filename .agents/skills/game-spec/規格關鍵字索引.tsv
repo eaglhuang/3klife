@@ -128,4 +128,4 @@ AI武將強度	強度系統/評估	武將養成	docs:系統規格書/AI武將強
 獎勵發放		道具經濟	plan:rewards-and-distribution-spec.v1.md#獎勵與發放規則規格書（v1｜提案）	D-398,D-425,D-447	佇列第3順位；道具發放由企劃統一制定。
 情誼小演出	小演出/軍師後勤官/合擊演出	戰場	plan:battle-bond-skits-spec.v1.md#戰場與軍師情誼小演出規格書（v1｜提案）	D-409,D-414,D-422	讀單一關係服務；D-552/553待補原話皆提案。
 帳號綁定頁	帳號綁定/綁定頁/換綁/訪客轉正	美術UI	plan:account-binding-page-spec.v1.md#帳號綁定頁規格書（v1｜提案）	D-402,D-431,D-448	無定案綁定平台與獎勵；全列提案待決。
-全國特產貿易	特產/行情/城市總表/商品表/61城	道具經濟	plan:regional-specialty-trade-sample6.v1.md#全國特產貿易與行情規劃（第一步：61 城總表＋52 商品表＋6 城樣本｜提案 v1）		提案：61城特產與52商品表，待總PM審6城樣本。
+全國特產貿易	特產/行情/城市總表/商品表/61城/重複上限	道具經濟	plan:regional-specialty-cap2-supplement.v1.md#全國特產重複上限補充方案（方案甲／乙與違規統計｜提案 v1）;plan:regional-specialty-trade-sample6.v1.md#全國特產貿易與行情規劃（第一步：61 城總表＋52 商品表＋6 城樣本｜提案 v1）		提案：同特產最多2城；方案甲+10／乙+42待審。
