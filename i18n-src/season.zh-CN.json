@@ -3,5 +3,16 @@
   "season.reload.stop": "这一季还是没能顺利结束，你的进度都在。请先导出存档，晚点再试。",
   "season.presave.fail": "进度没存成功，这一季先不开始。清出一些手机空间，再试一次。",
   "season.reload.stop_ok": "知道了",
-  "season.presave.busy": "现在还不能存档，请稍等一下再推进一季。"
+  "season.presave.busy": "现在还不能存档，请稍等一下再推进一季。",
+  "season.reload.volatile": "这一季没能顺利结束。目前进度只暂存在这次游戏里，关掉就会消失；请先导出存档。",
+  "season.reload.volatile_native": "这一季没能顺利结束。目前进度只暂存在这次游戏里，请先不要关闭游戏。",
+  "season.reload.retry_btn": "再试一次",
+  "season.reload.volatile_choice": "这一季没能顺利结束。目前进度只暂存在这次游戏里。重新开始会回到开局，这次的进度不会保留；想留下记录请先导出存档。",
+  "season.reload.volatile_choice_native": "这一季没能顺利结束。目前进度只暂存在这次游戏里。重新开始会回到开局，这次的进度不会保留。",
+  "season.reload.export": "导出存档",
+  "season.reload.restart": "重新开始",
+  "season.reload.restart_confirm": "还没导出存档。重新开始后这次的进度会消失，确定要重新开始吗？",
+  "season.reload.restart_confirm_exported": "重新开始后这次的进度会消失，确定要重新开始吗？",
+  "season.reload.cancel": "取消",
+  "season.reload.blocked": "这一季暂时过不去，我们记下来了。其他功能照常可以玩。"
 }

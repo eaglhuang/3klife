@@ -186,5 +186,10 @@
   "ui.lobby.gacha.local_ten_header": "Local Gacha Results · 10-Pull",
   "ui.lobby.toast.instructor_codex_failed": "Instructor codex failed to load.",
   "ui.lobby.hint.goal_none": "No target to go to right now",
-  "ui.lobby.window.opening_letter_hint": "Letter from a Lady"
+  "ui.lobby.window.opening_letter_hint": "Letter from a Lady",
+  "ui.lobby.season_busy": "Changing season…",
+  "ui.lobby.season_slow": "Sorting records…",
+  "ui.lobby.season_reload.title": "Season not finished",
+  "ui.lobby.season_reload.body": "Your records are safe. At worst, you go back to before the season change.",
+  "ui.lobby.season_reload.btn": "Retry"
 }

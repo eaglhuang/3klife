@@ -1,0 +1,124 @@
+{
+  "task": "v66-mid25-season-reload",
+  "requests": [
+    {
+      "key": "battle.encounter.name.lordwar_defense",
+      "zhTW": "守城",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "敵軍攻城時的戰鬥標題"
+    },
+    {
+      "key": "season.reload.volatile",
+      "zhTW": "這一季沒能順利結束。目前進度只暫存在這次遊戲裡，關掉就會消失；請先匯出存檔。",
+      "screen": "season",
+      "maxWidth": 72,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.volatile_native",
+      "zhTW": "這一季沒能順利結束。目前進度只暫存在這次遊戲裡，請先不要關閉遊戲。",
+      "screen": "season",
+      "maxWidth": 64,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "ui.lobby.season_busy",
+      "zhTW": "正在換季…",
+      "screen": "lobby",
+      "maxWidth": 18,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "ui.lobby.season_slow",
+      "zhTW": "正在整理紀錄，請稍候",
+      "screen": "lobby",
+      "maxWidth": 22,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "ui.lobby.season_reload.title",
+      "zhTW": "換季還沒完成",
+      "screen": "lobby",
+      "maxWidth": 20,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "ui.lobby.season_reload.body",
+      "zhTW": "紀錄不會壞，最多回到換季前",
+      "screen": "lobby",
+      "maxWidth": 52,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "ui.lobby.season_reload.btn",
+      "zhTW": "再試一次",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.retry_btn",
+      "zhTW": "再試一次",
+      "screen": "season",
+      "maxWidth": 12,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.volatile_choice",
+      "zhTW": "這一季沒能順利結束。目前進度只暫存在這次遊戲裡。重新開始會回到開局，這次的進度不會保留；想留下紀錄請先匯出存檔。",
+      "screen": "season",
+      "maxWidth": 120,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.volatile_choice_native",
+      "zhTW": "這一季沒能順利結束。目前進度只暫存在這次遊戲裡。重新開始會回到開局，這次的進度不會保留。",
+      "screen": "season",
+      "maxWidth": 96,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.export",
+      "zhTW": "匯出存檔",
+      "screen": "season",
+      "maxWidth": 14,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.restart",
+      "zhTW": "重新開始",
+      "screen": "season",
+      "maxWidth": 12,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.restart_confirm",
+      "zhTW": "還沒匯出存檔。重新開始後這次的進度會消失，確定要重新開始嗎？",
+      "screen": "season",
+      "maxWidth": 64,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.restart_confirm_exported",
+      "zhTW": "重新開始後這次的進度會消失，確定要重新開始嗎？",
+      "screen": "season",
+      "maxWidth": 48,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.cancel",
+      "zhTW": "取消",
+      "screen": "season",
+      "maxWidth": 10,
+      "note": "換季失敗提示 mid25"
+    },
+    {
+      "key": "season.reload.blocked",
+      "zhTW": "這一季暫時過不去，我們記下來了。其他功能照常可以玩。",
+      "screen": "season",
+      "maxWidth": 56,
+      "note": "換季失敗提示 mid25"
+    }
+  ]
+}

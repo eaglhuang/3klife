@@ -186,5 +186,10 @@
   "ui.lobby.gacha.local_ten_header": "本地轉蛋結果 · 十連抽",
   "ui.lobby.toast.instructor_codex_failed": "教官圖鑑資料載入失敗。",
   "ui.lobby.hint.goal_none": "目前沒有可前往的目標",
-  "ui.lobby.window.opening_letter_hint": "紅顏來信"
+  "ui.lobby.window.opening_letter_hint": "紅顏來信",
+  "ui.lobby.season_busy": "正在換季…",
+  "ui.lobby.season_slow": "正在整理紀錄，請稍候",
+  "ui.lobby.season_reload.title": "換季還沒完成",
+  "ui.lobby.season_reload.body": "紀錄不會壞，最多回到換季前",
+  "ui.lobby.season_reload.btn": "再試一次"
 }

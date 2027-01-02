@@ -186,5 +186,10 @@
   "ui.lobby.gacha.local_ten_header": "本地抽卡结果 · 十连抽",
   "ui.lobby.toast.instructor_codex_failed": "教官图鉴数据加载失败。",
   "ui.lobby.hint.goal_none": "目前没有可前往的目标",
-  "ui.lobby.window.opening_letter_hint": "红颜来信"
+  "ui.lobby.window.opening_letter_hint": "红颜来信",
+  "ui.lobby.season_busy": "正在换季…",
+  "ui.lobby.season_slow": "正在整理记录，请稍候",
+  "ui.lobby.season_reload.title": "换季还没完成",
+  "ui.lobby.season_reload.body": "记录不会坏，最多回到换季前",
+  "ui.lobby.season_reload.btn": "再试一次"
 }

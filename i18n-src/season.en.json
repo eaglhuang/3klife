@@ -3,5 +3,16 @@
   "season.reload.stop": "The season still couldn't finish, but your progress is safe. Please export your save and try again later.",
   "season.presave.fail": "Your progress couldn't be saved, so the season hasn't started yet. Free up some phone storage and try again.",
   "season.reload.stop_ok": "Got it",
-  "season.presave.busy": "Can't save just yet. Give it a moment, then advance the season."
+  "season.presave.busy": "Can't save just yet. Give it a moment, then advance the season.",
+  "season.reload.volatile": "This season couldn't finish. Your progress is kept only for this session and will be lost if you close the game. Please export your save first.",
+  "season.reload.volatile_native": "This season couldn't finish. Your progress is kept only for this session, so please don't close the game for now.",
+  "season.reload.retry_btn": "Retry",
+  "season.reload.volatile_choice": "This season couldn't finish. Your progress is kept only for this session. Starting over returns you to the very beginning and this progress is lost. To keep a record, export your save first.",
+  "season.reload.volatile_choice_native": "This season couldn't finish. Your progress is kept only for this session. Starting over returns you to the very beginning and this progress is lost.",
+  "season.reload.export": "Export Save",
+  "season.reload.restart": "Start Over",
+  "season.reload.restart_confirm": "You haven't exported your save. Starting over erases this progress. Start over?",
+  "season.reload.restart_confirm_exported": "Starting over erases this progress. Start over?",
+  "season.reload.cancel": "Cancel",
+  "season.reload.blocked": "This season is stuck for now (noted). Everything else still works."
 }

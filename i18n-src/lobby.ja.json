@@ -186,5 +186,10 @@
   "ui.lobby.gacha.local_ten_header": "ローカルガチャ結果 · 10連",
   "ui.lobby.toast.instructor_codex_failed": "教官図鑑の読込に失敗。",
   "ui.lobby.hint.goal_none": "向かえる目標がありません",
-  "ui.lobby.window.opening_letter_hint": "佳人からの手紙"
+  "ui.lobby.window.opening_letter_hint": "佳人からの手紙",
+  "ui.lobby.season_busy": "季節を切り替え中…",
+  "ui.lobby.season_slow": "記録を整理中です…",
+  "ui.lobby.season_reload.title": "季節替わり未完了",
+  "ui.lobby.season_reload.body": "記録は壊れません。戻っても季節が替わる前までです。",
+  "ui.lobby.season_reload.btn": "再試行"
 }

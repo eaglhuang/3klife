@@ -1,0 +1,61 @@
+{
+  "translations": {
+    "zh-CN": {
+      "battle.encounter.name.lordwar_defense": "守城",
+      "season.reload.volatile": "这一季没能顺利结束。目前进度只暂存在这次游戏里，关掉就会消失；请先导出存档。",
+      "season.reload.volatile_native": "这一季没能顺利结束。目前进度只暂存在这次游戏里，请先不要关闭游戏。",
+      "ui.lobby.season_busy": "正在换季…",
+      "ui.lobby.season_slow": "正在整理记录，请稍候",
+      "ui.lobby.season_reload.title": "换季还没完成",
+      "ui.lobby.season_reload.body": "记录不会坏，最多回到换季前",
+      "ui.lobby.season_reload.btn": "再试一次",
+      "season.reload.retry_btn": "再试一次",
+      "season.reload.volatile_choice": "这一季没能顺利结束。目前进度只暂存在这次游戏里。重新开始会回到开局，这次的进度不会保留；想留下记录请先导出存档。",
+      "season.reload.volatile_choice_native": "这一季没能顺利结束。目前进度只暂存在这次游戏里。重新开始会回到开局，这次的进度不会保留。",
+      "season.reload.export": "导出存档",
+      "season.reload.restart": "重新开始",
+      "season.reload.restart_confirm": "还没导出存档。重新开始后这次的进度会消失，确定要重新开始吗？",
+      "season.reload.restart_confirm_exported": "重新开始后这次的进度会消失，确定要重新开始吗？",
+      "season.reload.cancel": "取消",
+      "season.reload.blocked": "这一季暂时过不去，我们记下来了。其他功能照常可以玩。"
+    },
+    "en": {
+      "battle.encounter.name.lordwar_defense": "City Defense",
+      "season.reload.volatile": "This season couldn't finish. Your progress is kept only for this session and will be lost if you close the game. Please export your save first.",
+      "season.reload.volatile_native": "This season couldn't finish. Your progress is kept only for this session, so please don't close the game for now.",
+      "ui.lobby.season_busy": "Changing season…",
+      "ui.lobby.season_slow": "Sorting records…",
+      "ui.lobby.season_reload.title": "Season not finished",
+      "ui.lobby.season_reload.body": "Your records are safe. At worst, you go back to before the season change.",
+      "ui.lobby.season_reload.btn": "Retry",
+      "season.reload.retry_btn": "Retry",
+      "season.reload.volatile_choice": "This season couldn't finish. Your progress is kept only for this session. Starting over returns you to the very beginning and this progress is lost. To keep a record, export your save first.",
+      "season.reload.volatile_choice_native": "This season couldn't finish. Your progress is kept only for this session. Starting over returns you to the very beginning and this progress is lost.",
+      "season.reload.export": "Export Save",
+      "season.reload.restart": "Start Over",
+      "season.reload.restart_confirm": "You haven't exported your save. Starting over erases this progress. Start over?",
+      "season.reload.restart_confirm_exported": "Starting over erases this progress. Start over?",
+      "season.reload.cancel": "Cancel",
+      "season.reload.blocked": "This season is stuck for now (noted). Everything else still works."
+    },
+    "ja": {
+      "battle.encounter.name.lordwar_defense": "守城戦",
+      "season.reload.volatile": "この季節をうまく終えられませんでした。進行状況は今回のプレイ中だけの一時保存で、閉じると消えます。先にセーブを書き出してください。",
+      "season.reload.volatile_native": "この季節をうまく終えられませんでした。進行状況は今回のプレイ中だけの一時保存です。ゲームはまだ閉じないでください。",
+      "ui.lobby.season_busy": "季節を切り替え中…",
+      "ui.lobby.season_slow": "記録を整理中です…",
+      "ui.lobby.season_reload.title": "季節替わり未完了",
+      "ui.lobby.season_reload.body": "記録は壊れません。戻っても季節が替わる前までです。",
+      "ui.lobby.season_reload.btn": "再試行",
+      "season.reload.retry_btn": "再試行",
+      "season.reload.volatile_choice": "この季節をうまく終えられませんでした。進行状況は今回のプレイ中だけの一時保存です。最初からやり直すとゲーム開始時点に戻り、今回の進行状況は残りません。記録を残すなら先にセーブを書き出してください。",
+      "season.reload.volatile_choice_native": "この季節をうまく終えられませんでした。進行状況は今回のプレイ中だけの一時保存です。最初からやり直すとゲーム開始時点に戻り、今回の進行状況は残りません。",
+      "season.reload.export": "セーブ書き出し",
+      "season.reload.restart": "最初から",
+      "season.reload.restart_confirm": "まだセーブを書き出していません。最初からやり直すと今回の進行状況は消えます。やり直しますか？",
+      "season.reload.restart_confirm_exported": "最初からやり直すと今回の進行状況は消えます。やり直しますか？",
+      "season.reload.cancel": "キャンセル",
+      "season.reload.blocked": "今はこの季節を進めません（記録済み）。他の機能は遊べます。"
+    }
+  }
+}

@@ -292,5 +292,6 @@
   "battle.lordwar.body_siege": "Win and the enemy retreats. Lose and the city stays, though some grain is taken and the enemy withdraws. {0} must be defended within {1} seasons, or the city is lost.",
   "battle.lordwar.body_siege_safe": "Win and the enemy retreats. Lose and the city stays, though some grain is taken and the enemy withdraws. {0} is your main or last city: it won't fall even without battle, and the enemy will withdraw when time runs out.",
   "battle.quickview.load_failed": "Hero data failed to load; reloading",
-  "battle.deploy.militia.pickLane": "Pick a lane to send Militia"
+  "battle.deploy.militia.pickLane": "Pick a lane to send Militia",
+  "battle.encounter.name.lordwar_defense": "City Defense"
 }

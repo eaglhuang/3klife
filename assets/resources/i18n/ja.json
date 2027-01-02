@@ -17746,5 +17746,22 @@
   "season.presave.fail": "進行状況を保存できなかったため、この季節はまだ始めません。端末の空き容量を増やして、もう一度お試しください。",
   "season.reload.stop_ok": "了解",
   "season.presave.busy": "今はまだ保存できません。少し待ってから季節を進めてください。",
-  "ui.lineage.grasp_failed": "うまく記録できませんでした。もう一度選んでください。"
+  "ui.lineage.grasp_failed": "うまく記録できませんでした。もう一度選んでください。",
+  "battle.encounter.name.lordwar_defense": "守城戦",
+  "season.reload.volatile": "この季節をうまく終えられませんでした。進行状況は今回のプレイ中だけの一時保存で、閉じると消えます。先にセーブを書き出してください。",
+  "season.reload.volatile_native": "この季節をうまく終えられませんでした。進行状況は今回のプレイ中だけの一時保存です。ゲームはまだ閉じないでください。",
+  "season.reload.retry_btn": "再試行",
+  "season.reload.volatile_choice": "この季節をうまく終えられませんでした。進行状況は今回のプレイ中だけの一時保存です。最初からやり直すとゲーム開始時点に戻り、今回の進行状況は残りません。記録を残すなら先にセーブを書き出してください。",
+  "season.reload.volatile_choice_native": "この季節をうまく終えられませんでした。進行状況は今回のプレイ中だけの一時保存です。最初からやり直すとゲーム開始時点に戻り、今回の進行状況は残りません。",
+  "season.reload.export": "セーブ書き出し",
+  "season.reload.restart": "最初から",
+  "season.reload.restart_confirm": "まだセーブを書き出していません。最初からやり直すと今回の進行状況は消えます。やり直しますか？",
+  "season.reload.restart_confirm_exported": "最初からやり直すと今回の進行状況は消えます。やり直しますか？",
+  "season.reload.cancel": "キャンセル",
+  "season.reload.blocked": "今はこの季節を進めません（記録済み）。他の機能は遊べます。",
+  "ui.lobby.season_busy": "季節を切り替え中…",
+  "ui.lobby.season_slow": "記録を整理中です…",
+  "ui.lobby.season_reload.title": "季節替わり未完了",
+  "ui.lobby.season_reload.body": "記録は壊れません。戻っても季節が替わる前までです。",
+  "ui.lobby.season_reload.btn": "再試行"
 }

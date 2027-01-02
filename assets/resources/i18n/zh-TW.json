@@ -17746,5 +17746,22 @@
   "season.presave.fail": "進度沒存成功，這一季先不開始。清出一些手機空間，再試一次。",
   "season.reload.stop_ok": "知道了",
   "season.presave.busy": "現在還不能存檔，請稍等一下再推進一季。",
-  "ui.lineage.grasp_failed": "剛才沒有記錄到，請再選一次。"
+  "ui.lineage.grasp_failed": "剛才沒有記錄到，請再選一次。",
+  "battle.encounter.name.lordwar_defense": "守城",
+  "season.reload.volatile": "這一季沒能順利結束。目前進度只暫存在這次遊戲裡，關掉就會消失；請先匯出存檔。",
+  "season.reload.volatile_native": "這一季沒能順利結束。目前進度只暫存在這次遊戲裡，請先不要關閉遊戲。",
+  "season.reload.retry_btn": "再試一次",
+  "season.reload.volatile_choice": "這一季沒能順利結束。目前進度只暫存在這次遊戲裡。重新開始會回到開局，這次的進度不會保留；想留下紀錄請先匯出存檔。",
+  "season.reload.volatile_choice_native": "這一季沒能順利結束。目前進度只暫存在這次遊戲裡。重新開始會回到開局，這次的進度不會保留。",
+  "season.reload.export": "匯出存檔",
+  "season.reload.restart": "重新開始",
+  "season.reload.restart_confirm": "還沒匯出存檔。重新開始後這次的進度會消失，確定要重新開始嗎？",
+  "season.reload.restart_confirm_exported": "重新開始後這次的進度會消失，確定要重新開始嗎？",
+  "season.reload.cancel": "取消",
+  "season.reload.blocked": "這一季暫時過不去，我們記下來了。其他功能照常可以玩。",
+  "ui.lobby.season_busy": "正在換季…",
+  "ui.lobby.season_slow": "正在整理紀錄，請稍候",
+  "ui.lobby.season_reload.title": "換季還沒完成",
+  "ui.lobby.season_reload.body": "紀錄不會壞，最多回到換季前",
+  "ui.lobby.season_reload.btn": "再試一次"
 }

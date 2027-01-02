@@ -292,5 +292,6 @@
   "battle.lordwar.body_siege": "勝てば敵軍は退く。負けても城は失わず、兵糧の一部を奪われて敵軍は撤退する。{0}は{1}季以内に応戦しなければ、この城を失う",
   "battle.lordwar.body_siege_safe": "勝てば敵軍は退く。負けても城は失わず、兵糧の一部を奪われて敵軍は撤退する。{0}は本拠地か最後の城。応戦しなくても失うことはなく、期限が来れば敵軍は自ら引き上げる",
   "battle.quickview.load_failed": "武将データの読み込みに失敗。再読み込み中",
-  "battle.deploy.militia.pickLane": "進路を選ぶと郷勇が出撃"
+  "battle.deploy.militia.pickLane": "進路を選ぶと郷勇が出撃",
+  "battle.encounter.name.lordwar_defense": "守城戦"
 }
