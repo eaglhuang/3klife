@@ -1,0 +1,442 @@
+鍵	繁中後備	缺哪些語言	檔案:行號	變數
+battle.skill_banner.more	{0} 等 {1} 招	繁中,簡中,英,日	assets/scripts/battle/shared/SkillCastPresentation.ts:70	-
+battle.strategist.wisdom_meter	智謀 {0}/{1}	繁中,簡中,英,日	assets/scripts/battle/shared/WisdomMeter.ts:48	-
+battle.awakening.reveal_line	🔓 鎖頭碎裂！【覺醒】{0}	繁中,簡中,英,日	assets/scripts/battle/views/AwakeningReveal.ts:15	-
+battle.awakening.freeze_title	🔓 {0} 覺醒！	繁中,簡中,英,日	assets/scripts/battle/views/AwakeningReveal.ts:29	-
+battle.blackbox.contextLost	畫面中斷，點一下繼續	繁中,簡中,英,日	assets/scripts/battle/views/BattleScene.ts:356	-
+battle.stage.engineer_hint	工兵在拆寨，先攔住他們！	繁中,簡中,英,日	assets/scripts/battle/views/BattleScene.ts:805 ; assets/scripts/battle/views/BattleSceneFlow.ts:178	-
+battle.portrait.recenter	回到我方	繁中,簡中,英,日	assets/scripts/battle/views/BattleScene.ts:948	-
+battle.bighead.mode.front	正面	繁中,簡中,英,日	assets/scripts/battle/views/BattleScene.ts:973	-
+battle.bighead.mode.angled	斜角	繁中,簡中,英,日	assets/scripts/battle/views/BattleScene.ts:974	-
+battle.bighead.view	視角 {0}	繁中,簡中,英,日	assets/scripts/battle/views/BattleScene.ts:975	-
+battle.autoplay.skip_need_auto	開著代打才能跳過演出	繁中,簡中,英,日	assets/scripts/battle/views/BattleUIBridge.ts:2214	-
+ui.battle_resume.saving	正在記下上一場戰果，請稍候…	繁中,簡中,英,日	assets/scripts/battle/views/BattleUIBridge.ts:2986 ; assets/scripts/core/managers/GameSession.ts:14079	-
+battle.restart.failed_title	重新開戰失敗	繁中,簡中,英,日	assets/scripts/battle/views/BattleUIBridge.ts:3001	-
+battle.pow.escaped	敵將脫身走了，這一仗沒抓到人	繁中,簡中,英,日	assets/scripts/battle/views/BattleUIBridge.ts:3204	-
+ui.gacha.summon.title	黃金召喚／召喚券	繁中,簡中,英,日	assets/scripts/core/gacha/GachaButtonRules.ts:175	-
+ui.gacha.summon.pity	第 {0} 抽必出 SSR，兩種共用、與上面的保底分開算；目前 {1} / {0}，再抽 {2} 次必出	繁中,簡中,英,日	assets/scripts/core/gacha/GachaButtonRules.ts:176	-
+ui.gacha.summon.rate_title	黃金召喚／召喚券機率	繁中,簡中,英,日	assets/scripts/core/gacha/GachaButtonRules.ts:186	-
+ui.gacha.summon.rate	SSR {0}%（含保底約 {1}%）　SR {2}%　其餘 R；累計每 {3} 抽至少 SR，距上一張 SSR 第 {4} 抽必出 SSR	繁中,簡中,英,日	assets/scripts/core/gacha/GachaButtonRules.ts:187	-
+ui.diplo_letter.year_end	年終獎勵：外交拜帖錦囊 ×{0}	繁中,簡中,英,日	assets/scripts/core/managers/GameSession.ts:11958	-
+ui.diplo_letter.envoy	使者隨行帶來一份外交拜帖錦囊。	繁中,簡中,英,日	assets/scripts/core/managers/GameSession.ts:11960	-
+ui.officer.blocked.other	不可任職	繁中,簡中,英,日	assets/scripts/core/systems/CityScreenViews.ts:95	-
+ui.payroll.city_tribute	各城上繳（{0} 城）：軍糧 {1}、府庫黃金 {2}	繁中,簡中,英,日	assets/scripts/core/systems/CityTribute.ts:386	-
+ui.payroll.city_besieged	{0} 座城被圍，本季沒有上繳	繁中,簡中,英,日	assets/scripts/core/systems/CityTribute.ts:387	-
+ui.payroll.city_grain_overflow	糧倉已滿，{0} 糧溢出未入庫	繁中,簡中,英,日	assets/scripts/core/systems/CityTribute.ts:388	-
+ui.payroll.city_forecast	下季（{0}）若無天災，各城預估上繳：軍糧 {1}、府庫黃金 {2}	繁中,簡中,英,日	assets/scripts/core/systems/CityTribute.ts:395	-
+ui.era.anti	群雄聯手對抗{0}，彼此停戰	繁中,簡中,英,日	assets/scripts/core/systems/EraRescue.ts:231 ; assets/scripts/core/systems/HegemonNews.ts:97	-
+ui.era.shuffle	天下大亂：{0}的版圖分崩離析，諸侯暫時停戰	繁中,簡中,英,日	assets/scripts/core/systems/EraRescue.ts:233	-
+ui.era.revived	{0}趁亂再起	繁中,簡中,英,日	assets/scripts/core/systems/EraRescue.ts:234	-
+ui.hegemon.rise	天下大事：{0}已占天下 {1}% 的城，離你最近的是{2}	繁中,簡中,英,日	assets/scripts/core/systems/HegemonNews.ts:95	-
+ui.hegemon.rise_far	天下大事：{0}已占天下 {1}% 的城	繁中,簡中,英,日	assets/scripts/core/systems/HegemonNews.ts:96	-
+ui.hegemon.border	{0}已和你接壤，下一個可能就是你：可打探虛實，或找盟友	繁中,簡中,英,日	assets/scripts/core/systems/HegemonNews.ts:98	-
+ui.hegemon.destroyed	{0}被{1}所滅	繁中,簡中,英,日	assets/scripts/core/systems/HegemonNews.ts:99	-
+settle.lordwar.repelled	敵軍退兵，城守住了	繁中,簡中,英,日	assets/scripts/core/systems/LordWarDefense.ts:51	-
+settle.lordwar.raided	敵軍掠糧收兵，城沒丟｜軍糧 -{0}	繁中,簡中,英,日	assets/scripts/core/systems/LordWarDefense.ts:52	-
+ui.officer_post.empty.none	{0}{1}由當地官吏代管：沒有尚未任職的可派武將。	繁中,簡中,英,日	assets/scripts/core/systems/OfficerPostSuggest.ts:176	-
+ui.officer_post.reason.assigned	{0}的{1}與{2}合計適合度 {3}%，適合擔任{4}{5}。	繁中,簡中,英,日	assets/scripts/core/systems/OfficerPostSuggest.ts:179	-
+ui.intel.rumor_lapsed	時機過了，{0}重新戒備。	繁中,簡中,英,日	assets/scripts/core/systems/RumorOutcome.ts:25	-
+ui.intel.came	果然，{0}出兵打來了。	繁中,簡中,英,日	assets/scripts/core/systems/RumorOutcome.ts:26	-
+ui.intel.preempted	{0}原本要打過來，被你搶先一擊，沒能出兵。	繁中,簡中,英,日	assets/scripts/core/systems/RumorOutcome.ts:27	-
+ui.intel.stayed	{0}原本有意出兵，這一季按兵不動。	繁中,簡中,英,日	assets/scripts/core/systems/RumorOutcome.ts:28	-
+ui.rumor.exposed	{0}識破了你的假消息，如今嚴陣以待。	繁中,簡中,英,日	assets/scripts/core/systems/RumorOutcome.ts:29	-
+ui.rumor.attack	來犯	繁中,簡中,英,日	assets/scripts/core/systems/RumorOutcome.ts:30	-
+ui.rumor.foiled	{0}信了假消息，原本衝著你的{1}撲空。	繁中,簡中,英,日	assets/scripts/core/systems/RumorOutcome.ts:31	-
+ui.rumor.fooled	{0}信了假消息，防備鬆了。	繁中,簡中,英,日	assets/scripts/core/systems/RumorOutcome.ts:32	-
+ui.siege.lost_report	{0}被{1}拿下；可到征伐奪回	繁中,簡中,英,日	assets/scripts/core/systems/SiegeText.ts:17	-
+ui.siege.report	{0}被{1}圍攻：還剩 {2} 季，不應戰會丟城	繁中,簡中,英,日	assets/scripts/core/systems/SiegeText.ts:18	-
+ui.siege.lost_card	本季被{0}拿下；可到征伐奪回	繁中,簡中,英,日	assets/scripts/core/systems/SiegeText.ts:26	-
+ui.siege.card	圍城中（{0}）：還剩 {1} 季，不應戰會丟城	繁中,簡中,英,日	assets/scripts/core/systems/SiegeText.ts:27	-
+battle.lordwar.body_siege	打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}須在 {1} 季內應戰，到期沒守會丟這座城。	繁中,簡中,英,日	assets/scripts/core/systems/SiegeText.ts:36	-
+battle.lordwar.body_siege_safe	打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}是主城或最後一座城，不應戰也不會丟，到期敵軍自己收兵。	繁中,簡中,英,日	assets/scripts/core/systems/SiegeText.ts:37	-
+ui.siege.map_title	{0}城被圍・剩{1}季	繁中,簡中,英,日	assets/scripts/core/systems/SiegeText.ts:44	-
+ui.tenYearTrial.fx.attr	[tr(`ui.tenYearTrial.route.${e.route}`), String(e.points)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:37	-
+ui.tenYearTrial.fx.specialty	[config.specialty.names[e.key] ?? e.key, String(e.points)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:39	-
+ui.tenYearTrial.fx.treasure	[treasureName(config, path, e.id)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:41	-
+ui.tenYearTrial.fx.control	[item ? item.name : e.id]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:46	-
+ui.tenYearTrial.roll.end	[roll]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:76	-
+ui.tenYearTrial.roll.move	[roll, tr(`ui.tenYearTrial.cell.${r.cellType}`)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:78	-
+ui.tenYearTrial.fx.line	[move, effectText] | [prefix, joinParts(parts, tr)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:79 ; assets/scripts/core/systems/TenYearTrialFeedback.ts:120	-
+ui.tenYearTrial.roll.limit	[String(config.board.maxTurns)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:84	-
+ui.tenYearTrial.event.risky_note	[String(loseW)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:102	-
+ui.tenYearTrial.event.treasure_note	[String(ev.gambleExtraTreasureChancePct)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:103	-
+ui.tenYearTrial.event.cross_note	[String(ev.crossRouteChancePct), String(ev.crossRoutePoints)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:104	-
+ui.tenYearTrial.event.opt_steady	[String(ev.steadyPoints)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:106	-
+ui.tenYearTrial.event.opt_gamble	[String(winW), String(ev.gambleWinPoints), String(loseW), String(ev.gambleLosePoints)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:107	-
+ui.tenYearTrial.ending.opt	[opt.label, String(opt.points)]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:125	-
+ui.tenYearTrial.fx.ending	[config.paths[path].ending.prompt, grade ? grade.name : gradeId]	繁中,簡中,英,日	assets/scripts/core/systems/TenYearTrialFeedback.ts:133	-
+tournament.card.recommend	先練這些：	繁中,簡中,英,日	assets/scripts/core/systems/TournamentPrepHints.ts:171	-
+tournament.prep.lineupNone	本屆沒有兵種推薦，陣容照戰力排。	繁中,簡中,英,日	assets/scripts/core/systems/TournamentPrepHints.ts:206	-
+tournament.prep.lineupHit	陣容有推薦兵種：{0}（有武將適性 A／B），下次維持這個方向。	繁中,簡中,英,日	assets/scripts/core/systems/TournamentPrepHints.ts:210	-
+tournament.prep.lineupMiss	陣容沒有推薦兵種，下次報名前可先培育{0}適性 A／B 的武將。	繁中,簡中,英,日	assets/scripts/core/systems/TournamentPrepHints.ts:211	-
+tournament.card.recommendShort	這屆主打：{0}	繁中,簡中,英,日	assets/scripts/core/systems/TournamentPrepHints.ts:218	-
+ui.unify.years	歷經 {0} 年，天下歸一。	繁中,簡中,英,日	assets/scripts/core/systems/Unification.ts:61	-
+ui.unify.heroes	【功臣】	繁中,簡中,英,日	assets/scripts/core/systems/Unification.ts:63	-
+ui.unify.hero	{0}：功勳 {1}・勝 {2} 場・斬獲 {3}	繁中,簡中,英,日	assets/scripts/core/systems/Unification.ts:64	-
+ui.unify.battles	【大戰回顧】	繁中,簡中,英,日	assets/scripts/core/systems/Unification.ts:66	-
+ui.unify.held	第 {0} 年 {1}：擋下{2}，雙方折損 {3}	繁中,簡中,英,日	assets/scripts/core/systems/Unification.ts:72	-
+ui.unify.lost	第 {0} 年 {1}：被{2}攻下，雙方折損 {3}	繁中,簡中,英,日	assets/scripts/core/systems/Unification.ts:72	-
+ui.unify.attacked	第 {0} 年 {1}：征討{2}，雙方折損 {3}	繁中,簡中,英,日	assets/scripts/core/systems/Unification.ts:73	-
+ui.city_upgrade.pick_first	先選類型	繁中,簡中,英,日	assets/scripts/ui/city-tribute/CityTributeTableModel.ts:529	-
+ui.battle_resume.stuck	戰果還沒記好，請重新開啟遊戲，這一場可以接著打。	繁中,簡中,英,日	assets/scripts/ui/components/BattleStuckNotice.ts:21	-
+ui.general.skills.primary_head	主戰技	繁中,簡中,英,日	assets/scripts/ui/components/CharacterJiPage.ts:389 ; assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:103	-
+ui.general.skills.primary_unbound	尚未綁定主戰技	繁中,簡中,英,日	assets/scripts/ui/components/CharacterJiPage.ts:390 ; assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:201	-
+ui.general.skills.ult_unlock_turn	{0}：{1} 轉解鎖	繁中,簡中,英,日	assets/scripts/ui/components/CharacterJiPage.ts:425 ; assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:277	-
+ui.general.skills.tactic_head	天賦戰法	繁中,簡中,英,日	assets/scripts/ui/components/CharacterJiPage.ts:442 ; assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:106	-
+ui.general.skills.tactic_empty	• 尚未配置天賦戰法	繁中,簡中,英,日	assets/scripts/ui/components/CharacterJiPage.ts:444 ; assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:106	-
+ui.general.skills.ult_head	已定義奧義	繁中,簡中,英,日	assets/scripts/ui/components/CharacterJiPage.ts:445 ; assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:109	-
+ui.general.skills.ult_empty	• 此武將目前無專屬奧義	繁中,簡中,英,日	assets/scripts/ui/components/CharacterJiPage.ts:447 ; assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:109	-
+ui.general.skills.note_with_ult	{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。奧義依 1~5 轉逐步開放。	繁中,簡中,英,日	assets/scripts/ui/components/CharacterJiPage.ts:472 ; assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:259	-
+ui.general.skills.note_no_ult	{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。此武將目前仍走一般戰法成長線。	繁中,簡中,英,日	assets/scripts/ui/components/CharacterJiPage.ts:474 ; assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:261	-
+city_ledger.title	各城總表	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:136	-
+city_ledger.season_label	本季：{0}	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:139	-
+city_ledger.col.pop	人口	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:145	-
+city_ledger.next_estimate	下季預估（若無天災）	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:155	-
+city_ledger.badge.besieged	被圍	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:247	-
+city_ledger.badge.just_taken	剛打下	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:248	-
+city_ledger.badge.no_governor	沒太守	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:249	-
+city_ledger.troops_value	兵 {0}	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:252	-
+city_ledger.btn.back	返回	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:266	-
+city_ledger.btn.auto_appoint	全部自動任命	繁中,簡中,英,日	assets/scripts/ui/components/CityLedgerPanel.ts:269	-
+city.status.scene_placeholder	城景示意	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:189	-
+city.status.pop	人口 {0}	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:197	-
+city.status.tab.overview	城況	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:202	-
+city.status.tab.officials	官員	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:204	-
+city.status.exp	城市經驗 {0}／{1}	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:223	-
+city.status.hide	收合	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:227	-
+city.status.who	看做事的人	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:227	-
+city.status.go	去做	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:244	-
+city.status.cost.silver	銀兩	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:249	-
+city.status.cost.grain	糧草	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:250	-
+city.status.after_prefix	升後：	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:251	-
+city.status.max	已是最高規模	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:256 ; assets/scripts/ui/components/CityStatusPanel.ts:318	-
+city.status.weak	可加強	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:307	-
+city.status.upgrade	升為大城	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:316	-
+city.status.paused	暫停成長	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:320	-
+city.officials.local	當地官吏	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:378	-
+city.officials.after	升為	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:383	-
+city.officials.open_later	後開放	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:385	-
+city.officials.auto	全部自動任命	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:420	-
+city.officials.back	返回	繁中,簡中,英,日	assets/scripts/ui/components/CityStatusPanel.ts:422	-
+city.upgrade.skip	點一下跳過	繁中,簡中,英,日	assets/scripts/ui/components/CityUpgradeAnimation.ts:224	-
+city.upgrade.gained	多了	繁中,簡中,英,日	assets/scripts/ui/components/CityUpgradeAnimation.ts:305	-
+city.upgrade.none	（無新增）	繁中,簡中,英,日	assets/scripts/ui/components/CityUpgradeAnimation.ts:306	-
+ui.roster.retire.next	下一位	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1142	-
+ui.roster.retire.catalyst_none	媒介：無	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1145 ; assets/scripts/ui/components/GeneralListComposite.ts:1249	-
+ui.roster.retire.heir_none	接收：無	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1148 ; assets/scripts/ui/components/GeneralListComposite.ts:1252	-
+ui.roster.retire.start	退役轉教官	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1151 ; assets/scripts/ui/components/GeneralListComposite.ts:1246	-
+ui.roster.retire.target	可退役：{0}（{1} 歲）	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1241	-
+ui.roster.retire.none	自有名冊沒有可退役的武將（60 歲起）	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1241	-
+ui.roster.retire.busy	退役中…	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1246	-
+ui.roster.retire.confirm	確認退役	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1246	-
+ui.roster.retire.catalyst	媒介：{0}	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1249	-
+ui.roster.retire.heir	接收：{0}	繁中,簡中,英,日	assets/scripts/ui/components/GeneralListComposite.ts:1252	-
+battle.quickview.load_failed	武將資料載入失敗，重新載入中	繁中,簡中,英,日	assets/scripts/ui/components/GeneralQuickViewComposite.ts:61	-
+ui.save_failed.hint	進度還沒存好，請清出儲存空間	繁中,簡中,英,日	assets/scripts/ui/components/SaveFailedNotice.ts:7	-
+ui.save_failed.season_body	已經換季，但還沒存好。清出儲存空間後再存一次。	繁中,簡中,英,日	assets/scripts/ui/components/SaveFailedNotice.ts:17	-
+ui.save_failed.retry	再存一次	繁中,簡中,英,日	assets/scripts/ui/components/SaveFailedNotice.ts:21	-
+ui.save_failed.saved	已經存好了	繁中,簡中,英,日	assets/scripts/ui/components/SaveFailedNotice.ts:25	-
+ui.save_resumed.toast	已接回第 {0} 年{1}季的進度	繁中,簡中,英,日	assets/scripts/ui/components/SaveResumedNotice.ts:10	-
+ui.save_volatile.body	這個環境不會保存進度，關掉遊戲就會重來。	繁中,簡中,英,日	assets/scripts/ui/components/VolatileSaveNotice.ts:16	-
+ui.gear_bind.no_gear	GEAR_BIND_TEXT['ui.gear_bind.no_gear']	繁中,簡中,英,日	assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts:87	-
+ui.gear_screen.no_gear	GEAR_SCREEN_TEXT['ui.gear_screen.no_gear']	繁中,簡中,英,日	assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts:88	-
+ui.general.family.branch_hint_uid	已形成世家分支，可前往英靈陳列室管理（{0}）。	繁中,簡中,英,日	assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts:501	-
+ui.general.family.branch_hint	已形成世家分支，可前往英靈陳列室管理。	繁中,簡中,英,日	assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts:502	-
+ui.general.family.entry	查看世家	繁中,簡中,英,日	assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts:543	-
+ui.general.basics.lifespan_over	壽命 · 已超過天年	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailBasicsChild.ts:111	-
+ui.general.basics.lifespan_title	壽命	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailBasicsChild.ts:111	-
+ui.general.basics.vitality_title	精力	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailBasicsChild.ts:116	-
+ui.general.bloodline.pick_insert	插入英靈卡	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts:309	-
+ui.general.bloodline.pick_replace	替換英靈卡	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts:309	-
+ui.general.fmt.unrevealed	UNREVEALED_ZH	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:119 ; assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:124 ; assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:134 ; assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:139	-
+ui.general.fmt.unclassified	🔒 未分流	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:129	-
+ui.general.fmt.role_unjudged	🔒 尚未判定	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:148	-
+ui.general.fmt.gene.unknown	因子槽 {0}：🔒 未知因子	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:156	-
+ui.general.fmt.gene.slot	因子槽 {0}：{1}	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:160 ; assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:172	-
+ui.general.fmt.gene.discovery	（發現等級 {0}）	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:163	-
+ui.general.fmt.gene.locked	因子槽 {0}：🔒 {1}{2}	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:164	-
+ui.general.fmt.source_none	未註記	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:186	-
+ui.general.fmt.tactic_default	戰法	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:191	-
+ui.general.fmt.aptitude_unset	🔒 尚未建立適性資料	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts:200	-
+ui.general.skills.ult_lock_head	奧義解鎖條件	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:112	-
+ui.general.skills.ult_lock_empty	• 無待解鎖奧義槽	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts:112	-
+ui.general.stats.rank_text	良才美質	繁中,簡中,英,日	assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts:372	-
+lineage.dojo.visit.failed	這次沒拜訪成，再試一次	繁中,簡中,英,日	assets/scripts/ui/components/lineage/LineagePagesView.ts:468	-
+ui.academy.int.midterm.rival_pending	第 18 回合結束時與宿敵比試	繁中,簡中,英,日	assets/scripts/ui/core/AcademyFlowController.ts:2273	-
+ui.shrine.benefit.stat_bonus	子嗣五維 +{0}%	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:41	-
+ui.shrine.benefit.start_rank	子嗣起始將階 {0}	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:42	-
+ui.shrine.benefit.vitality_max	學府精力上限 {0}	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:43	-
+ui.shrine.benefit.purple_factor	子嗣保證紫因子	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:44	-
+ui.shrine.benefit.mentor_slot	教官欄位 +1	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:45	-
+ui.shrine.benefit.daily_pill	每日祠堂供奉	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:46	-
+ui.shrine.benefit.none	尚無福祉	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:47	-
+ui.shrine.claim.ready	領取供奉（補元散 ×{0}）	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:56	-
+ui.shrine.claim.done	今日供奉已領取	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:57	-
+ui.shrine.claim.locked	聲望達 Lv.5 解鎖每日供奉	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:57	-
+ui.shrine.prestige	家族聲望 {0}	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:61	-
+ui.shrine.tier_line	Lv.{0}　{1}	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:62	-
+ui.shrine.progress.max	已達最高階	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:64	-
+ui.shrine.progress.next	距 Lv.{0}「{1}」還差 {2}	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:65	-
+ui.shrine.benefit.head	目前福祉	繁中,簡中,英,日	assets/scripts/ui/core/ClanShrineView.ts:66	-
+ui.gacha.remain.dh	剩 {0} 天 {1} 時	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:35	-
+ui.gacha.remain.h	剩 {0} 時	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:36	-
+ui.gacha.brief.tag	▸ {0}說明	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:60	-
+ui.gacha.brief.entry	 ・ {0}	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:60	-
+ui.gacha.tier.above	{0} 以上	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:84 ; assets/scripts/ui/core/GachaApiTexts.ts:87	-
+ui.gacha.ten.pity	第 {0} 抽必出 {1}	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:85 ; assets/scripts/ui/core/GachaApiTexts.ts:88	-
+ui.gacha.wallet.owned	持有 {0}	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:101	-
+ui.gacha.brief.toSupport	點此兌換教官卡	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:130	-
+ui.gacha.brief.toDestiny	點此開天命商店	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:130	-
+ui.gacha.brief.up	本期 UP：{0}　機率提升	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:131	-
+ui.gacha.pity.destiny	天命值	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:135	-
+ui.gacha.chip.limited	★ 本期限定 · {0}	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:147	-
+ui.gacha.chip.period	期間限定	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:147	-
+ui.gacha.chip.up	本期 UP	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:148	-
+ui.gacha.summon.line	金／券保底 {0} / {1}	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:153	-
+ui.gacha.hero.limited	本期限定 · 限定 SSR	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:156	-
+ui.gacha.hero.support	培育後盾 · SSR 教官卡	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:158	-
+ui.gacha.loading	載入中…	繁中,簡中,英,日	assets/scripts/ui/core/GachaApiTexts.ts:188	-
+ui.gacha.pull.single	單抽	繁中,簡中,英,日	assets/scripts/ui/core/GachaScreenNodes.ts:133	-
+ui.gacha.pull.ten	十連抽	繁中,簡中,英,日	assets/scripts/ui/core/GachaScreenNodes.ts:135	-
+ui.gacha.banner.limited	★ 限定召喚 · 本期限定	繁中,簡中,英,日	assets/scripts/ui/core/GachaScreenNodes.ts:148	-
+ui.gacha.banner.redFace	★ 紅顏系列 · 常設	繁中,簡中,英,日	assets/scripts/ui/core/GachaScreenNodes.ts:150	-
+ui.lord.stat.relation	與{0}關係	繁中,簡中,英,日	assets/scripts/ui/core/LordFixRules.ts:64	-
+ui.lord.already	換季時已生效：{0}	繁中,簡中,英,日	assets/scripts/ui/core/LordFixRules.ts:74	-
+ui.nurture.legendary.no_roster_general	NO_ROSTER_GENERAL_HINT	繁中,簡中,英,日	assets/scripts/ui/core/NurtureFlowController.ts:478 ; assets/scripts/ui/core/NurtureFlowController.ts:504	-
+ui.nurture.rite.enrollment_age_note	（培育、學府結業後才能出戰）	繁中,簡中,英,日	assets/scripts/ui/core/NurtureFlowController.ts:521	-
+tournament.prep.mark	本屆推薦	繁中,簡中,英,日	assets/scripts/ui/core/NurtureFlowController.ts:717	-
+ui.recruit.hall.stat_line	武{0} 智{1} 統{2} 政{3} 魅{4}	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:60	-
+ui.recruit.hall.intro	每位 {0} 黃金，招募後直接進名冊，可出征、結緣、上陣。	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:74	-
+ui.recruit.hall.owned	已在名冊	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:80 ; assets/scripts/ui/core/RecruitHallController.ts:156	-
+ui.recruit.hall.cost_short	{0} 金	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:80	-
+ui.recruit.hall.notice_held	{0} 正被關押，不能招募	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:130	-
+ui.recruit.hall.notice_owned	{0} 已在名冊	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:134	-
+ui.recruit.hall.notice_no_gold	黃金不足，招募 {0} 需要 {1}	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:138	-
+ui.recruit.hall.notice_joined	{0} 加入麾下！	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:142	-
+ui.recruit.hall.gold_label	黃金 {0}　名將 {1} 位（已招 {2}）	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:153	-
+ui.recruit.hall.btn_recruit	招募（{0} 金）	繁中,簡中,英,日	assets/scripts/ui/core/RecruitHallController.ts:156	-
+ui.rival.alliance.unknown_nation	找不到勢力 {0}	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:68	-
+ui.rival.alliance.already_allied	已與 {0} 結盟	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:69	-
+ui.rival.alliance.refuses	{0} 不與任何人結盟	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:70	-
+ui.rival.alliance.fallen	{0} 已滅亡，無法結盟	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:71	-
+ui.rival.alliance.at_war	正與 {0} 交戰，無法結盟	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:72	-
+ui.rival.alliance.relation_low	邦交需達 {0} 才能結盟（目前 {1}）	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:73	-
+ui.rival.alliance.full	盟友已滿 {0} 個，無法再結盟	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:74	-
+ui.rival.alliance.proposal_blocked	{0} 近期不願再議結盟	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:75	-
+ui.rival.alliance.rejoin_blocked	{0} 曾遭毀約，暫不願重新結盟	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:76	-
+ui.rival.alliance.not_allied	{0} 並未結盟	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:77	-
+ui.rival.intro	選一個勢力，送禮拉近邦交、結盟，或直接出征。	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:86	-
+ui.rival.gift.no_gold	黃金不足（需要 {0}）	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:103	-
+ui.rival.alliance.refused	{0} 婉拒結盟，{1} 季內不再提議	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:133	-
+ui.rival.campaign.header	【出征結算】	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:169	-
+ui.rival.nation_btn	{0}{1}（{2}）	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:192	-
+ui.rival.detail.leader	{0}　君主：{1}	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:198	-
+ui.rival.detail.relation	邦交 {0}（{1}）{2}{3}	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:199	-
+ui.rival.detail.at_war	　交戰中	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:201	-
+ui.rival.detail.allied	　同盟	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:202	-
+ui.rival.detail.troops_territory	兵力 {0}　領地 {1}	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:203	-
+ui.rival.gold_squad	黃金 {0}　出征陣容：{1}	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:205	-
+ui.rival.squad_none	無	繁中,簡中,英,日	assets/scripts/ui/core/RivalDiplomacyController.ts:205	-
+ui.friendship.season_full_gift	這一季已經很熟了，禮物先留著	繁中,簡中,英,日	assets/scripts/ui/core/SeasonGiftLines.ts:5 ; assets/scripts/ui/life/cocos/LifeGiftSeasonConfirm.ts:22	-
+ui.friendship.season_partial_prisoner	這次只會加 {0}，再按一次送出	繁中,簡中,英,日	assets/scripts/ui/core/SeasonGiftLines.ts:9	-
+story.first_year.winter_raid.plate_v2	黃巾殘部來襲，按出征迎戰；打贏才能進第二年	繁中,簡中,英,日	assets/scripts/ui/core/SeasonPlateCardModel.ts:39	-
+ui.opening.upgrade_btn	升級	繁中,簡中,英,日	assets/scripts/ui/core/SeasonStoryCardModel.ts:36	-
+ui.tenYearTrial.head	[child.name, String(child.age)]	繁中,簡中,英,日	assets/scripts/ui/core/TenYearTrialPage.ts:111	-
+ui.tenYearTrial.turn	[String(st.turn)]	繁中,簡中,英,日	assets/scripts/ui/core/TenYearTrialPage.ts:132	-
+ui.tenYearTrial.posline	[turnText, cellTitle(cell.type)]	繁中,簡中,英,日	assets/scripts/ui/core/TenYearTrialPage.ts:133	-
+ui.tenYearTrial.fix_steps	[String(n)]	繁中,簡中,英,日	assets/scripts/ui/core/TenYearTrialPage.ts:138	-
+ui.tenYearTrial.roll_range	[String(config.board.die.faces)]	繁中,簡中,英,日	assets/scripts/ui/core/TenYearTrialPage.ts:144	-
+ui.tenYearTrial.item_label	[item.name, String(n), item.zhTW]	繁中,簡中,英,日	assets/scripts/ui/core/TenYearTrialPage.ts:149	-
+ui.tenYearTrial.result_line	[child.name, pathName(st.path), tr('ui.tenYearTrial.grade'), gradeName]	繁中,簡中,英,日	assets/scripts/ui/core/TenYearTrialPage.ts:251	-
+ui.tenYearTrial.kv	[pathName(id), String(st.attr[id])] | [tr(`ui.tenYearTrial.stat.${s}`), String(st.childStats[s])] | [tr('ui.tenYearTrial.treasures'), names.length ? names.join(tr('ui.tenYearTrial.list_sep')) : tr('ui.tenYearTrial.none')]	繁中,簡中,英,日	assets/scripts/ui/core/TenYearTrialPage.ts:254 ; assets/scripts/ui/core/TenYearTrialPage.ts:257 ; assets/scripts/ui/core/TenYearTrialPage.ts:266	-
+tournament.card.prepSubtitle	快開打了！還有 {0} 天進入競賽期	繁中,簡中,英,日	assets/scripts/ui/core/TournamentPanelController.ts:127	-
+tournament.card.compSubtitle	開打啦！還剩 {0} 天	繁中,簡中,英,日	assets/scripts/ui/core/TournamentPanelController.ts:129	-
+tournament.card.btnPrepare	去培育	繁中,簡中,英,日	assets/scripts/ui/core/TournamentPanelController.ts:260	-
+story.first_year_meet.ok_v2	走，一起逛逛	繁中,簡中,英,日	assets/scripts/ui/coreux/FirstYearMeetPage.ts:38	-
+story.first_year_meet.title_v2	一起上街去	繁中,簡中,英,日	assets/scripts/ui/coreux/FirstYearMeetPage.ts:55	-
+story.first_year_meet.group_ok_v2	走，一起逛逛	繁中,簡中,英,日	assets/scripts/ui/coreux/FirstYearMeetPage.ts:71	-
+ui.hegemon.border_title	強鄰壓境	繁中,簡中,英,日	assets/scripts/ui/coreux/HegemonBorderPopup.ts:13	-
+ui.hegemon.go	去打探・結盟	繁中,簡中,英,日	assets/scripts/ui/coreux/HegemonBorderPopup.ts:15	-
+ui.siege.ok	知道了	繁中,簡中,英,日	assets/scripts/ui/coreux/HegemonBorderPopup.ts:16 ; assets/scripts/ui/coreux/SiegeLostPopup.ts:16	-
+ui.intel.mid_downgrade	方向沒打聽到，只收 {0} 銀兩。	繁中,簡中,英,日	assets/scripts/ui/coreux/IntelPurchaseModel.ts:177	-
+ui.intel.upgraded	探子回報更詳細的消息	繁中,簡中,英,日	assets/scripts/ui/coreux/IntelPurchaseModel.ts:188	-
+ui.intel.earlier	先前聽到的：	繁中,簡中,英,日	assets/scripts/ui/coreux/IntelPurchaseModel.ts:189	-
+ui.intel.dir_moving	下一季會有動靜	繁中,簡中,英,日	assets/scripts/ui/coreux/IntelPurchaseModel.ts:210	-
+ui.intel.scale	這一季共 {0} 件動作	繁中,簡中,英,日	assets/scripts/ui/coreux/IntelPurchaseModel.ts:213	-
+ui.siege.lost_title	城池失守	繁中,簡中,英,日	assets/scripts/ui/coreux/SiegeLostPopup.ts:13	-
+ui.siege.retake	去奪回	繁中,簡中,英,日	assets/scripts/ui/coreux/SiegeLostPopup.ts:15	-
+ui.unify.title	統一天下	繁中,簡中,英,日	assets/scripts/ui/coreux/UnificationPage.ts:15	-
+ui.unify.continue	繼續守天下	繁中,簡中,英,日	assets/scripts/ui/coreux/UnificationPage.ts:16	-
+ui.character.spirit_origin	來自雷鳴谷	繁中,簡中,英,日	assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts:254	-
+ui.friendship.season_full_badge	本季已滿	繁中,簡中,英,日	assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts:579	-
+life.cooking.howto.goal	照訂單做菜：上方會列出客人點的菜，依序按「切」「下鍋」，鍋裡煮好了就快按「上菜」；上得慢或漏單會扣評價。	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeCookingShopPanel.ts:148	-
+ui.friendship.season_partial_gift	這一季快滿了，這次只會加 {0}	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeGiftSeasonConfirm.ts:23	-
+ui.friendship.gift_send	還是送	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeGiftSeasonConfirm.ts:27	-
+ui.friendship.gift_hold	先留著	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeGiftSeasonConfirm.ts:28	-
+life.player_list.empty	庫房裡沒有可上架的成品	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifePlayerListPanel.ts:88	-
+life.player_list.row	{0}　單價 {1} 銀兩　庫房 {2}	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifePlayerListPanel.ts:97	-
+life.player_list.listed	已上架 {0} × {1}	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifePlayerListPanel.ts:117	-
+life.player_list.title	上架成品	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifePlayerListPanel.ts:137	-
+life.player_list.list_btn	上架	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifePlayerListPanel.ts:166	-
+life.shop.tea.nobody	店裡沒有人在場，沒法品茶。	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeProtoScene.ts:1337	-
+life.find.busy	手邊的事做完，才能找人	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeProtoScene.ts:2356	-
+life.find.city.count	在城 {0} 人	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeProtoScene.ts:2485	-
+life.find.city.map	地圖找人	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeProtoScene.ts:2486	-
+life.ring.blocked	先處理眼前的事	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeProtoScene.ts:3100	-
+life.ring.done	RING_ZH['life.ring.done']	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeProtoScene.ts:3211	-
+life.shop.consume.failed	這次沒付成，再試一次。	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeProtoScene.ts:4080	-
+life.tea.invite.thanks	他喝完茶，好感 +{0}	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeProtoScene.ts:6296	-
+life.street_entry.failed	大街一時進不去，請再試一次	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeStreetEntry.ts:438	-
+life.tea.invite.failed	這次沒請成，下次再試	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:227	-
+life.tea.season.granted	本季第一杯：在場的人好感 +{0}	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:250	-
+life.tea.season.noGuest	店裡沒有人，好感留到有人在再加	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:251	-
+life.tea.season.used	本季的泡茶好感已經給過了	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:252	-
+life.tea.invite.done	已請 {0} 喝茶	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:277	-
+life.tea.invite.wait	等他回話…	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:278	-
+life.tea.invite.prompt	請店裡的人喝杯茶？選一位吧	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:281	-
+life.tea.invite.none	店裡現在沒有人可以請	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:282	-
+life.tea.want	客人想喝：{0}	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:286	-
+life.tea.temp	水溫 {0}°C	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:301	-
+life.tea.steeping	浸泡 {0} 秒	繁中,簡中,英,日	assets/scripts/ui/life/cocos/LifeTeaPanel.ts:302	-
+ui.lobby.toast.star_up	{0} 升至 ★{1}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:1286	-
+ui.lobby.toast.duplicate_card	{0} 同名卡 +1	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:1287	-
+ui.lobby.loading.preparing	正在準備大廳	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:1372	-
+ui.lobby.toast.locked_replay	{0}；本季可重打已通關的關卡	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:2685	-
+ui.lobby.toast.quick_resolve_unavailable	極速決戰不可用：{0}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:2722	-
+ui.lobby.toast.count_short	次數不足	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:2722	-
+ui.lobby.detail.vitality_merit	{0} 精力 {1}→{2}，功勳 +{3}{4}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:2753	-
+ui.lobby.detail.ep_gain	，EP +{0}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:2753	-
+ui.lobby.btn.ok	知道了	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:3626	-
+ui.lobby.btn.later	稍後再議	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:3627	-
+ui.lobby.toast.no_friend_instructor	目前沒有可借用的好友教官	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:3691	-
+ui.lobby.toast.friend_card_missing	找不到這位好友教官的支援卡資料	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:3764	-
+ui.lobby.toast.friend_instructor_enter	{0} ★{1} 將作為第 6 位教官入學	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:3768	-
+ui.lobby.toast.friend_borrow_done	好友借用完成，結義點數 +{0}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:3781	-
+ui.sandflag.entry_locked	天下沙盤・第二年開張	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:4014	-
+ui.lobby.action.mercenary	傭兵結義	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:4037	-
+ui.lobby.res.food	糧草	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:4058	-
+ui.lobby.res.gold	金	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:4058	-
+ui.lobby.res.silver	銀兩	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:4058	-
+ui.nurture.flow_empty_first_year	這裡培育的是自家生的子嗣，現在沒有可培育的。身邊的少年第 2 年春起到「學府」念書。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:4122	-
+ui.lobby.err.op_failed	操作失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:4153 ; assets/scripts/ui/scenes/LobbyScene.ts:9387	-
+ui.lobby.name.heir	子嗣	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:4205	-
+ui.lobby.err.domestic_mission	內政任務失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:4711	-
+ui.lobby.toast.revenge_recovered	復仇取回糧草 {0}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:5214	-
+ui.lobby.toast.nothing_to_recover	沒有可取回的糧草	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:5214	-
+ui.lobby.toast.beauty_arrived	紅顏 {0} 前來相會，已加入名冊，可到「武將 → 結緣」配對	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:5346	-
+copy.letter.opening.ending_first_year	六位少年已經在門口吵著誰先報到。準備好了，就按下：推開大門。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:5358	-
+copy.letter.opening.button_first_year	推開大門	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:5358	-
+ui.lobby.state.not_open	尚未開放	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:5601	-
+ui.lobby.extreme.boss_load_failed	本週的 BOSS 關卡資料讀取失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:5616	-
+ui.lobby.extreme.no_attempts	本週次數已用完，也沒有極限挑戰令	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:5624	-
+ui.lobby.name.unknown_general	未知武將	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:5645	-
+ui.lobby.toast.no_general_to_view	目前沒有可查看的武將	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:6403 ; assets/scripts/ui/scenes/LobbyScene.ts:13908	-
+ui.lobby.loading.hint	LOBBY_LOADING_HINT_TEXT	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7026	-
+ui.sandflag.year_locked	天下沙盤第二年才開張，今年先把家裡顧好	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7395	-
+ui.lobby.toast.sandtable_locked	官職尚未達沙盤階段，暫時無法進入天下沙盤	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7415	-
+ui.lobby.toast.marker_blocked	無法在此領地放置標記	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7434	-
+ui.lobby.toast.cell_no_mission	此格目前沒有任務	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7595	-
+ui.tutor.recall_hint	（目前只在學府教書）	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7978	-
+ui.tutor.recall_btn	勸上陣	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7980	-
+ui.tutor.recall_no	先不勸	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7981	-
+ui.tutor.recall_ok	{0}答應上陣了	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7986	-
+ui.tutor.recall_fail	{0}還不想上陣，下一季再說	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:7987	-
+ui.opening.letter.close	收下	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:8377 ; assets/scripts/ui/scenes/LobbyScene.ts:8389	-
+ui.lobby.hint.letters_seen	名帖已經看過了	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:8598	-
+ui.lobby.name.mercenary	傭兵	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9540 ; assets/scripts/ui/scenes/LobbyScene.ts:12892	-
+ui.lobby.toast.bond_formed	良緣締結！{0}已成為主公家眷。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9609	-
+ui.lobby.toast.dowry_insufficient	家族銀兩不足，媒婆說她不賒帳	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9614	-
+ui.matchmaker.full	家中眷屬已滿，這回沒能成親	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9616	-
+ui.matchmaker.none	這回沒有合適的人選，改日再來	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9625	-
+ui.intel.echo_domestic	探子回報：{0}下一季衝著你來	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9676	-
+ui.lobby.err.job_change	轉職失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9728	-
+ui.lobby.err.bonding	結緣失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9864	-
+ui.lobby.err.daughter_path	女兒擇路失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9960	-
+ui.lobby.toast.proposal_withdrawn	{0}已不在議親之列，這門提親作罷。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:9996	-
+ui.lobby.err.reply_proposal	回覆提親失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10062	-
+ui.tutor.ask_title	{0}願意歸順	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10085 ; assets/scripts/ui/scenes/LobbyScene.ts:10095	-
+ui.tutor.loyal_body	心繫舊主，只肯教書，不肯上陣。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10086	-
+ui.tutor.loyal_ok	知道了	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10087	-
+ui.tutor.ask_body	當武將能出征；當教官只能教書、任文學掾，領半薪。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10096	-
+ui.tutor.as_general	當武將	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10098	-
+ui.tutor.as_tutor	當教官	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10099	-
+ui.busy.processing	處理中	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10212	-
+ui.lobby.err.captive	俘虜處置失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10215	-
+ui.lobby.pool.general	名將池	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10579	-
+ui.lobby.pool.limited	限定池	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10580	-
+ui.lobby.pool.mentor	教官池	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10581	-
+ui.lobby.toast.hongyan_no_fate	紅顏池不累計天命值，請切到名將池或限定池。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10590	-
+ui.lobby.err.gift	送禮失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10775	-
+ui.lobby.err.fortune	名士占卜失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10874	-
+ui.lobby.err.prophecy	預言子嗣失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:10888	-
+story.first_year.winter_raid.fast_forward_v2	黃巾夜襲還沒打，打贏才能跨年	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11022	-
+story.opening.gate.fast_forward	城郊黃巾還沒打贏，打贏才能進入下一季	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11024	-
+ui.lobby.toast.fast_forward	快轉 {0} 季，來到{1}：{2}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11030	-
+ui.lobby.toast.general_exp	武將經驗 +{0}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11036	-
+ui.lobby.toast.hall_report	大廳任務回報 {0} 件：成功 {1}、失敗 {2}{3}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11038	-
+ui.lobby.toast.hall_report_gain	n入帳 {0}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11038	-
+story.first_year.winter_raid.due.title_v2	年關夜襲	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11333	-
+story.first_year.autumn_gate.title_v2	黃巾還在城郊	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11334	-
+story.first_year.winter_raid.due.body_v2	黃巾殘部摸到城郊。打贏才能進第二年。輸了不扣任何東西，可馬上再打。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11336	-
+story.opening.gate.body	打贏城郊這一仗，才能進入下一季。輸了不扣任何東西，可以馬上再打。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11338	-
+ui.lobby.invader.nation_army	{0}大軍	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11389	-
+ui.lobby.invader.unknown	敵軍	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11389	-
+battle.lordwar.title	{0}圍城	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11403 ; assets/scripts/ui/scenes/LobbyScene.ts:11656	-
+battle.lordwar.body	打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11406	-
+battle.lordwar.fight	迎戰	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11408	-
+battle.lordwar.later	先不理	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11409	-
+battle.personal_sortie.name	{0}之戰	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11461	-
+ui.lobby.hint.busy	正在處理，請稍等	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11734 ; assets/scripts/ui/scenes/LobbyScene.ts:11741 ; assets/scripts/ui/scenes/LobbyScene.ts:11754	-
+ui.lobby.hint.epiphany_pending	還有一張頓悟卡沒選	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11737	-
+lobby.season_blocked_by	請先看完「{0}」，再推進一季	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11762	-
+ui.lobby.toast.died_suffix	（{0} 位武將離世）	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11794	-
+ui.lobby.toast.enter_season	進入{0}{1}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11796	-
+ui.lobby.toast.advance_failed	推進季度失敗	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11881	-
+ui.lobby.toast.breakthrough	{0} 突破 ★{1} → ★{2}	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11906	-
+ui.lobby.toast.mentor_card_got	獲得教學投影卡：{0}（學府修業可編入）	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11929	-
+ui.lobby.summary.rebirth	{0} 位轉生	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11939	-
+ui.lobby.summary.overflow	{0} 位滿轉溢出	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11940	-
+ui.lobby.summary.owned	{0} 位已持有	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11942	-
+ui.lobby.toast.save_failed	武將存檔失敗，請稍後再試	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:11952	-
+ui.lobby.load_failed.retry	載入失敗，再試一次	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12009	-
+ui.lobby.toast.no_soul_to_lodge	沒有可寄宿的戰魂	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12543	-
+ui.lobby.toast.lodge_confirm	可寄宿：{0}，再點一次確認寄宿第一筆	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12550	-
+ui.lobby.toast.lodge_ok	寄宿成功，+{0} TP	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12560	-
+ui.lobby.toast.feature_not_open	LOBBY_ACTION_NOT_OPEN_TEXT	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12603	-
+ui.lobby.btn.back_gacha	返回轉蛋	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12917	-
+ui.lobby.mercenary.empty	傭兵池nn目前沒有傭兵	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12926	-
+ui.lobby.mercenary.pool_head	傭兵池nn	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12926	-
+ui.lobby.mercenary.row	{0}　{1}n{2}　結義進度 {3}%	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12927	-
+ui.lobby.btn.back_hall	‹ 返回政廳	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:12967	-
+ui.lobby.toast.confirm_spend	{0}，確定？再按一次確定	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:13168	-
+ui.lobby.toast.pool_closed	這個卡池目前未開放。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:13212	-
+ui.lobby.gacha.detail_title	{0} 詳情	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:13222	-
+ui.lobby.toast.rates_load_failed	機率資料載入失敗。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:13262	-
+ui.lobby.btn.version_codex	版本圖鑑	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:13888	-
+ui.lobby.single_mode.on	單機模式：ON	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:14177	-
+ui.lobby.single_mode.off	單機模式：OFF	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:14177	-
+ui.lobby.single_mode.toast_on	單機模式已開啟	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:14195	-
+ui.lobby.single_mode.toast_off	單機模式已關閉	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:14195	-
+ui.lobby.gacha.local_ten_header	本地轉蛋結果 · 十連抽	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:14549	-
+ui.lobby.toast.instructor_codex_failed	教官圖鑑資料載入失敗。	繁中,簡中,英,日	assets/scripts/ui/scenes/LobbyScene.ts:14625	-
+ui.campaign.rumor_believed_auto	他們信了假消息，防備鬆了（親自指揮不受影響）。	繁中,簡中,英,日	assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts:154	-
+ui.campaign.rumor_exposed_auto	他們識破假消息，嚴陣以待（親自指揮不受影響）。	繁中,簡中,英,日	assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts:154	-
+ui.campaign.intel	探子：{0}	繁中,簡中,英,日	assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts:155	-
+ui.lobby.hint.goal_none	目前沒有可前往的目標	繁中,簡中,英,日	assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts:322	-
+world.season_report.alliance	與	繁中,簡中,英,日	assets/scripts/ui/world/SeasonLordNewsLines.ts:65 ; assets/scripts/ui/world/SeasonLordNewsLines.ts:66	-
+world.season_report.alliance_end	結盟	繁中,簡中,英,日	assets/scripts/ui/world/SeasonLordNewsLines.ts:65	-
+world.season_report.alliance_broken	斷盟	繁中,簡中,英,日	assets/scripts/ui/world/SeasonLordNewsLines.ts:66	-
+world.season_report.lord_fell	滅亡 | 此戰有主君倒下	繁中,簡中,英,日	assets/scripts/ui/world/SeasonLordNewsLines.ts:81 ; assets/scripts/ui/world/WorldSeasonReportReading.ts:28	-
+world.season_report.calm	天下平靜	繁中,簡中,英,日	assets/scripts/ui/world/SeasonLordNewsLines.ts:88	-
+world.season_report.title	天下季報	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportPopup.ts:23 ; assets/scripts/ui/world/WorldSeasonReportReading.ts:50	-
+world.season_report.city_more	{0}、{1}等 {2} 城	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:15	-
+world.season_report.captured	{0}攻下了{1}的{2}	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:21	-
+world.season_report.repelled	{0}攻打{1}的{2}，被擋了回去	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:22	-
+world.season_report.withdrawn	{0}攻打{1}的{2}，撤兵了	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:23	-
+world.season_report.peace	{0}攻打{1}的{2}，議和收兵	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:24	-
+world.season_report.ongoing	{0}攻打{1}的{2}	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:25	-
+world.season_report.ongoing_one	{0}與{1}的戰事仍在進行	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:35	-
+world.season_report.ongoing_many	{0}與{1}等 {2} 場戰事仍在進行	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:36	-
+world.season_report.headline	本季大事	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:43	-
+world.season_report.rest	其他戰事	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:46	-
+world.season_report.empty	本季沒有戰事	繁中,簡中,英,日	assets/scripts/ui/world/WorldSeasonReportReading.ts:53	-

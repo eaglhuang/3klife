@@ -1,5 +1,5 @@
-時間：2026-12-29 11:55 CST
-迴圈 4 支、claude -p 4 支；磁碟可用 33G
-正在做／最新一行：Tue Dec 29 11:37:27 CST 2026 完成 11:37 喚醒：GROK_REVIEW 無新審（最後 12/25 19:36）；總PM信最新仍 234439（已處理）；心跳空窗 10:03→11:37＝94 分，ps：claude_single_loop 1049777 啟動 10:30、heartbeat_loop 950930 啟動 08:23（皆重啟過），原因不明；被擋不變，排 ≤60 分喚醒
-最後完成：Tue Dec 29 11:37:27 CST 2026 完成 11:37 喚醒：GROK_REVIEW 無新審（最後 12/25 19:36）；總PM信最新仍 234439（已處理）；心跳空窗 10:03→11:37＝94 分，ps：claude_single_loop 1049777 啟動 10:30、heartbeat_loop 950930 啟動 08:23（皆重啟過），原因不明；被擋不變，排 ≤60 分喚醒
-卡點：⚠ READY-20261225-2130-李典.md 已 5064 分，確認 Grok 是否已審（看 GROK_REVIEW.md 與 DECISION-*） ⚠ wen_chou 看板 grok 最後判決＝pass 但 status=ready（看板與 GROK_REVIEW 不一致，查實再改） 
+時間：2027-01-03 05:03 CST
+迴圈 2 支、claude -p 0 支；磁碟可用 20G
+正在做／最新一行：Wed Dec 30 15:49:08 CST 2026 無變動，被擋（待審≥3、無 TOOLCHECK），idle_guard UNCHANGED
+最後完成：Wed Dec 30 15:49:08 CST 2026 無變動，被擋（待審≥3、無 TOOLCHECK），idle_guard UNCHANGED
+卡點：⚠ 心跳距今 5115 分（>30 分，疑似停滯） ⚠ READY-20261225-2130-李典.md 已 11853 分，確認 Grok 是否已審（看 GROK_REVIEW.md 與 DECISION-*） 

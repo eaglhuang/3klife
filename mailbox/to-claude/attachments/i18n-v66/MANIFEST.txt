@@ -1,0 +1,20 @@
+【第一版：已被取代】
+HEAD: 48d89e0ff8b014db444c3776b5dd00a778414d27
+Files (zip entries): 2110 (json 1771, meta 338, md 1); text only (.json/.meta/.md)
+Zip: i18n-v66-src.zip
+Zip size: 3977410 bytes (3.79 MB)
+Cherry-picked (in order, not merged):
+  609a5890c0 -> 88bdf53d80 (i18n: 轉向與載入失敗提示)
+  96c7bbf457 -> 48d89e0ff8 (i18n: 轉向與載入失敗提示改放對應前綴分片)
+Archive scope: HEAD assets/resources/i18n (incl. parts), i18n-src, i18n-requests
+
+
+=== 第二版 ===
+HEAD: 48d89e0ff8b014db444c3776b5dd00a778414d27
+Cherry-picked SHA (4 筆):
+  609a5890c0 -> 88bdf53d80 (i18n: 轉向與載入失敗提示)
+  96c7bbf457 -> 48d89e0ff8 (i18n: 轉向與載入失敗提示改放對應前綴分片)
+  (以上 2 對 i18n 來源 SHA；另 4b72de7002 -> e9537218a8 為測試修正，不在 zip 範圍)
+zip sha256: 8DBA9D5C8CBAB337272C0E663C66A06C86E5CFB228D4388F150284B1E4F11474
+zip size: 3977410 bytes
+zip entries: 2110 (檔案數)

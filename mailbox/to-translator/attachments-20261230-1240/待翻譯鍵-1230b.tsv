@@ -1,0 +1,31 @@
+鍵名	缺的語系	繁中原文	備註
+intel.err.silver	zh-CN	銀兩不夠，先湊齊再打聽	來源：main
+intel.err.unavailable	zh-CN	這家打聽不到（已滅亡或不在）	來源：main
+intel.err.nothing_new	zh-CN	再看也沒有新消息	來源：main
+granary.err.quota-full	zh-CN	本季糧倉額度用完了（金糧合計上限 120）	來源：main
+granary.err.granary-full	zh-CN	糧倉裝不下這麼多	來源：main
+granary.err.insufficient-gold	zh-CN	金不夠	來源：main
+granary.err.insufficient-food	zh-CN	糧不夠	來源：main
+granary.err.invalid-amount	zh-CN	換不到整數的金或糧，再加一點	來源：main
+granary.err.no-treasury	zh-CN	府庫還沒開，不能換	來源：main
+battle.deploy.militia.pickLane	zh-CN	先點一條路，鄉勇才出得去	來源：parts/MILITIA
+intel.err.silver	en	銀兩不夠，先湊齊再打聽	來源：main
+intel.err.unavailable	en	這家打聽不到（已滅亡或不在）	來源：main
+intel.err.nothing_new	en	再看也沒有新消息	來源：main
+granary.err.quota-full	en	本季糧倉額度用完了（金糧合計上限 120）	來源：main
+granary.err.granary-full	en	糧倉裝不下這麼多	來源：main
+granary.err.insufficient-gold	en	金不夠	來源：main
+granary.err.insufficient-food	en	糧不夠	來源：main
+granary.err.invalid-amount	en	換不到整數的金或糧，再加一點	來源：main
+granary.err.no-treasury	en	府庫還沒開，不能換	來源：main
+battle.deploy.militia.pickLane	en	先點一條路，鄉勇才出得去	來源：parts/MILITIA
+intel.err.silver	ja	銀兩不夠，先湊齊再打聽	來源：main
+intel.err.unavailable	ja	這家打聽不到（已滅亡或不在）	來源：main
+intel.err.nothing_new	ja	再看也沒有新消息	來源：main
+granary.err.quota-full	ja	本季糧倉額度用完了（金糧合計上限 120）	來源：main
+granary.err.granary-full	ja	糧倉裝不下這麼多	來源：main
+granary.err.insufficient-gold	ja	金不夠	來源：main
+granary.err.insufficient-food	ja	糧不夠	來源：main
+granary.err.invalid-amount	ja	換不到整數的金或糧，再加一點	來源：main
+granary.err.no-treasury	ja	府庫還沒開，不能換	來源：main
+battle.deploy.militia.pickLane	ja	先點一條路，鄉勇才出得去	來源：parts/MILITIA
