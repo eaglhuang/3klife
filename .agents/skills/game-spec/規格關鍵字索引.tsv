@@ -135,3 +135,4 @@ AI武將強度	強度系統/評估	武將養成	docs:系統規格書/AI武將強
 攤位擺攤	武將擺攤/擺攤規則/stallId	生活圈	plan:gold-channels-and-stall-rules.v1.md#四、攤位擺攤規則（**提案，待製作人決定*	D-395,D-400	提案：依真實位置與生活技能配對，禁分身。
 校內事件	acad_01/acad_13/第三選項/ABC選項/對白欄	學府傳承	plan:academy-campus-events-3options-all30.v1.md#學府校內事件 ABC 三選項完整 30 則＋對白欄	D-400	30則ABC+對白完整，數字暫定。
 圍城規則	跨季圍城/駐軍/撤退封鎖/包圍85%	戰場	plan:siege-rules-supplement.v1.1.md#圍城規則補完規格（v1.1	D-400	守城不抓不丟城、首年安全，附白話版。
+期中考評台詞	期中考評/強項深耕/補強均衡/養精蓄銳	學府傳承	plan:academy-midterm-mentor-lines-sample5.v1.md#學府期中考評教官推薦台詞	D-400	先交5位教官樣本，每句≤20字。
