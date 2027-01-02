@@ -17837,5 +17837,7 @@
   "battle.preview.damage_estimate": "予想ダメージ",
   "battle.bighead.btn": "視点",
   "battle.bighead.mode.full": "全身",
-  "battle.bighead.mode.head": "デカ頭"
+  "battle.bighead.mode.head": "デカ頭",
+  "battle.tally.power_short": "軍勢あと{0}",
+  "battle.tally.power_short_toast": "軍勢が{0}足りません"
 }

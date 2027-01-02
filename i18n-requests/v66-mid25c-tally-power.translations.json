@@ -1,0 +1,16 @@
+{
+  "translations": {
+    "zh-CN": {
+      "battle.tally.power_short": "军势还差 {0}",
+      "battle.tally.power_short_toast": "军势不够，还差 {0}"
+    },
+    "en": {
+      "battle.tally.power_short": "{0} short",
+      "battle.tally.power_short_toast": "Need {0} more Troops"
+    },
+    "ja": {
+      "battle.tally.power_short": "軍勢あと{0}",
+      "battle.tally.power_short_toast": "軍勢が{0}足りません"
+    }
+  }
+}

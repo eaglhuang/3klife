@@ -17837,5 +17837,7 @@
   "battle.preview.damage_estimate": "Est. damage",
   "battle.bighead.btn": "View",
   "battle.bighead.mode.full": "Full Body",
-  "battle.bighead.mode.head": "Big Head"
+  "battle.bighead.mode.head": "Big Head",
+  "battle.tally.power_short": "{0} short",
+  "battle.tally.power_short_toast": "Need {0} more Troops"
 }

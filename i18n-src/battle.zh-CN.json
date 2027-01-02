@@ -299,5 +299,7 @@
   "battle.preview.damage_estimate": "预估伤害",
   "battle.bighead.btn": "视角",
   "battle.bighead.mode.full": "全身",
-  "battle.bighead.mode.head": "大头"
+  "battle.bighead.mode.head": "大头",
+  "battle.tally.power_short": "军势还差 {0}",
+  "battle.tally.power_short_toast": "军势不够，还差 {0}"
 }

@@ -1,0 +1,19 @@
+{
+  "task": "v66-mid25c-tally-power",
+  "requests": [
+    {
+      "key": "battle.tally.power_short",
+      "zhTW": "軍勢還差 {0}",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "卡片上短標"
+    },
+    {
+      "key": "battle.tally.power_short_toast",
+      "zhTW": "軍勢不夠，還差 {0}",
+      "screen": "battle",
+      "maxWidth": 26,
+      "note": "卡旁提示"
+    }
+  ]
+}
