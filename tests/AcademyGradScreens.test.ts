@@ -138,7 +138,7 @@ export function createAcademyGradScreensSuite(): TestSuite {
         assert.contains(v0.texts.ceremonyTitle, '結業典禮');
         assert.contains(v0.texts.ceremonyTitle, '少主');
         assert.equals(ceremony.grade, v0.texts.ceremonyGrade, '評級字');
-        assert.equals('女神祈禱', v0.texts.ceremonySectionTitle);
+        assert.equals('慈音女神祈禱', v0.texts.ceremonySectionTitle);
         assert.equals('第 1／3 段', v0.texts.ceremonyStepInfo);
         for (let i = 0; i < CEREMONY_STAT_SLOTS; i++) {
             assert.equals(String(ceremony.stats[i].value), v0.texts[`ceremonyStatValue${i}`], `五維數值 ${i}`);
