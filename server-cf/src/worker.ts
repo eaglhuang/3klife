@@ -107,6 +107,10 @@ async function handleAuth(path: string, req: Request, env: Env, deps: WorkerDeps
         return authResponse(reqId, await auth.guest(parsed.body, now, gate), now);
     }
     if (path === '/api/v1/auth/restore') return authResponse(reqId, await auth.restore(parsed.body, now), now);
+    if (path === '/api/v1/auth/signin') {
+        if (env.IDENTITY_SIGNIN !== 'on') return fail(reqId, API_ERRORS.MAINTENANCE, '用已綁定身分登入尚未開放', now);
+        return authResponse(reqId, await auth.signin(parsed.body, now), now);
+    }
     const body = parsed.body as { refreshToken?: string; deviceId?: unknown };
     const token = body.refreshToken || cookieValue(req, WEB_REFRESH_COOKIE);
     return authResponse(reqId, await auth.refresh(token, body.deviceId, now), now);
@@ -255,7 +259,7 @@ async function routeInner(req: Request, env: Env, deps: WorkerDeps): Promise<Res
         if (req.method !== 'POST' && !(req.method === 'GET' && (path === '/api/v1/events' || path === '/api/v1/rank/board'))) {
             return json({ ok: false, errorCode: 'E001', message: 'method not allowed' }, 405);
         }
-        if (path === '/api/v1/auth/guest' || path === '/api/v1/auth/refresh' || path === '/api/v1/auth/restore') return await handleAuth(path, req, env, deps, now);
+        if (path === '/api/v1/auth/guest' || path === '/api/v1/auth/refresh' || path === '/api/v1/auth/restore' || path === '/api/v1/auth/signin') return await handleAuth(path, req, env, deps, now);
         return await handleApi(path, req, env, deps, now);
     } catch (e) {
         // 錯誤回報去敏（TC-SRV-PRIV-04）：日誌只記去敏後的訊息，回應不帶任何細節

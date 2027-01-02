@@ -7,6 +7,33 @@ import type { RateLimitedDetail } from './ratelimit/policies';
 
 /** 5 MB（SRV-10 第 7 章、doc_spec_0656） */
 export const MAX_BODY_BYTES = 5 * 1024 * 1024;
+/** gzip 請求解開後的上限（提案 1MB：第 1 年約 118KB，九個新欄位最壞約 51KB） */
+export const MAX_INFLATED_BYTES = 1024 * 1024;
+
+/** 解 gzip，累計超過 cap 就中止；格式壞回 'bad' */
+export async function inflateCapped(buf: ArrayBuffer, cap: number): Promise<ArrayBuffer | 'too_large' | 'bad'> {
+    try {
+        const reader = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+        const parts: Uint8Array[] = [];
+        let total = 0;
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            total += value.byteLength;
+            if (total > cap) {
+                await reader.cancel();
+                return 'too_large';
+            }
+            parts.push(value);
+        }
+        const out = new Uint8Array(total);
+        let at = 0;
+        for (const p of parts) { out.set(p, at); at += p.byteLength; }
+        return out.buffer;
+    } catch {
+        return 'bad';
+    }
+}
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
 
@@ -55,8 +82,15 @@ export function rateLimited(reqId: string, detail: RateLimitedDetail, now: numbe
 export async function readJsonBody(req: Request): Promise<{ ok: true; body: unknown } | { ok: false; code: 'E001' | 'E007' }> {
     const declared = Number(req.headers.get('content-length') ?? '0');
     if (declared > MAX_BODY_BYTES) return { ok: false, code: 'E007' };
-    const buf = await req.arrayBuffer();
+    let buf = await req.arrayBuffer();
     if (buf.byteLength > MAX_BODY_BYTES) return { ok: false, code: 'E007' };
+    // 壓縮上傳（帳號找回第 1 步，總PM 2027-01-02）：邊解邊數，解開後超過上限就停
+    if ((req.headers.get('content-encoding') ?? '').toLowerCase() === 'gzip') {
+        const inflated = await inflateCapped(buf, MAX_INFLATED_BYTES);
+        if (inflated === 'too_large') return { ok: false, code: 'E007' };
+        if (inflated === 'bad') return { ok: false, code: 'E001' };
+        buf = inflated;
+    }
     if (buf.byteLength === 0) return { ok: true, body: {} };
     try {
         return { ok: true, body: JSON.parse(new TextDecoder().decode(buf)) };
