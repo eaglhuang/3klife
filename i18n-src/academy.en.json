@@ -388,5 +388,11 @@
   "ui.academy.mobile.ami_name": "Ami",
   "life.find.name.ami": "Ami",
   "ui.academy.int.midterm.rival_pending": "Duel with your Rival at the end of turn 18",
-  "ui.academy.flow.int.graduation.body": "Two years of lessons, all done. Time to go make your mark."
+  "ui.academy.flow.int.graduation.body": "Two years of lessons, all done. Time to go make your mark.",
+  "ui.academy.gradscr.report.mentorline.s": "I have nothing left to teach you!",
+  "ui.academy.gradscr.report.mentorline.a": "Teaching you was worth it!",
+  "ui.academy.gradscr.report.mentorline.b": "A solid foundation.",
+  "ui.academy.gradscr.report.mentorline.c": "Don't lose heart. The road is long.",
+  "ui.academy.gradscr.report.next_grade": "{0} more to S",
+  "ui.academy.gradscr.report.best": "Best at"
 }

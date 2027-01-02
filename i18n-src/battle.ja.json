@@ -295,5 +295,9 @@
   "battle.deploy.militia.pickLane": "進路を選ぶと郷勇が出撃",
   "battle.encounter.name.lordwar_defense": "守城戦",
   "battle.tally.short.troops": "兵力不足",
-  "battle.tally.short.food": "兵糧不足"
+  "battle.tally.short.food": "兵糧不足",
+  "battle.preview.damage_estimate": "予想ダメージ",
+  "battle.bighead.btn": "視点",
+  "battle.bighead.mode.full": "全身",
+  "battle.bighead.mode.head": "デカ頭"
 }

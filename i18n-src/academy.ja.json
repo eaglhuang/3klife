@@ -388,5 +388,11 @@
   "ui.academy.mobile.ami_name": "アミ",
   "life.find.name.ami": "アミ",
   "ui.academy.int.midterm.rival_pending": "第18ターン終了時に宿敵と対決",
-  "ui.academy.flow.int.graduation.body": "二年の学びも修了だ。さあ、世に出て腕を試してこい。"
+  "ui.academy.flow.int.graduation.body": "二年の学びも修了だ。さあ、世に出て腕を試してこい。",
+  "ui.academy.gradscr.report.mentorline.s": "もう教えることは何もない！",
+  "ui.academy.gradscr.report.mentorline.a": "教えた甲斐があった！",
+  "ui.academy.gradscr.report.mentorline.b": "基礎はしっかりできた。",
+  "ui.academy.gradscr.report.mentorline.c": "くじけるな、道はまだ長い。",
+  "ui.academy.gradscr.report.next_grade": "Sまであと{0}点",
+  "ui.academy.gradscr.report.best": "一番の得意"
 }

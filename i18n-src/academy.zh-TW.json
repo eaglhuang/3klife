@@ -388,5 +388,11 @@
   "ui.academy.mobile.ami_name": "阿米",
   "life.find.name.ami": "阿米",
   "ui.academy.int.midterm.rival_pending": "第 18 回合結束時與宿敵比試",
-  "ui.academy.flow.int.graduation.body": "兩年的課都上完了，該出去闖闖了。"
+  "ui.academy.flow.int.graduation.body": "兩年的課都上完了，該出去闖闖了。",
+  "ui.academy.gradscr.report.mentorline.s": "我再也沒什麼能教你了！",
+  "ui.academy.gradscr.report.mentorline.a": "沒白教你！",
+  "ui.academy.gradscr.report.mentorline.b": "底子打得不錯。",
+  "ui.academy.gradscr.report.mentorline.c": "別灰心，路還長。",
+  "ui.academy.gradscr.report.next_grade": "再 {0} 分就是 S",
+  "ui.academy.gradscr.report.best": "最拿手"
 }

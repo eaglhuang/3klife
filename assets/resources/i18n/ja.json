@@ -9866,7 +9866,7 @@
   "ui.academy.mood_turn.DOWN_QUARREL.line": "同窓と些細な口げんか。気分が沈んだ",
   "ui.academy.mood_turn.DOWN_RAIN.line": "急な雨で服が濡れた。気分が沈んだ",
   "ui.academy.mood_turn.DOWN_PEN.line": "愛用の筆をなくした。気分が沈んだ",
-  "ui.academy.flow.sess.rest_energy_only": "気分が普通なら体力のみ回復",
+  "ui.academy.flow.sess.rest_energy_only": "気分がふつうの時は気力のみ回復",
   "ui.academy.mobile.wide_leave": "中断",
   "ui.academy.mobile.wide_leave_sub": "進行は保持",
   "ui.academy.mobile.hand_picked": "選択 {0}/{1}",
@@ -17827,5 +17827,15 @@
   "lobby.newLayout.more.lordsBoard": "主君名簿",
   "lobby.newLayout.more.tournament": "天下武道会",
   "ui.placeholder.pending_art": "画像差替予定",
-  "tasklist.portrait.hot_tag": "残り1季"
+  "tasklist.portrait.hot_tag": "残り1季",
+  "ui.academy.gradscr.report.mentorline.s": "もう教えることは何もない！",
+  "ui.academy.gradscr.report.mentorline.a": "教えた甲斐があった！",
+  "ui.academy.gradscr.report.mentorline.b": "基礎はしっかりできた。",
+  "ui.academy.gradscr.report.mentorline.c": "くじけるな、道はまだ長い。",
+  "ui.academy.gradscr.report.next_grade": "Sまであと{0}点",
+  "ui.academy.gradscr.report.best": "一番の得意",
+  "battle.preview.damage_estimate": "予想ダメージ",
+  "battle.bighead.btn": "視点",
+  "battle.bighead.mode.full": "全身",
+  "battle.bighead.mode.head": "デカ頭"
 }

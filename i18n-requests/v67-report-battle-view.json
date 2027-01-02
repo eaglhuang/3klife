@@ -1,0 +1,75 @@
+{
+  "task": "v67-report-battle-view",
+  "requests": [
+    {
+      "key": "ui.academy.gradscr.report.mentorline.s",
+      "zhTW": "我再也沒什麼能教你了！",
+      "screen": "academy",
+      "maxWidth": 32,
+      "note": "學府成績單"
+    },
+    {
+      "key": "ui.academy.gradscr.report.mentorline.a",
+      "zhTW": "沒白教你！",
+      "screen": "academy",
+      "maxWidth": 32,
+      "note": "學府成績單"
+    },
+    {
+      "key": "ui.academy.gradscr.report.mentorline.b",
+      "zhTW": "底子打得不錯。",
+      "screen": "academy",
+      "maxWidth": 32,
+      "note": "學府成績單"
+    },
+    {
+      "key": "ui.academy.gradscr.report.mentorline.c",
+      "zhTW": "別灰心，路還長。",
+      "screen": "academy",
+      "maxWidth": 32,
+      "note": "學府成績單"
+    },
+    {
+      "key": "ui.academy.gradscr.report.next_grade",
+      "zhTW": "再 {0} 分就是 S",
+      "screen": "academy",
+      "maxWidth": 32,
+      "note": "學府成績單"
+    },
+    {
+      "key": "ui.academy.gradscr.report.best",
+      "zhTW": "最拿手",
+      "screen": "academy",
+      "maxWidth": 32,
+      "note": "學府成績單"
+    },
+    {
+      "key": "battle.preview.damage_estimate",
+      "zhTW": "預估傷害",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "攻擊預覽前綴"
+    },
+    {
+      "key": "battle.bighead.btn",
+      "zhTW": "視角",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "戰場視角鈕"
+    },
+    {
+      "key": "battle.bighead.mode.full",
+      "zhTW": "全身",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場視角"
+    },
+    {
+      "key": "battle.bighead.mode.head",
+      "zhTW": "大頭",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "戰場視角"
+    }
+  ]
+}

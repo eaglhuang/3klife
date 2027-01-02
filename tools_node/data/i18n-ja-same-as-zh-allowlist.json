@@ -962,6 +962,7 @@
     "ui.lobby.window.seasonReport",
     "battle.tally.short.troops",
     "lobby.newLayout.entry.more",
-    "lobby.newLayout.entry.today"
+    "lobby.newLayout.entry.today",
+    "battle.bighead.mode.full"
   ]
 }

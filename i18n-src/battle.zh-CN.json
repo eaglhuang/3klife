@@ -295,5 +295,9 @@
   "battle.deploy.militia.pickLane": "先点一条路，乡勇才出得去",
   "battle.encounter.name.lordwar_defense": "守城",
   "battle.tally.short.troops": "兵力不足",
-  "battle.tally.short.food": "粮草不足"
+  "battle.tally.short.food": "粮草不足",
+  "battle.preview.damage_estimate": "预估伤害",
+  "battle.bighead.btn": "视角",
+  "battle.bighead.mode.full": "全身",
+  "battle.bighead.mode.head": "大头"
 }

@@ -9866,7 +9866,7 @@
   "ui.academy.mood_turn.DOWN_QUARREL.line": "和同窗为小事拌嘴，心情变差了",
   "ui.academy.mood_turn.DOWN_RAIN.line": "忽然下雨淋湿了衣裳，心情变差了",
   "ui.academy.mood_turn.DOWN_PEN.line": "心爱的毛笔不见了，心情变差了",
-  "ui.academy.flow.sess.rest_energy_only": "心情普通时只回体力",
+  "ui.academy.flow.sess.rest_energy_only": "心情普通时只回精力",
   "ui.academy.mobile.wide_leave": "暂离",
   "ui.academy.mobile.wide_leave_sub": "进度保留",
   "ui.academy.mobile.hand_picked": "已选 {0}/{1}",
@@ -17827,5 +17827,15 @@
   "lobby.newLayout.more.lordsBoard": "主公名册",
   "lobby.newLayout.more.tournament": "天下武道会",
   "ui.placeholder.pending_art": "待换图",
-  "tasklist.portrait.hot_tag": "只剩1季"
+  "tasklist.portrait.hot_tag": "只剩1季",
+  "ui.academy.gradscr.report.mentorline.s": "我再也没什么能教你了！",
+  "ui.academy.gradscr.report.mentorline.a": "没白教你！",
+  "ui.academy.gradscr.report.mentorline.b": "底子打得不错。",
+  "ui.academy.gradscr.report.mentorline.c": "别灰心，路还长。",
+  "ui.academy.gradscr.report.next_grade": "再 {0} 分就是 S",
+  "ui.academy.gradscr.report.best": "最拿手",
+  "battle.preview.damage_estimate": "预估伤害",
+  "battle.bighead.btn": "视角",
+  "battle.bighead.mode.full": "全身",
+  "battle.bighead.mode.head": "大头"
 }

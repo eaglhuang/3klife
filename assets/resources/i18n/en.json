@@ -9866,7 +9866,7 @@
   "ui.academy.mood_turn.DOWN_QUARREL.line": "A petty spat with a classmate. Mood down.",
   "ui.academy.mood_turn.DOWN_RAIN.line": "Sudden rain soaked your clothes. Mood down.",
   "ui.academy.mood_turn.DOWN_PEN.line": "Your favorite brush is gone. Mood down.",
-  "ui.academy.flow.sess.rest_energy_only": "Normal mood: energy only",
+  "ui.academy.flow.sess.rest_energy_only": "Normal mood restores Energy only",
   "ui.academy.mobile.wide_leave": "Leave",
   "ui.academy.mobile.wide_leave_sub": "Progress saved",
   "ui.academy.mobile.hand_picked": "Picked {0}/{1}",
@@ -17827,5 +17827,15 @@
   "lobby.newLayout.more.lordsBoard": "Lords",
   "lobby.newLayout.more.tournament": "Realm Tournament",
   "ui.placeholder.pending_art": "Art pending",
-  "tasklist.portrait.hot_tag": "1 season left"
+  "tasklist.portrait.hot_tag": "1 season left",
+  "ui.academy.gradscr.report.mentorline.s": "I have nothing left to teach you!",
+  "ui.academy.gradscr.report.mentorline.a": "Teaching you was worth it!",
+  "ui.academy.gradscr.report.mentorline.b": "A solid foundation.",
+  "ui.academy.gradscr.report.mentorline.c": "Don't lose heart. The road is long.",
+  "ui.academy.gradscr.report.next_grade": "{0} more to S",
+  "ui.academy.gradscr.report.best": "Best at",
+  "battle.preview.damage_estimate": "Est. damage",
+  "battle.bighead.btn": "View",
+  "battle.bighead.mode.full": "Full Body",
+  "battle.bighead.mode.head": "Big Head"
 }

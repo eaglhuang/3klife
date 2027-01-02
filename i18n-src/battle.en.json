@@ -295,5 +295,9 @@
   "battle.deploy.militia.pickLane": "Pick a lane to send Militia",
   "battle.encounter.name.lordwar_defense": "City Defense",
   "battle.tally.short.troops": "Not enough troops",
-  "battle.tally.short.food": "Not enough food"
+  "battle.tally.short.food": "Not enough food",
+  "battle.preview.damage_estimate": "Est. damage",
+  "battle.bighead.btn": "View",
+  "battle.bighead.mode.full": "Full Body",
+  "battle.bighead.mode.head": "Big Head"
 }
