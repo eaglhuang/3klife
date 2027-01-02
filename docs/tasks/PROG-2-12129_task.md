@@ -8,6 +8,7 @@ started_by_agent: ClaudeCode_claude-sonnet-5-5
 started_at: 2026-12-12T19:10:00+08:00
 doc_id: pending
 ---
+（已被 2026-12-30 定案取代：傳承看道場兩位師傅，不看父母）
 
 # PROG-2-12129 傳承因子世代表進學府存檔並接上結業傳承
 
