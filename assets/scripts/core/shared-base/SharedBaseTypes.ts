@@ -272,6 +272,8 @@ export interface LineageSaveSlice {
     teachLifetime: Record<string, number>;
     /** `${mentorId}|${year}` → 當年計入上限的傳承次數 */
     teachByYear: Record<string, number>;
+    /** childId → 開始缺人延後時的回合（可缺省；舊存檔無此鍵，從讀檔當下開始計）。滿一季仍補不到 → 學府先生觀禮補位 */
+    kaimengDeferredSince?: Record<string, number>;
 }
 
 export const LINEAGE_SAVE_DEFAULT: LineageSaveSlice = Object.freeze({
@@ -323,6 +325,7 @@ export function normalizeLineageSlice(raw: unknown): LineageSaveSlice {
         kaimengByYear: numMap(src.kaimengByYear),
         teachLifetime: numMap(src.teachLifetime),
         teachByYear: numMap(src.teachByYear),
+        ...(src.kaimengDeferredSince !== undefined ? { kaimengDeferredSince: numMap(src.kaimengDeferredSince) } : {}),
     };
 }
 
